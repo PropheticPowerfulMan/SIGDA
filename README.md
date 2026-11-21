@@ -17,11 +17,11 @@ L’ouverture du site affiche la connexion, y compris lorsqu’une session préc
 1. **Modèle** — choisissez le type de document et le style du texte.
 2. **Données** — sélectionnez un dossier dans la base agents. Pour un ajout ou une correction, ouvrez **Maintenance et assistance**. Les profils opérationnels ne modifient pas directement la base. Les données sélectionnées deviennent la source du document.
 3. **Détails** — complétez les champs propres au modèle. Une convocation demande le rendez-vous et son motif ; une mission demande ses dates, son lieu et son objet ; un bordereau demande les pièces, leur nombre et le destinataire.
-4. **Vérification** — relisez les données et le document rempli, puis enregistrez le brouillon et ouvrez **Mes tâches**. Attribuez le contrôle à SECAD. Le document sera imprimable après SECAD → AP → DIRCAB. Le dialogue d’impression permet aussi de choisir « Enregistrer en PDF ».
+4. **Vérification** — relisez les données et le document rempli, puis enregistrez le brouillon et ouvrez **Mes tâches**. OPS peut choisir **Finaliser et préparer l’impression** pour imprimer immédiatement, sans validation SECAD, AP ou DIRCAB. Le dialogue d’impression permet aussi de choisir « Enregistrer en PDF ».
 
 La démonstration conserve une base agents **IndexedDB locale au navigateur**, initialisée avec deux dossiers fictifs. Les dossiers ajoutés ou modifiés restent disponibles après rechargement sur cet appareil. Ils ne sont pas envoyés à un serveur ni partagés entre appareils. Utilisez des données fictives sur GitHub Pages. Les documents personnalisés y sont composés pour l’impression dans le navigateur ; les 66 exemples du catalogue sont des images avec filigrane « APERÇU — NON VALIDÉ », sans PDF public préémis. La composition imprimée utilise Times New Roman lorsque cette police est installée sur l’appareil, sinon la famille sérif du navigateur. Le moteur serveur incorpore la véritable Times New Roman dans les PDF.
 
-Dans Django, **AgentRecord** conserve les dossiers dans SQLite, avec un matricule unique par compte et contrôle des accès. Le générateur relit le dossier en base. L’enregistrement conserve les données, le texte et une empreinte de la révision. Les aperçus ne livrent aucun PDF imprimable. Chaque tâche est nominative, possède un profil, un cycle et une révision, et peut recevoir une échéance. Le contrôle SECAD, le visa AP et la décision DIRCAB doivent porter sur la même version. Un retour motivé remet le dossier à OPS et impose un nouveau circuit. La validation finale archive les octets du PDF et leur SHA-256 ; les ouvertures ultérieures vérifient cette empreinte et ne régénèrent pas le fichier. Chaque ouverture est journalisée.
+Dans Django, **AgentRecord** conserve les dossiers dans SQLite, avec un matricule unique par compte et contrôle des accès. Le générateur relit le dossier en base. L’enregistrement conserve les données, le texte et une empreinte de la révision. Les aperçus ne livrent aucun PDF imprimable. Chaque tâche est nominative, possède un profil, un cycle et une révision, et peut recevoir une échéance. OPS peut finaliser directement sa propre révision : le serveur archive le PDF et son SHA-256, clôture les tâches encore en attente et journalise l’action sans créer de validation hiérarchique. Pour les dossiers déjà engagés dans le circuit, le contrôle SECAD, le visa AP et la décision DIRCAB portent sur la même version. Un retour motivé remet le dossier à OPS, qui peut le corriger puis le finaliser directement. La validation finale archive les octets du PDF et leur SHA-256 ; les ouvertures ultérieures vérifient cette empreinte et ne régénèrent pas le fichier. Chaque ouverture est journalisée.
 
 Les modèles concernant une pièce ou un service ne demandent pas d’agent : ils utilisent les coordonnées du service émetteur et les champs du document. Le catalogue historique reste un espace d’exemples, avec un accès explicite au parcours de création.
 
@@ -31,7 +31,7 @@ La démonstration publique propose quatre comptes fictifs, tous avec le mot de p
 
 | Identifiant | Responsabilité |
 | --- | --- |
-| `ops` (ou `demo`) | Consultation des agents, préparation et correction des documents, attribution du contrôle à SECAD. |
+| `ops` (ou `demo`) | Consultation des agents, préparation, correction, finalisation directe et impression des documents. |
 | `secad` | Contrôle administratif ; transmission à AP ou retour motivé à OPS. |
 | `ap` | Visa hiérarchique ; transmission à DIRCAB ou retour motivé à OPS. |
 | `dircab` | Validation finale autorisant l’impression, retour ou refus final, pilotage global. |
@@ -176,7 +176,7 @@ Les mainteneurs sont des comptes actifs staff appartenant au seul groupe techniq
 
 La démonstration dispose d’un profil fictif `maintenance`, avec le même mot de passe public `SIGDA-demo-2026!`. Les demandes et réponses y sont simulées dans la base locale du navigateur, avec notification entre onglets de la même origine. Aucun serveur distant ni courriel de réception n’est simulé comme réel. Le compte technique Django nominatif conserve un mot de passe privé distinct ; les identifiants de démonstration ne doivent jamais être réutilisés en production.
 
-Seule la fenêtre de confirmation de connexion réussie a été retirée. La connexion reste journalisée et les erreurs, les confirmations d’enregistrement, les validations, les téléchargements et la déconnexion conservent leurs retours dédiés.
+Les fenêtres de confirmation de connexion et de déconnexion réussies ont été retirées. La connexion reste journalisée et les erreurs, les confirmations d’enregistrement, les validations, et les téléchargements conservent leurs retours dédiés.
 
 ## Guide illustré de démonstration
 

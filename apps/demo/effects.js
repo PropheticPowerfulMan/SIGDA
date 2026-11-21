@@ -55,11 +55,12 @@
         const destination=new URL(link.href,location.href);if(destination.origin===location.origin&&(destination.pathname!==location.pathname||destination.search!==location.search))begin(link,'Ouverture de la page…');
     });
     function wrap(object,key,message){
-        if(!object?.[key])return;const original=object[key];object[key]=async function(...args){const end=begin(document.activeElement);try{const result=await original.apply(this,args);end();if(message)await notify(message);return result;}catch(error){end();await notify(error.message||'L’opération n’a pas abouti.','error');throw error;}finally{end();}};
+        if(!object?.[key])return;const original=object[key];object[key]=async function(...args){const end=begin(document.activeElement);try{const result=await original.apply(this,args);end();if(message&&!args.at(-1)?.quiet)await notify(message);return result;}catch(error){end();await notify(error.message||'L’opération n’a pas abouti.','error');throw error;}finally{end();}};
     }
-    wrap(window.SIGDAWorkflow,'saveDraft','Brouillon enregistré. Le circuit de validation est disponible.');
+    wrap(window.SIGDAWorkflow,'saveDraft','Brouillon enregistré. OPS peut le finaliser directement pour impression.');
+    wrap(window.SIGDAWorkflow,'finalize','Document finalisé par OPS. L’impression est disponible immédiatement.');
     wrap(window.SIGDAWorkflow,'act','Étape enregistrée et responsabilités actualisées.');
-    wrap(window.SIGDAWorkflow,'printAccess','Version validée prête pour l’impression.');
+    wrap(window.SIGDAWorkflow,'printAccess','Document final prêt pour l’impression.');
     window.addEventListener('sigda-view-changed',event=>{
         const node=document.querySelector(`[data-view="${event.detail.view}"]`);if(!node||reduced.matches)return;
         viewAnimation?.cancel();viewAnimation=node.animate([{opacity:.35,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:170,easing:'ease-out'});

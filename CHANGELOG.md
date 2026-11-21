@@ -2,6 +2,8 @@
 
 ## En développement
 
+- OPS peut finaliser et imprimer directement ses propres documents, depuis l’éditeur ou le suivi, sans validation SECAD, AP ou DIRCAB. Le PDF archivé, l’ADN numérique, les contrôles de révision et le journal sont conservés. Les tâches déjà en attente sont clôturées lors de cette finalisation directe.
+
 - Déconnexion sans fenêtre de confirmation ; chargement immédiat du bouton de connexion avec protection contre les doubles clics.
 - Réclamations du Cabinet visibles en premier dans Maintenance, recherche par compte, texte ou référence, catégorie Réclamation et guide illustré actualisé avec l’emblème de la RDC dans l’en-tête de chaque page.
 

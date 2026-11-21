@@ -1,11 +1,11 @@
 {
-  "edition": "2026-11-12",
-  "id": "SIGDA-GUIDE-20261112-9EF29D80",
+  "edition": "2026-11-21",
+  "id": "SIGDA-GUIDE-20261121-507A022B",
   "pages": 41,
   "chapters": 32,
   "captures": 38,
-  "source_sha256": "9ef29d80f1fbed3823e4f0510d6c6b15110348a2b546953071320e2499f5e399",
-  "pdf_sha256": "0d9c72f90781e72b15fc85a44ee9f502551eb1098ea0dfb5b20e803020bea8cf",
-  "bytes": 3376017,
+  "source_sha256": "507a022b5a8f1c44890ccd1793ec0c173bb1c77eae26ec8d914d3cf0e567ed0b",
+  "pdf_sha256": "63b31af0bf29737505c60fb745ce4c0e4f3e3a5fcae96b904ef88f131993961a",
+  "bytes": 3395107,
   "file": "Guide_utilisateur_SIGDA_demo.pdf"
 }

@@ -15,6 +15,7 @@
     const errors = root.querySelector("[data-compose-errors]");
     const print = root.querySelector("[data-compose-print]"), download = root.querySelector("[data-compose-download]");
     const save = root.querySelector("[data-compose-save]"), preview = root.querySelector("[data-compose-preview]");
+    const finalize = root.querySelector("[data-compose-finalize]");
     const state = root.querySelector("[data-composition-status]");
     const viewerButtons = [...root.querySelectorAll('[data-document-viewer]')];
     function enableViewer(enabled) { for (const button of viewerButtons) button.disabled = !enabled; }
@@ -29,7 +30,7 @@
     function invalidated() {
         document.body.dataset.printAuthorized = "false"; readySnapshot = null; displayedDocument = null;
         root.querySelector('[data-document-identity]').hidden = true;
-        epoch += 1; ticket = ""; print.disabled = true; download.hidden = true; save.hidden = true;
+        epoch += 1; ticket = ""; print.disabled = true; download.hidden = true; save.hidden = true; finalize.hidden = true;
         enableViewer(false);
         root.querySelector("[data-compose-surface]").hidden = true;
         root.querySelector("[data-compose-empty]").hidden = false;
@@ -211,35 +212,41 @@
             readySnapshot = localSnapshot || { data, text, reference };
             SIGDADNA.fill(root,dna);
             enableViewer(true);
-            print.disabled = true; save.hidden = false;
+            print.disabled = true; save.hidden = false; finalize.hidden = false;
             state.textContent = `${models[data.kind].title} · ${reference} · Aperçu non validé`;
             document.title = `${models[data.kind].title} · ${reference} · SIGDA`;
-            window.SIGDAEffects?.notify("L’aperçu du document est prêt. Relisez-le avant de l’enregistrer dans le circuit de validation.");
+            window.SIGDAEffects?.notify("L’aperçu du document est prêt. Relisez-le avant de le finaliser et de l’imprimer.");
         } catch (error) { message(error.message || "Impossible de préparer le document."); state.textContent = "L’aperçu n’a pas été généré."; }
         finally { finishPreparation?.(); busy = false; next.disabled = false; }
     });
-    save.addEventListener("click", async () => {
-        save.disabled = true;
-        const finishSave = window.SIGDAEffects?.begin(save, 'Enregistrement du brouillon…');
+    async function persist(issue=false) {
+        if(save.disabled||finalize.disabled||!readySnapshot)return;
+        save.disabled=true;finalize.disabled=true;
+        const finishSave=window.SIGDAEffects?.begin(issue?finalize:save,issue?'Finalisation du document…':'Enregistrement du brouillon…');
         try {
-            if (server) { const payload = new FormData(); payload.set("ticket", ticket); location.assign((await post(root.dataset.saveEndpoint, payload)).url); }
-            else { editingDocument = await SIGDAWorkflow.saveDraft(readySnapshot, editingDocument?.id || "", editingDocument?.revision || 0); location.hash = "requests"; save.disabled = false; }
-        }
-        catch (error) { message(error.message); save.disabled = false; }
-        finally { finishSave?.(); }
-    });
+            if(server){const payload=new FormData();payload.set('ticket',ticket);if(issue)payload.set('finalize','1');location.assign((await post(root.dataset.saveEndpoint,payload)).url);}
+            else {
+                editingDocument=await SIGDAWorkflow.saveDraft(readySnapshot,editingDocument?.id||'',editingDocument?.revision||0,{quiet:issue});
+                if(issue){const issued=await SIGDAWorkflow.finalize(editingDocument.id,editingDocument.revision,editingDocument.cycle);window.dispatchEvent(new CustomEvent('sigda-review-document',{detail:{record:issued}}));}
+                else location.hash='requests';
+            }
+        }catch(error){message(error.message);}
+        finally{finishSave?.();save.disabled=false;finalize.disabled=false;}
+    }
+    save.addEventListener('click',()=>persist(false));
+    finalize.addEventListener('click',()=>persist(true));
     print.addEventListener("click", async () => {
         if (print.disabled || !displayedDocument) return;
         try {
             const latest = await SIGDAWorkflow.get(displayedDocument.id);
-            if (latest.status !== "approved" || latest.revision !== displayedDocument.revision) throw new Error("La validation finale est requise pour imprimer cette version.");
+            if (latest.status !== "approved" || latest.revision !== displayedDocument.revision) throw new Error("Finalisez le document pour imprimer cette version.");
             await SIGDAWorkflow.printAccess(latest.id, latest.revision);
             document.body.dataset.printAuthorized = "true";
             window.print();
         } catch (error) { message(error.message); }
     });
-    root.querySelector("[data-compose-another]").addEventListener("click", () => { editingDocument = null; root.classList.remove("review-mode"); window.SIGDAReviewMode = false; modelChanged(); root.querySelector('[data-compose-step="3"] h2').textContent = "Vérifiez avant de soumettre"; showStep(0); root.scrollIntoView({ block: "start" }); });
-    root.querySelector("[data-storage-help]").textContent = "Enregistrez le brouillon, puis confiez la tâche à SECAD. Le document passera ensuite par AP et DIRCAB. La version finale deviendra imprimable après toutes les validations.";
+    root.querySelector("[data-compose-another]").addEventListener("click", () => { editingDocument = null; root.classList.remove("review-mode"); window.SIGDAReviewMode = false; modelChanged(); root.querySelector('[data-compose-step="3"] h2').textContent = "Vérifiez avant de finaliser"; showStep(0); root.scrollIntoView({ block: "start" }); });
+    root.querySelector("[data-storage-help]").textContent = "Relisez l’aperçu puis cliquez sur Finaliser et préparer l’impression. OPS peut imprimer directement, sans attendre SECAD, AP ou DIRCAB. Vous pouvez aussi conserver un brouillon pour le reprendre plus tard.";
     root.querySelector("[data-database-help]").textContent = server ? "Base agents privée de votre compte · documents et brouillons conservés sur le serveur." : "Base de démonstration locale à cet appareil · utilisez des données fictives. Aucun dossier saisi n’est envoyé à un serveur.";
     async function initialize() {
         try {
@@ -258,7 +265,7 @@
         try {
             const record = await SIGDAWorkflow.get(event.detail.record.id);
             window.SIGDAReviewMode = true; root.classList.add("review-mode"); location.hash = "compose";
-            root.querySelector('[data-compose-step="3"] h2').textContent = record.status === "approved" ? "Version validée" : "Document à examiner";
+            root.querySelector('[data-compose-step="3"] h2').textContent = record.status === "approved" ? "Document final" : "Document à examiner";
             const data = record.snapshot.data;
             kind.value = data.kind; wording.value = data.wording;
             review(data, record.snapshot.text); showStep(3); back.hidden = true;
@@ -267,10 +274,10 @@
             const paper = await buildPaper(data, record.snapshot.text, record.snapshot.reference, record.status === "approved", dna);
             SIGDADNA.fill(root,dna);
             preview.replaceChildren(paper); root.querySelector("[data-compose-surface]").hidden = false; root.querySelector("[data-compose-empty]").hidden = true;
-            save.hidden = true; print.disabled = record.status !== "approved";
+            save.hidden = true; finalize.hidden = true; print.disabled = record.status !== "approved";
             displayedDocument = record; fitPaper();
             enableViewer(true);
-            state.textContent = `${record.snapshot.reference} · Révision ${record.revision} · ${record.status === "approved" ? "Validation finale obtenue" : "Aperçu non validé"}`;
+            state.textContent = `${record.snapshot.reference} · Révision ${record.revision} · ${record.status === "approved" ? "Document finalisé, impression disponible" : "Aperçu non validé"}`;
             await new Promise(resolve => requestAnimationFrame(resolve));
             document.body.dataset.printAuthorized = record.status === "approved" && location.hash === "#compose" ? "true" : "false";
         } catch (error) { message(error.message); }

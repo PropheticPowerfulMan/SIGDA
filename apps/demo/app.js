@@ -200,7 +200,7 @@ window.addEventListener("hashchange", () => updateNavigation(true));
 updateNavigation();
 
 for (const node of document.querySelectorAll('[data-roles]')) node.toggleAttribute('data-role-hidden', !node.dataset.roles.split(' ').includes(window.SIGDASession?.role));
-const responsibilities = {OPS:'Préparez les documents depuis la base agents, puis attribuez le contrôle à SECAD.', SECAD:'Contrôlez les données et les pièces. Transmettez à AP ou retournez à OPS avec un motif.', AP:'Vérifiez le dossier et donnez votre visa avant la validation finale DIRCAB.', DIRCAB:'Validez définitivement les documents, autorisez leur impression et consultez le pilotage global.'};
+const responsibilities = {OPS:'Préparez les documents depuis la base agents, puis finalisez-les et imprimez-les directement, sans validation hiérarchique.', SECAD:'Contrôlez les données et les pièces. Transmettez à AP ou retournez à OPS avec un motif.', AP:'Vérifiez le dossier et donnez votre visa avant la validation finale DIRCAB.', DIRCAB:'Validez définitivement les documents, autorisez leur impression et consultez le pilotage global.'};
 const banner = document.querySelector('[data-role-banner]');
 if (banner) { const title=document.createElement('strong'), text=document.createElement('p'),link=document.createElement('a');title.textContent=(window.SIGDASession?.role||'Aucun profil')+' · '+(window.SIGDASession?.username||'');text.textContent=responsibilities[window.SIGDASession?.role]||'Reconnectez-vous avec un profil.';link.href='#requests';link.className='button';link.textContent='Ouvrir mes tâches';banner.replaceChildren(title,text,link); }
 

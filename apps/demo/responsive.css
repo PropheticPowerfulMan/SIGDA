@@ -79,3 +79,5 @@
  .overview-hero{padding:16px!important;gap:10px!important}.overview-hero .eyebrow,.overview-hero .hero-emblem,.overview-hero .page-description,.overview-hero .hero-link,.overview-hero .install-actions{display:none}.overview-hero .hero-actions{margin-top:12px;flex-direction:row}.overview-hero .hero-actions:empty{display:none}
  .service-banner[data-state=active] .button,.service-banner[data-state=preparation] .button{display:none}.service-banner{padding:12px;gap:8px}.service-banner span{font-size:.82rem;line-height:1.4}.role-dashboard>h2{font-size:1.15rem}.role-dashboard>.page-description{font-size:.95rem;margin-top:6px}
 }
+
+[data-compose-finalize],.workflow-form button[value=finalize]{max-width:100%;white-space:normal}

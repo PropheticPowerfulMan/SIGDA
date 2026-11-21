@@ -47,7 +47,7 @@ with pdfium.PdfDocument(footer_pdf) as source:
 source_digest=sha256((DOCS/'manual_content.json').read_bytes())
 for file in sorted(REGISTRY):source_digest.update(file.encode());source_digest.update((SHOTS/file).read_bytes())
 source_digest.update((illustrations/'pied-page.png').read_bytes());source_digest.update(EMBLEM.read_bytes());source_digest.update(Path(__file__).read_bytes())
-SOURCE_HASH=source_digest.hexdigest();IDENTIFIER='SIGDA-GUIDE-20261112-'+SOURCE_HASH[:8].upper()
+SOURCE_HASH=source_digest.hexdigest();IDENTIFIER='SIGDA-GUIDE-20261121-'+SOURCE_HASH[:8].upper()
 PRIMARY_SCREENS={chapter['screen'] for chapter in CHAPTERS if chapter.get('screen') and not chapter.get('kind')}
 ATLAS=sorted(set(REGISTRY)-PRIMARY_SCREENS)
 WIDTH,HEIGHT=A4;LEFT=44;RIGHT=WIDTH-44;USABLE=RIGHT-LEFT;PAGES=len(CHAPTERS)+2+ceil(len(ATLAS)/2)
@@ -85,7 +85,7 @@ def frame(number):
     canvas.setFillColor(PAPER);canvas.rect(0,0,WIDTH,HEIGHT,fill=1,stroke=0)
     header()
     canvas.setStrokeColor(BORDER);canvas.line(LEFT,47,RIGHT,47)
-    canvas.setFont('GuideUI',7.1);canvas.setFillColor(MUTED);canvas.drawString(LEFT,33,'12 novembre 2026 · Démonstration · Données fictives')
+    canvas.setFont('GuideUI',7.1);canvas.setFillColor(MUTED);canvas.drawString(LEFT,33,'21 novembre 2026 · Démonstration · Données fictives')
     canvas.setFont('GuideUI',6.6);canvas.drawString(LEFT,21,'ADN d’édition : '+SOURCE_HASH[:24].upper());canvas.setFont('GuideStrong',8);canvas.drawRightString(RIGHT,28,f'{number:02d} / {PAGES:02d}')
 
 
@@ -148,12 +148,12 @@ def cover():
     canvas.drawImage(str(EMBLEM),WIDTH-153,HEIGHT-205,width=108,height=108,mask='auto')
     canvas.setFont('GuideStrong',52);canvas.setFillColor(white);canvas.drawString(LEFT,HEIGHT-246,'SIGDA')
     title=ParagraphStyle('cover',fontName='GuideStrong',fontSize=30,leading=37,textColor=white);para('Guide d’utilisation<br/>illustré',LEFT,HEIGHT-276,450,title,html=True)
-    style=ParagraphStyle('promise',fontName='GuideBody',fontSize=17,leading=24,textColor=HexColor('#e1c18b'));para('Comprendre son espace.<br/>Produire avec précision.<br/>Valider en responsabilité.',LEFT,HEIGHT-380,440,style,html=True)
+    style=ParagraphStyle('promise',fontName='GuideBody',fontSize=17,leading=24,textColor=HexColor('#e1c18b'));para('Comprendre son espace.<br/>Produire avec précision.<br/>Finaliser en responsabilité.',LEFT,HEIGHT-380,440,style,html=True)
     y=HEIGHT-505;gap=8;w=(USABLE-3*gap)/4
     for i,(role,label) in enumerate([('OPS','Préparer'),('SECAD','Contrôler'),('AP','Donner le visa'),('DIRCAB','Décider')]):
         x=LEFT+i*(w+gap);canvas.setFillColor(HexColor('#1b3c58'));canvas.roundRect(x,y-64,w,64,6,fill=1,stroke=0);canvas.setFillColor(HexColor('#e1c18b'));canvas.setFont('GuideStrong',13);canvas.drawString(x+12,y-24,role);canvas.setFillColor(white);canvas.setFont('GuideUI',9);canvas.drawString(x+12,y-46,label)
     style=ParagraphStyle('scope',fontName='GuideUI',fontSize=10,leading=15,textColor=HexColor('#ced9e4'));para('Une procédure pour les quatre profils du workflow et la Maintenance, des captures réelles et un parcours jusqu’à l’impression. SIGDA et SSDC sont deux projets indépendants.',LEFT,190,390,style)
-    canvas.setStrokeColor(GOLD);canvas.line(LEFT,111,RIGHT,111);canvas.setFont('GuideStrong',9);canvas.setFillColor(HexColor('#e1c18b'));canvas.drawString(LEFT,87,'ÉDITION DÉMONSTRATION · 12 NOVEMBRE 2026')
+    canvas.setStrokeColor(GOLD);canvas.line(LEFT,111,RIGHT,111);canvas.setFont('GuideStrong',9);canvas.setFillColor(HexColor('#e1c18b'));canvas.drawString(LEFT,87,'ÉDITION DÉMONSTRATION · 21 NOVEMBRE 2026')
     canvas.setFont('GuideUI',7.5);canvas.setFillColor(HexColor('#ced9e4'));canvas.drawString(LEFT,66,IDENTIFIER);canvas.drawString(LEFT,50,'Données fictives · Aucun système officiel connecté à la démonstration')
     canvas.linkURL('https://propheticpowerfulman.github.io/SIGDA/',(LEFT,46,RIGHT,100),relative=0,thickness=0);canvas.showPage()
 
@@ -232,6 +232,6 @@ for offset in range(0,len(ATLAS),2):
     canvas.showPage()
 canvas.save()
 data=destination.read_bytes();published=DOCS/'Guide_utilisateur_SIGDA_demo.pdf';published.write_bytes(data)
-manifest={'edition':'2026-11-12','id':IDENTIFIER,'pages':PAGES,'chapters':len(CHAPTERS),'captures':len(REGISTRY),'source_sha256':SOURCE_HASH,'pdf_sha256':sha256(data).hexdigest(),'bytes':len(data),'file':published.name}
+manifest={'edition':'2026-11-21','id':IDENTIFIER,'pages':PAGES,'chapters':len(CHAPTERS),'captures':len(REGISTRY),'source_sha256':SOURCE_HASH,'pdf_sha256':sha256(data).hexdigest(),'bytes':len(data),'file':published.name}
 (DOCS/'guide_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(manifest,ensure_ascii=True))

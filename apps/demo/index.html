@@ -132,7 +132,7 @@
                         <div class="overview-actions">
                             <a class="quick-card" data-roles="OPS" href="#directory"><span class="quick-index">01 <span aria-hidden="true">↗</span></span><strong>Consulter les dossiers</strong><span>Retrouver un agent et son affectation.</span></a>
                             <a class="quick-card" data-roles="OPS" href="#compose"><span class="quick-index">02 <span aria-hidden="true">↗</span></span><strong>Composer un document</strong><span>Choisir un modèle, relire et imprimer.</span></a>
-                            <a class="quick-card" href="#requests"><span class="quick-index">03 <span aria-hidden="true">↗</span></span><strong>Suivre une demande</strong><span>Soumettre le dossier et consulter son historique.</span></a>
+                            <a class="quick-card" href="#requests"><span class="quick-index">03 <span aria-hidden="true">↗</span></span><strong>Suivre une demande</strong><span>Finaliser le document et consulter son historique.</span></a>
                         </div>
                     </div>
                 </section>
@@ -176,7 +176,7 @@
                         </div>
                     </section>
                 </section>
-                <section data-view="compose" hidden><div class="page-heading"><div><p class="eyebrow">Création guidée</p><h1>Créer un document</h1><p class="page-description">Choisissez un dossier dans la base agents, complétez les détails et soumettez votre document au circuit de validation.</p></div></div><div data-composer data-tasks-url="#requests" data-emblem="./assets/EmblemRDC.jpg"><!-- COMPOSER_FORM --></div></section>
+                <section data-view="compose" hidden><div class="page-heading"><div><p class="eyebrow">Création guidée</p><h1>Créer un document</h1><p class="page-description">Choisissez un dossier dans la base agents, complétez les détails et finalisez votre document et imprimez-le directement.</p></div></div><div data-composer data-tasks-url="#requests" data-emblem="./assets/EmblemRDC.jpg"><!-- COMPOSER_FORM --></div></section>
                 <div class="workbench view-workbench" data-view="documents" hidden>
                     <div class="page-heading"><div><p class="eyebrow">Production documentaire</p><h1>Atelier documentaire</h1><p class="page-description">Consultez les formes institutionnelles, puis préparez un document depuis un dossier enregistré.</p></div></div>
                     <div class="composer-callout"><div><strong>Vous souhaitez utiliser les données d’un agent ?</strong><p>Cet écran présente des exemples déjà remplis. Le parcours guidé utilise les dossiers de votre base agents.</p></div><button class="button button-primary" type="button" data-use-model>Utiliser ce modèle avec mes données</button></div>
@@ -243,7 +243,7 @@
                     </section>
                 </div>
                 <section data-view="requests" hidden>
-                    <div class="page-heading"><div><p class="eyebrow">Responsabilités et validations</p><h1>Mes tâches et documents</h1><p class="page-description">OPS → SECAD → AP → DIRCAB. Chaque tâche est attribuée à un compte ; l’impression est autorisée après validation finale.</p></div><span class="status-pill"><span data-my-task-count>0</span> tâche(s) à traiter</span></div>
+                    <div class="page-heading"><div><p class="eyebrow">Responsabilités et validations</p><h1>Mes tâches et documents</h1><p class="page-description">OPS peut finaliser et imprimer ses documents directement, sans validation hiérarchique. Les tâches des dossiers déjà engagés dans le circuit restent consultables.</p></div><span class="status-pill"><span data-my-task-count>0</span> tâche(s) à traiter</span></div>
                     <p id="demo-request-status" role="status" aria-live="polite"></p>
                     <ul class="demo-list" id="demo-request-list"></ul>
                 </section>

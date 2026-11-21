@@ -7,21 +7,21 @@ GUIDES = [
     {
         "title": "Créer un document avec un dossier agent",
         "terms": ["agent", "donnees", "matricule", "base", "creer", "personnaliser", "remplir"],
-        "text": "Ouvrez Créer un document. Choisissez le modèle, puis sélectionnez un dossier enregistré dans la base agents. La maintenance prend en charge l’ajout et la correction des agents via l’espace Maintenance et assistance. Complétez les détails du modèle, vérifiez l’aperçu et enregistrez le brouillon. OPS le soumet à SECAD, qui contrôle puis transmet à AP pour visa. DIRCAB valide enfin et autorise l’impression. Sur le serveur, le brouillon conserve les données et le texte utilisés.",
+        "text": "Ouvrez Créer un document. Choisissez le modèle, puis sélectionnez un dossier enregistré dans la base agents. La maintenance prend en charge l’ajout et la correction des agents via l’espace Maintenance et assistance. Complétez les détails du modèle, vérifiez l’aperçu et enregistrez le brouillon. OPS peut finaliser puis imprimer directement le document, sans attendre SECAD, AP ou DIRCAB. Les dossiers déjà engagés dans le circuit hiérarchique restent consultables. Sur le serveur, le brouillon conserve les données et le texte utilisés.",
         "target": "compose",
     },
     {
         "title": "Imprimer un document A4",
         "terms": ["imprimer", "impression", "papier", "a4", "zoom", "pdf"],
-        "text": "Dans l’atelier, choisissez l’agent et le modèle, puis utilisez Imprimer. "
-                "Après validation finale DIRCAB, ouvrez la version validée depuis Mes tâches. Le dialogue du navigateur permet de choisir l’imprimante et le format A4. "
+        "text": "Dans Créer un document, choisissez l’agent et le modèle, puis relisez l’aperçu. "
+                "Depuis votre espace OPS, cliquez sur Finaliser et préparer l’impression, puis ouvrez le PDF final depuis Mes tâches. Le dialogue du navigateur permet de choisir l’imprimante et le format A4. "
                 "Le PDF peut aussi être ouvert dans votre lecteur pour l’impression.",
         "target": "documents",
     },
     {
-        "title": "Soumettre et suivre une demande",
+        "title": "Finaliser et suivre un document",
         "terms": ["demande", "soumettre", "brouillon", "validation", "approbation", "refus"],
-        "text": "Créez un brouillon dans Demandes, puis soumettez-le. Dans Django, "
+        "text": "Depuis OPS, préparez un document ou reprenez un brouillon, puis finalisez-le directement pour impression. Pour les anciens dossiers déjà soumis, "
                 "un compte distinct habilité peut approuver ou refuser. Un refus exige un motif. "
                 "L’historique conserve les étapes et leurs auteurs.",
         "target": "requests",
@@ -31,7 +31,7 @@ GUIDES = [
         "terms": ["activite", "statistique", "statistiques", "delai", "mediane", "p90", "tracabilite"],
         "text": "Activité présente le journal et les indicateurs. Le taux d’approbation rapporte "
                 "les approbations à toutes les décisions. Dans Django, la médiane et le P90 "
-                "mesurent les délais entre soumission et décision sur la période choisie.",
+                "mesurent les délais entre préparation et finalisation OPS, ou entre soumission et décision pour le circuit existant.",
         "target": "activity",
     },
 ]

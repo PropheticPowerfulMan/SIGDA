@@ -73,6 +73,11 @@ class DecisionForm(forms.Form):
             self.fields.pop('due_at')
 
 
+class FinalizeForm(forms.Form):
+    revision = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
+    cycle = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
+
+
 def task_for(record):
     return record.tasks.filter(state=ValidationTask.State.PENDING).select_related('assignee', 'assigned_by').first()
 
@@ -100,14 +105,15 @@ def render_detail(request, record, form=None, conflict=False, status=200):
     task = task_for(record)
     role = role_for(request.user)
     assigned = task and task.assignee_id == request.user.pk and task.stage == role
+    can_finalize = role == 'OPS' and record.owner_id == request.user.pk and record.status in STAGES and bool(record.payload)
     return render(request, 'workflow/detail.html', {'current_view': 'requests', 'current_label': 'Mes tâches et documents', 'record': record,
         'agent_label': catalog_labels(record)[0], 'document_label': catalog_labels(record)[1], 'events': record.events.select_related('actor'),
         'tasks': record.tasks.select_related('assignee', 'assigned_by'), 'active_task': task,
-        'can_submit': bool(assigned and role == 'OPS' and record.owner_id == request.user.pk and record.status == Status.DRAFT and record.payload),
+        'can_submit': False, 'can_finalize': can_finalize,
         'can_review': bool(assigned and role in {'SECAD', 'AP', 'DIRCAB'} and record.owner_id != request.user.pk and record.status in STAGES),
         'can_edit': record.owner_id == request.user.pk and role == 'OPS' and record.status == Status.DRAFT,
         'can_reject': bool(assigned and role == 'DIRCAB'), 'can_print': bool(record.status == Status.APPROVED and record.issued_pdf),
-        'decision_form': form if form is not None else DecisionForm(record=record, actor=request.user), 'conflict': conflict,
+        'decision_form': form if form is not None else FinalizeForm(initial={'revision':record.revision,'cycle':record.cycle}) if can_finalize else DecisionForm(record=record, actor=request.user), 'conflict': conflict,
         'dna':dna,'integrity_url':link_for(request,record,dna) if dna else '',
         'accesses': record.accesses.filter(action='final_pdf_open').select_related('actor').order_by('-created_at')[:20],
         'integrity_checks':record.accesses.filter(action='integrity_check').select_related('actor').order_by('-created_at')[:20]}, status=status)
@@ -124,11 +130,51 @@ class Conflict(Exception):
     pass
 
 
+def finalize_record(request, record):
+    """Archive this OPS-owned revision directly, without hierarchical approvals."""
+    if role_for(request.user) != 'OPS' or record.owner_id != request.user.pk:
+        raise PermissionDenied('Seul OPS peut finaliser ses propres documents.')
+    if policy()['expired']:
+        raise PermissionDenied('La validité est échue. La finalisation nécessite un renouvellement.')
+    if record.status not in STAGES or record.issued_pdf or not record.payload or payload_digest(record.payload) != record.payload_hash:
+        raise Conflict
+    from .composition import render_composed
+    from .document_integrity import base_link
+    archived = render_composed(record.payload,document_id=str(record.pk),revision=record.revision,verification_url=base_link(request,record.pk))
+    now = timezone.now()
+    updates = {'status':Status.APPROVED,'issued_pdf':archived,'issued_hash':sha256(archived).hexdigest(),'issued_at':now,'updated_at':now}
+    with transaction.atomic():
+        if not DocumentRequest.objects.filter(pk=record.pk,status=record.status,revision=record.revision,cycle=record.cycle,payload_hash=record.payload_hash).update(**updates):
+            raise Conflict
+        record.tasks.filter(state=ValidationTask.State.PENDING).update(state=ValidationTask.State.COMPLETED,completed_at=now,note='Clôturée : finalisation directe par OPS, sans validation hiérarchique.')
+        RequestEvent.objects.create(request=record,actor=request.user,actor_role='OPS',event_type='finalize',status=Status.APPROVED,note='Document finalisé directement par OPS ; impression autorisée sans validation hiérarchique.')
+        from .usage import log_usage
+        log_usage(request.user,'finalize',record)
+    for key,value in updates.items():setattr(record,key,value)
+    return record
+
+
 @never_cache
 @login_required
 @require_POST
 def transition(request, pk):
     record = get_object_or_404(visible_requests(request.user), pk=pk)
+    if request.POST.get('action') == 'finalize':
+        if role_for(request.user) != 'OPS' or record.owner_id != request.user.pk:
+            raise PermissionDenied('Seul OPS peut finaliser ses propres documents.')
+        direct = FinalizeForm(request.POST)
+        if not direct.is_valid():return render_detail(request,record,form=direct,status=400)
+        if direct.cleaned_data != {'revision':record.revision,'cycle':record.cycle}:
+            return render_detail(request,record,conflict=True,status=409)
+        try:finalize_record(request,record)
+        except Conflict:
+            record.refresh_from_db()
+            return render_detail(request,record,conflict=True,status=409)
+        except ValueError as error:
+            direct.add_error(None,str(error))
+            return render_detail(request,record,form=direct,status=400)
+        request.session['sigda-feedback']='Document finalisé par OPS : le PDF final est disponible pour impression.'
+        return redirect('request_detail',pk=record.pk)
     form = DecisionForm(request.POST, record=record, actor=request.user)
     action = request.POST.get('action')
     role = role_for(request.user)

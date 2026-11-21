@@ -39,13 +39,13 @@
   },
   {
     "title": "Comprendre les responsabilités",
-    "lead": "Un dossier avance par une chaîne de responsabilités nominatives. Chaque intervenant reçoit une tâche portant sur une révision déterminée.",
+    "lead": "OPS prépare, finalise et imprime directement ses documents. SECAD, AP et DIRCAB conservent leurs espaces et le traitement des dossiers déjà engagés dans le circuit hiérarchique.",
     "kind": "roles",
     "steps": [
-      "OPS prépare le document, corrige les retours et désigne le responsable SECAD lors de la soumission.",
-      "SECAD vérifie les données administratives et transmet à AP, ou motive un retour à OPS.",
-      "AP examine le contrôle effectué et donne son visa avant transmission à DIRCAB, ou retourne le dossier.",
-      "DIRCAB prend la décision finale. Il accède au pilotage institutionnel et la maintenance à la supervision technique ; sa validation autorise la sortie finale du document."
+      "OPS relit les données puis finalise sa propre révision. Il peut l’imprimer sans attendre une validation SECAD, AP ou DIRCAB.",
+      "Dossiers déjà engagés : SECAD vérifie les données administratives et transmet à AP, ou motive un retour à OPS.",
+      "Dossiers déjà engagés : AP examine le contrôle effectué et donne son visa avant transmission à DIRCAB, ou retourne le dossier.",
+      "Dossiers déjà engagés : DIRCAB prend la décision finale. Il accède au pilotage institutionnel et la maintenance à la supervision technique ; sa validation autorise la sortie finale du document."
     ],
     "note": "Le compte de maintenance est séparé de ces quatre profils. La possession d’un rôle ne remplace pas l’attribution nominative d’une tâche."
   },
@@ -109,16 +109,16 @@
     "note": "Rester précis et concis. Des informations très longues peuvent empêcher une mise en page correcte sur une seule feuille."
   },
   {
-    "title": "Étape 4 : relire avant d’enregistrer",
-    "lead": "La vérification rapproche les données du formulaire du document effectivement composé. Aucun PDF final n’est encore autorisé à cette étape.",
+    "title": "Étape 4 : relire et finaliser",
+    "lead": "L’aperçu permet de vérifier les données. OPS peut ensuite conserver un brouillon ou produire immédiatement le document final imprimable.",
     "screen": "12-verification.jpg",
     "steps": [
       "Comparer le nom, le matricule, le service et les dates au dossier concerné.",
       "Relire le texte, le destinataire, l’objet et la qualité du signataire. Contrôler aussi la présence du pied de page et du QR.",
       "Utiliser Aperçu grand format pour une lecture plus confortable. Le volet ADN numérique indique l’identifiant, la révision et l’empreinte de cette version.",
-      "Revenir aux étapes précédentes pour corriger, ou cliquer sur Enregistrer et ouvrir le circuit de validation."
+      "Choisir Finaliser et préparer l’impression pour obtenir la version finale directement. Enregistrer le brouillon reste disponible pour reprendre le travail plus tard."
     ],
-    "note": "Une modification invalide l’aperçu précédent. Générer une nouvelle version avant de l’enregistrer. Les filigranes de démonstration restent visibles."
+    "note": "La finalisation fige cette révision et conserve son ADN numérique. Aucune validation hiérarchique n’est demandée à OPS."
   },
   {
     "title": "Lire le document en grand format",
@@ -130,7 +130,7 @@
       "Utiliser + et - pour régler le zoom entre 20 et 250 %. Faire défiler la feuille dans les deux directions si nécessaire, notamment sur téléphone.",
       "Fermer avec X ou Échap. Le focus revient au bouton d’origine et la saisie demeure inchangée."
     ],
-    "note": "La liseuse est un mode de lecture. Elle ne contourne pas les validations et n’ajoute aucune autorisation d’impression."
+    "note": "La liseuse est un mode de lecture. Elle ne remplace pas la finalisation du document et n’ajoute aucune autorisation d’impression."
   },
   {
     "title": "Lire le pied de page institutionnel",
@@ -147,33 +147,33 @@
   {
     "title": "OPS : comprendre son tableau de bord",
     "profile": "OPS",
-    "lead": "Le tableau de bord OPS est le poste de préparation des documents. Il met en avant les brouillons et les corrections à reprendre, sans donner accès au pilotage global de la hiérarchie.",
+    "lead": "OPS suit ses brouillons et ses documents finalisés. Il peut produire et imprimer une version finale sans attendre d’autres profils.",
     "screen": "04-tableau-ops.jpg",
     "steps": [
       "Brouillons à préparer compte les tâches OPS en attente : nouveaux brouillons et documents retournés pour correction.",
-      "Échéances dépassées signale les tâches dont la date limite est passée. Mes documents en validation suit vos pièces transmises ; Mes documents validés suit les pièces approuvées.",
+      "Échéances dépassées signale les tâches en retard. Mes dossiers dans l’ancien circuit suit les pièces déjà transmises ; Mes documents finalisés compte les versions prêtes à imprimer.",
       "Dans Mes prochaines tâches, utiliser Traiter cette tâche puis ouvrir le dossier concerné. Mes tâches permet de retrouver la liste complète de votre périmètre.",
       "Utiliser Créer un document pour démarrer une pièce, Dossiers agents pour retrouver la source et Maintenance pour demander une correction du répertoire."
     ],
-    "note": "Une situation initiale à zéro est normale. Les indicateurs évoluent avec les opérations réellement enregistrées dans cet environnement."
+    "note": "La préparation, la finalisation et les ouvertures d’impression restent journalisées. La version finale conserve son identifiant, son QR et son empreinte."
   },
   {
-    "title": "OPS : soumettre et suivre le dossier",
-    "lead": "Enregistrer un document crée un brouillon et sa tâche OPS. La soumission confie la responsabilité du contrôle à un utilisateur SECAD.",
+    "title": "OPS : finaliser et imprimer directement",
+    "lead": "Depuis la vérification ou Mes tâches, OPS peut finaliser son propre document. Il n’attend aucune validation SECAD, AP ou DIRCAB.",
     "screen": "16-soumission-ops.jpg",
     "steps": [
-      "Dans Mes tâches, retrouver la référence et la révision du brouillon. Consulter l’aperçu ou corriger le document si nécessaire.",
-      "Choisir le compte SECAD responsable de la prochaine étape. Dans la démonstration publique, un seul compte est proposé par profil.",
-      "Ajouter un commentaire utile et, si nécessaire, une échéance. Vérifier l’heure indiquée par l’interface.",
-      "Cliquer sur Soumettre à SECAD, lire la confirmation puis consulter le responsable actuel et l’historique. Attendre un retour ou la suite du circuit."
+      "Relire les données et ouvrir l’aperçu grand format si nécessaire.",
+      "Cliquer sur Finaliser et préparer l’impression. Depuis la liste, cette action est aussi proposée pour ses propres brouillons et dossiers encore en attente.",
+      "Le document devient final et ses tâches encore en attente sont clôturées. Sur Django, le PDF et son empreinte sont archivés ; en démonstration publique, la finalisation est conservée dans ce navigateur.",
+      "Ouvrir le document final et utiliser Imprimer le document final, ou Ouvrir et imprimer le PDF final sur Django. Choisir l’imprimante ou Enregistrer en PDF dans le lecteur."
     ],
-    "note": "Après transmission, OPS ne peut pas modifier librement la version examinée. Un retour motivé lui rend une tâche de correction.",
+    "note": "Pour corriger un document déjà finalisé, préparer un autre document. La finalisation directe ne donne pas le droit de modifier le document d’un autre OPS.",
     "profile": "OPS"
   },
   {
     "title": "SECAD : comprendre son tableau de bord",
     "profile": "SECAD",
-    "lead": "L’espace SECAD concentre les contrôles administratifs nominatifs. Les compteurs concernent vos tâches, pas l’ensemble des dossiers institutionnels.",
+    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : L’espace SECAD concentre les contrôles administratifs nominatifs. Les compteurs concernent vos tâches, pas l’ensemble des dossiers institutionnels.",
     "screen": "17-tableau-secad.jpg",
     "steps": [
       "Documents à contrôler indique vos tâches de contrôle encore en attente. Échéances dépassées vous aide à repérer les tâches à reprendre en priorité.",
@@ -185,7 +185,7 @@
   },
   {
     "title": "SECAD : contrôler et responsabiliser",
-    "lead": "SECAD intervient sur les documents dont la tâche de contrôle lui est attribuée. Son tableau de bord présente ses contrôles et échéances.",
+    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : SECAD intervient sur les documents dont la tâche de contrôle lui est attribuée. Son tableau de bord présente ses contrôles et échéances.",
     "screen": "18-action-secad.jpg",
     "steps": [
       "Ouvrir Mes tâches et vérifier que vous êtes le responsable actuel de la révision concernée.",
@@ -199,7 +199,7 @@
   {
     "title": "AP : comprendre son tableau de bord",
     "profile": "AP",
-    "lead": "Le tableau de bord AP suit les visas hiérarchiques attendus après contrôle SECAD. Il aide à retrouver rapidement les tâches qui vous sont confiées.",
+    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : Le tableau de bord AP suit les visas hiérarchiques attendus après contrôle SECAD. Il aide à retrouver rapidement les tâches qui vous sont confiées.",
     "screen": "19-tableau-ap.jpg",
     "steps": [
       "Visas à donner indique vos tâches en attente. Échéances dépassées signale celles dont la date limite est passée.",
@@ -211,7 +211,7 @@
   },
   {
     "title": "AP : donner le visa hiérarchique",
-    "lead": "AP examine le dossier après le contrôle SECAD. Le visa porte sur une version identifiée et prépare la décision de DIRCAB.",
+    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : AP examine le dossier après le contrôle SECAD. Le visa porte sur une version identifiée et prépare la décision de DIRCAB.",
     "screen": "20-action-ap.jpg",
     "steps": [
       "Retrouver les visas à donner dans votre tableau de bord puis ouvrir la tâche attribuée.",
@@ -225,7 +225,7 @@
   {
     "title": "DIRCAB : comprendre son tableau de bord",
     "profile": "DIRCAB",
-    "lead": "L’espace DIRCAB réunit les décisions finales à prendre et l’accès au pilotage global. Il sépare la charge personnelle de décision des statistiques institutionnelles.",
+    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : L’espace DIRCAB réunit les décisions finales à prendre et l’accès au pilotage global. Il sépare la charge personnelle de décision des statistiques institutionnelles.",
     "screen": "21-tableau-dircab.jpg",
     "steps": [
       "Décisions finales attendues compte les tâches nominatives encore ouvertes. Échéances dépassées signale les décisions en retard.",
@@ -237,12 +237,12 @@
   },
   {
     "title": "DIRCAB : décision finale et impression",
-    "lead": "La validation finale confirme l’aboutissement du circuit OPS, SECAD et AP. Elle débloque la version destinée à la sortie documentaire.",
-    "screen": "23-document-valide.jpg",
+    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : La validation finale confirme l’aboutissement du circuit OPS, SECAD et AP. Elle débloque la version destinée à la sortie documentaire.",
+    "screen": "22-action-dircab.jpg",
     "steps": [
       "Depuis la tâche DIRCAB, examiner le document et les visas de la révision courante. Valider, retourner à OPS ou refuser selon le cas.",
-      "Après validation, sur le serveur Django, utiliser Ouvrir et imprimer la version validée : le PDF archivé est ouvert dans le lecteur.",
-      "Sur la démonstration publique, ouvrir la version validée puis Imprimer la version validée. Le dialogue du navigateur permet l’impression ou l’enregistrement PDF.",
+      "Après validation, sur le serveur Django, utiliser Ouvrir et imprimer le PDF final : le PDF archivé est ouvert dans le lecteur.",
+      "Sur la démonstration publique, ouvrir le document final puis Imprimer le document final. Le dialogue du navigateur permet l’impression ou l’enregistrement PDF.",
       "Choisir A4, taille réelle ou 100 %, vérifier les marges et désactiver les en-têtes et pieds de page ajoutés par le navigateur. Relire l’aperçu avant de lancer l’impression."
     ],
     "note": "L’application journalise les ouvertures instrumentées. Elle ne peut pas affirmer qu’une imprimante a physiquement produit une feuille. Les documents de démonstration restent non valables.",
@@ -270,7 +270,7 @@
       "Comparer la référence, l’UUID et la révision. Le serveur recalcule l’ADN, contrôle le contenu enregistré et, s’il existe, l’intégrité du PDF archivé.",
       "Si une correspondance échoue ou si le lien vise une ancienne révision, revenir au dossier et signaler l’écart. La consultation du contrôle est journalisée."
     ],
-    "note": "Une empreinte conforme sur un brouillon ne signifie pas une validation finale. L’état du circuit et l’intégrité sont deux informations complémentaires."
+    "note": "Une empreinte conforme sur un brouillon ne signifie pas qu’il est finalisé et imprimable. La finalisation et l’intégrité sont deux informations complémentaires."
   },
   {
     "title": "DIRCAB : lire le pilotage scientifique",
@@ -282,7 +282,7 @@
       "La médiane partage les délais observés en deux ; le P90 indique le délai sous lequel se situent environ 90 % des observations. La boîte présente notamment Q1, la médiane et Q3.",
       "Lire le taux d’approbation avec son intervalle de Wilson à 95 % et la méthode affichée. Un échantillon de démonstration réduit ne permet pas de conclure à la performance future."
     ],
-    "note": "Une ouverture de PDF n’est pas une preuve d’impression physique. Les valeurs mesurent les opérations instrumentées, sans enregistrer le corps des documents ni les mots de passe."
+    "note": "Le pilotage inclut les finalisations directes OPS. Leur durée part de la création ; pour un dossier déjà soumis, elle part de la première soumission. Une ouverture du PDF ne prouve pas une impression physique."
   },
   {
     "title": "Utiliser l’assistant et les variantes",
@@ -294,7 +294,7 @@
       "Choisir les variantes de rédaction disponibles puis relire le sens, les noms, les dates et les obligations mentionnées.",
       "Le mode GPT requiert un serveur configuré et une politique d’usage autorisée. Aucune clé d’API n’est publiée dans la démonstration et aucun service GPT n’est connecté par défaut."
     ],
-    "note": "Une rédaction fluide n’est pas une preuve d’exactitude administrative ou juridique. L’IA ne peut pas valider un document à la place de SECAD, AP ou DIRCAB."
+    "note": "Une rédaction fluide ne prouve pas l’exactitude des données. L’IA ne finalise pas le document à la place d’OPS et ne prend pas de décision hiérarchique."
   },
   {
     "title": "Demander une intervention de maintenance",
@@ -366,21 +366,21 @@
       "Si la connexion échoue, vérifier l’identifiant, le mot de passe et la disposition du clavier. Le serveur applique une limitation des tentatives ; attendre le délai indiqué en cas de suspension.",
       "Si un champ est incomplet ou si le document dépasse l’A4, revenir au champ signalé, corriger puis régénérer l’aperçu.",
       "Si le dossier ou sa révision a changé, actualiser avant de reprendre l’action. Ne pas répéter une décision sur un écran ancien.",
-      "Si l’impression est bloquée, vérifier la présence des validations SECAD, AP et DIRCAB pour cette révision. En cas d’écart d’empreinte, interrompre la sortie et contacter la maintenance."
+      "Si l’impression est bloquée, vérifier que le document a été finalisé par OPS, ou que son ancien circuit est terminé. En cas d’écart d’empreinte, interrompre la sortie et contacter la maintenance."
     ],
     "note": "Sur GitHub Pages, effacer les données du navigateur peut supprimer les dossiers fictifs et l’historique local. Un autre appareil ou profil de navigateur n’a pas automatiquement les mêmes données. Les connexions et déconnexions réussies passent directement à l’écran suivant, sans fenêtre de confirmation. Le bouton de connexion affiche un indicateur de chargement pendant l’ouverture."
   },
   {
     "title": "Recette rapide : du dossier à la feuille",
-    "lead": "Ce scénario permet à une équipe de démonstration de vérifier ensemble le parcours essentiel, en changeant de compte à chaque responsabilité.",
+    "lead": "OPS choisit un agent, prépare le document, le finalise directement et l’imprime. Le circuit hiérarchique reste disponible pour les dossiers déjà engagés.",
     "kind": "checklist",
     "steps": [
-      "OPS : sélectionner un agent fictif, composer l’attestation, relire l’aperçu grand format, enregistrer et confier la tâche à SECAD.",
-      "SECAD puis AP : relire la même révision, transmettre chacun à la personne suivante ou tester un retour motivé vers OPS.",
-      "DIRCAB : examiner les visas, valider définitivement puis ouvrir la version imprimable. Vérifier le pied de page, les liens et le QR.",
-      "Contrôler l’UUID, la révision, l’ADN et l’historique. Sur Django, vérifier également le fichier archivé dans le registre et la journalisation de son ouverture."
+      "OPS choisit un dossier agent fictif, le modèle et les informations propres au document.",
+      "Relire l’aperçu, puis cliquer sur Finaliser et préparer l’impression. Aucun passage SECAD, AP ou DIRCAB n’est requis pour ce document OPS.",
+      "Ouvrir le document final, vérifier sa mise en page et son pied de page, puis utiliser la commande d’impression ou Enregistrer en PDF du lecteur.",
+      "Contrôler la référence, l’UUID, la révision, le QR et l’ADN. Sur Django, le PDF archivé possède aussi sa propre empreinte et ses ouvertures sont journalisées."
     ],
-    "note": "Tester aussi un refus, une correction, un écran mobile et une session expirée. Utiliser la déconnexion pour terminer la démonstration."
+    "note": "Aucune validation SECAD, AP ou DIRCAB n’est nécessaire à la finalisation directe par OPS. Le PDF de démonstration reste marqué comme spécimen."
   },
   {
     "title": "Sources, édition et limites d’exploitation",

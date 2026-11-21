@@ -198,7 +198,15 @@ def save(request):
             ValidationTask.objects.filter(request=record, stage="OPS", state=ValidationTask.State.PENDING).update(snapshot_hash=digest, revision=record.revision + 1)
             RequestEvent.objects.create(request=record, actor=request.user, actor_role="OPS", event_type="updated", status=DocumentRequest.Status.DRAFT, note="Nouvelle révision enregistrée par OPS.")
             log_usage(request.user, "draft_update", record)
-    request.session["sigda-feedback"] = "Le brouillon est enregistré. Vous pouvez poursuivre le circuit de validation."
+    if request.POST.get('finalize') == '1':
+        from .workflow import finalize_record, Conflict
+        record.refresh_from_db()
+        try:finalize_record(request,record)
+        except Conflict:return JsonResponse({'error':'Ce document a changé ou est déjà finalisé. Actualisez son suivi.'},status=409)
+        except ValueError as error:return JsonResponse({'error':str(error)},status=400)
+        request.session['sigda-feedback']='Document finalisé par OPS : le PDF final est disponible pour impression.'
+    else:
+        request.session["sigda-feedback"] = "Le brouillon est enregistré. OPS peut le finaliser et l’imprimer directement."
     return JsonResponse({"url": reverse("request_detail", args=[record.pk])})
 
 
@@ -211,7 +219,7 @@ def saved_document(request, pk, extension):
     from .workflow import visible_requests
     record = get_object_or_404(visible_requests(request.user).exclude(payload={}), pk=pk)
     if extension == "pdf" and (record.status != DocumentRequest.Status.APPROVED or not record.issued_pdf):
-        return HttpResponseForbidden("Le PDF imprimable est disponible uniquement après validation finale DIRCAB.")
+        return HttpResponseForbidden("Finalisez le document depuis votre espace OPS pour ouvrir son PDF imprimable.")
     from .document_integrity import base_link
     pdf = bytes(record.issued_pdf) if record.status == DocumentRequest.Status.APPROVED and record.issued_pdf else render_composed(record.payload, preview_only=True,document_id=str(record.pk),revision=record.revision,verification_url=base_link(request,record.pk))
     if extension == "png":

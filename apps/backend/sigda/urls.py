@@ -130,7 +130,7 @@ def specimen(request, key, agent_key):
         raise Http404
     if key not in DOCUMENT_TYPES or agent_key not in AGENTS:
         raise Http404
-    return HttpResponseForbidden('Les exemples ne sont pas imprimables. Préparez un document et faites-le valider par DIRCAB.')
+    return HttpResponseForbidden('Les exemples ne sont pas imprimables. Préparez un document, puis finalisez-le depuis votre espace OPS.')
 
 
 @never_cache

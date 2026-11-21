@@ -62,23 +62,35 @@ window.SIGDAWorkflow = (() => {
         });
         await SIGDAUsage.log(action,record.snapshot.reference);return record;
     }
+    async function finalize(id,revision,cycle) {
+        const who=session();SIGDAService.assertCreation();
+        const current=await get(id),actualHash=await digest(current.snapshot);
+        const record=await mutate(id,record=>{
+            if(!record||who.role!=='OPS'||record.owner!==who.username)throw new Error('Seul OPS peut finaliser ses propres documents.');
+            if(record.revision!==revision||record.cycle!==cycle||!['draft','submitted','ap','dircab'].includes(record.status)||record.snapshotHash!==actualHash)throw new Error('Le document a changé ou est déjà finalisé. Actualisez son suivi.');
+            record.status='approved';record.issuedAt=Date.now();record.approvedContentHash=record.snapshotHash;
+            for(const t of record.tasks.filter(t=>t.state==='pending')){t.state='completed';t.completedAt=record.issuedAt;t.note='Clôturée : finalisation directe OPS, sans validation hiérarchique.';}
+            record.events.push({type:'finalize',status:'approved',actor:who.username,role:who.role,at:record.issuedAt,note:'Document finalisé directement par OPS ; impression autorisée sans validation hiérarchique.',revision:record.revision,cycle:record.cycle});return record;
+        });await SIGDAUsage.log('finalize',record.snapshot.reference);return record;
+    }
     async function printAccess(id, revision) {
-        const who = session();
+        const who = session(),current=await get(id),actualHash=await digest(current.snapshot);
         const record = await mutate(id, record => {
-            if (!record || !canSee(record) || record.status !== 'approved' || record.revision !== revision) throw new Error('La validation finale est requise pour imprimer cette version.');
+            if (!record || !canSee(record) || record.status !== 'approved' || record.revision !== revision) throw new Error('Finalisez le document pour imprimer cette version.');
+            if(record.approvedContentHash!==record.snapshotHash||record.snapshotHash!==actualHash)throw new Error('Le contenu de cette version finale a changé. Impression bloquée.');
             record.accesses = record.accesses || [];
             record.accesses.push({ actor: who.username, role: who.role, at: Date.now() });
             return record;
         });
         await SIGDAUsage.log('print_dialog', record.snapshot.reference);
     }
-    return {all,get,canSee,saveDraft,act,printAccess,stateRole,next};
+    return {all,get,canSee,saveDraft,act,finalize,printAccess,stateRole,next};
 })();
 
 (() => {
     const list=document.getElementById('demo-request-list'),status=document.getElementById('demo-request-status');
     const who=window.SIGDASession||{};
-    const labels={draft:'Préparation OPS',submitted:'Contrôle SECAD',ap:'Visa AP',dircab:'Validation DIRCAB',approved:'Validé — impression autorisée',rejected:'Refus final'};
+    const labels={draft:'Préparation OPS',submitted:'Contrôle SECAD',ap:'Visa AP',dircab:'Validation DIRCAB',approved:'Finalisé — impression autorisée',rejected:'Refus final'};
     const fmt=new Intl.DateTimeFormat('fr',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Kinshasa'});
     function element(tag,text,className=''){const node=document.createElement(tag);node.textContent=text;node.className=className;return node;}
     function button(parent,text,action,primary=false){const b=element('button',text,primary?'button button-primary':'button');b.type='button';b.addEventListener('click',action);parent.append(b);return b;}
@@ -88,10 +100,17 @@ window.SIGDAWorkflow = (() => {
         card.append(element('h2',documents[data.kind].title),element('p',data.name||data.item||data.subject||data.issuer_service),element('p',record.snapshot.reference+' · Révision '+record.revision),element('span',labels[record.status],'status-pill'));
         if(active)card.append(element('p',`Responsable : ${active.assignee} (${active.stage}) · Attribuée par ${active.assignedBy}${active.dueAt?' · Échéance '+fmt.format(active.dueAt):''}`));
         const actions=element('div','','view-actions');
-        button(actions,record.status==='approved'?'Ouvrir la version validée':'Consulter l’aperçu non validé',()=>window.dispatchEvent(new CustomEvent('sigda-review-document',{detail:{record}})));
+        button(actions,record.status==='approved'?'Ouvrir le document final':'Consulter l’aperçu',()=>window.dispatchEvent(new CustomEvent('sigda-review-document',{detail:{record}})));
         if(who.role==='OPS'&&record.owner===who.username&&record.status==='draft')button(actions,'Corriger ou compléter',()=>window.dispatchEvent(new CustomEvent('sigda-edit-document',{detail:{record}})));
         card.append(actions);
-        if(active?.assignee===who.username&&active.stage===who.role){
+        if(who.role==='OPS'&&record.owner===who.username&&['draft','submitted','ap','dircab'].includes(record.status)){
+            const finish=button(actions,'Finaliser et préparer l’impression',async()=>{
+                finish.disabled=true;
+                try{const issued=await SIGDAWorkflow.finalize(record.id,record.revision,record.cycle);window.dispatchEvent(new CustomEvent('sigda-review-document',{detail:{record:issued}}));status.textContent='Document finalisé : impression disponible immédiatement.';}
+                catch(error){status.textContent=error.message;finish.disabled=false;}
+            },true);
+        }
+        if(who.role!=='OPS'&&active?.assignee===who.username&&active.stage===who.role){
             const form=element('form','','task-form');let assignee,due;
             const target=SIGDAWorkflow.next[record.status]?.[0];
             if(target){const label=element('label','Confier la prochaine tâche au compte '+target);assignee=document.createElement('select');assignee.add(new Option(target+' · '+target.toLowerCase(),target.toLowerCase()));label.append(assignee);form.append(label);const dl=element('label','Échéance facultative (heure locale de votre appareil)');due=document.createElement('input');due.type='datetime-local';dl.append(due);form.append(dl);}
