@@ -44,7 +44,7 @@ class SecurityControlTests(TestCase):
         self.assertFalse(AgentForm({**data,'service':'Service arbitraire injecté'}).is_valid())
 
     def test_dashboards_are_distinct_and_only_show_assigned_tasks(self):
-        for role in ['OPS','SECAD','AP','DIRCAB']:
+        for role in ['OPS','COORD','AP','DIRCAB']:
             user=get_user_model().objects.create_user('dashboard-'+role)
             user.groups.add(Group.objects.get_or_create(name='SIGDA_'+role)[0])
             self.client.force_login(user)
@@ -52,9 +52,9 @@ class SecurityControlTests(TestCase):
             self.assertContains(response,'Tableau de bord '+role)
             self.assertEqual(response.context['dashboard']['cards'][0][1],0)
         self.client.force_login(self.user)
-        record=DocumentRequest.objects.create(owner=self.user,agent_key='saisie',document_key='attestation-service')
-        secad=get_user_model().objects.get(username='dashboard-SECAD')
-        ValidationTask.objects.create(request=record,stage='SECAD',assignee=secad,assigned_by=self.user,snapshot_hash='x')
+        record=DocumentRequest.objects.create(owner=self.user,status='submitted',agent_key='saisie',document_key='attestation-service')
+        coord=get_user_model().objects.get(username='dashboard-COORD')
+        ValidationTask.objects.create(request=record,stage='COORD',assignee=coord,assigned_by=self.user,snapshot_hash='x')
         self.assertEqual(self.client.get(reverse('overview')).context['dashboard']['cards'][0][1],0)
 
     def test_overlong_password_is_rejected_before_password_hashing(self):

@@ -22,7 +22,7 @@ class OpsFinalizationTests(TestCase):
         self.record.refresh_from_db()
         self.assertEqual(self.record.status,'approved')
         self.assertFalse(self.record.tasks.filter(state='pending').exists())
-        self.assertFalse(self.record.tasks.filter(stage__in=['SECAD','AP','DIRCAB']).exists())
+        self.assertFalse(self.record.tasks.filter(stage__in=['COORD','AP','DIRCAB']).exists())
         archived=bytes(self.record.issued_pdf)
         self.assertTrue(archived.startswith(b'%PDF-'))
         self.assertEqual(self.record.issued_hash,sha256(archived).hexdigest())
@@ -36,8 +36,8 @@ class OpsFinalizationTests(TestCase):
         self.assertEqual(self.record.events.filter(event_type='finalize').count(),1)
 
     def test_only_the_owner_ops_may_finalize_and_other_roles_keep_existing_tasks(self):
-        self.assertEqual(self.act('OPS','submit','SECAD').status_code,302)
-        self.assertEqual(self.act('SECAD','finalize').status_code,403)
+        self.assertEqual(self.act('OPS','submit','COORD').status_code,302)
+        self.assertEqual(self.act('COORD','finalize').status_code,403)
         self.assertEqual(self.act('DIRCAB','finalize').status_code,403)
         outsider=get_user_model().objects.create_user('other-ops')
         outsider.groups.add(Group.objects.get(name='SIGDA_OPS'))
@@ -46,7 +46,7 @@ class OpsFinalizationTests(TestCase):
         self.assertEqual(self.act('OPS','finalize').status_code,302)
         self.record.refresh_from_db()
         self.assertFalse(self.record.tasks.filter(state='pending').exists())
-        self.assertEqual(self.record.tasks.get(stage='SECAD').state,'completed')
+        self.assertEqual(self.record.tasks.get(stage='COORD').state,'completed')
 
     def test_stale_or_tampered_versions_cannot_be_finalized(self):
         self.assertEqual(self.act('OPS','finalize',revision=999).status_code,409)
@@ -75,5 +75,5 @@ class OpsFinalizationTests(TestCase):
         self.assertTrue(record.issued_pdf)
         page=self.client.get(response.json()['url'])
         self.assertContains(page,'Ouvrir et imprimer le PDF final')
-        self.assertNotContains(page,'Soumettre à SECAD')
+        self.assertNotContains(page,'Soumettre à COORD')
         self.assertEqual(self.client.get(reverse('saved_document',args=[identity,'pdf'])).status_code,200)

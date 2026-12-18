@@ -1,14 +1,15 @@
 {% extends "workspace_base.html" %}
 {% load static %}
 {% block title %}Vue d’ensemble · SIGDA{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'sigda/workflow.css' %}?v={{ sigda_version }}">{% endblock %}
 {% block content %}
-<section class="role-banner"><div><p class="eyebrow">Votre espace de responsabilité</p><h2>{{ workspace_role|default:"Profil à attribuer" }} · {{ role_info.title }}</h2><p>{{ role_info.description|default:"Un responsable doit attribuer un profil OPS, SECAD, AP ou DIRCAB à votre compte." }}</p></div><a class="button button-primary" href="{% url 'request_queue' %}">Ouvrir mes tâches</a></section>
 <section class="page-heading overview-hero" id="overview" aria-labelledby="title" tabindex="-1">
     <div>
-        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Cabinet du Président · Présidence de la République</p>
-        <h1 id="title">{{ dashboard.title|default:"Administration technique" }}</h1>
-        <p class="page-description">Du dossier agent au document imprimé. Retrouvez vos modèles, vos demandes et votre journal d’activité au même endroit.</p>
-        <div class="hero-actions">{% if is_ops %}<a class="button button-primary" href="{% url 'compose' %}">Créer un document <span aria-hidden="true">↗</span></a>{% endif %}<a class="hero-link" href="{% url 'assistant' %}">Consulter l’assistant <span aria-hidden="true">→</span></a></div>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Service du Dircab</p>
+        <h1 id="title">{{ dashboard.title|default:"Profil à attribuer" }}</h1>
+        <p class="page-description">{{ dashboard.description|default:"Contactez la maintenance pour l’attribution d’un profil du service." }}</p>
+        <div class="hero-actions">
+            {% if dashboard %}<a class="button button-primary" href="{% url 'request_queue' %}">Ouvrir le registre</a>{% endif %}{% if is_ops %}<a class="button button-primary" href="{% url 'compose' %}">Créer un document <span aria-hidden="true">↗</span></a>{% endif %}<a class="hero-link" href="{% url 'assistant' %}">Consulter l’assistant <span aria-hidden="true">→</span></a></div>
     </div>
     <img class="hero-emblem" src="{% static 'sigda/EmblemRDC.jpg' %}" alt="" aria-hidden="true" width="180" height="180">
     <div class="install-actions">
@@ -22,13 +23,44 @@
     <p><strong>Android et autres navigateurs de bureau</strong> · Cherchez <b>Installer</b> ou <b>Ajouter à l’écran d’accueil</b> dans le menu du navigateur.</p>
 </aside>
 
-{% if dashboard %}<section class="role-dashboard"><h2>{{ dashboard.subtitle }}</h2><p class="page-description">{{ dashboard.description }}</p><div class="stats-metrics">{% for label, value in dashboard.cards %}<article class="stats-metric"><h3>{{ label }}</h3><strong>{{ value }}</strong></article>{% endfor %}</div><section class="panel"><div class="panel-header"><h2>Mes prochaines tâches</h2></div><ul class="demo-list">{% for task in dashboard.tasks %}<li class="support-ticket"><strong>{{ task.request.payload.reference }}</strong><p>Révision {{ task.revision }} · {{ task.get_state_display }}</p><a class="button" href="{% url 'request_detail' task.request_id %}">Traiter cette tâche</a></li>{% empty %}<li>Aucune tâche en attente dans votre espace.</li>{% endfor %}</ul></section></section>{% endif %}
+{% if dashboard %}
+<section class="role-dashboard">
+    <h2>{{ dashboard.subtitle }}</h2>
+    <div class="stats-metrics">
+        {% for label, value, state in dashboard.cards %}
+        <article class="stats-metric">
+            <h3>{% if state %}<a href="{% url 'request_queue' %}?state={{ state }}">{{ label }}</a>{% else %}{{ label }}{% endif %}</h3>
+            <strong>{{ value }}</strong>
+        </article>
+        {% endfor %}
+    </div>
+    <section class="panel service-tracking">
+        <div class="panel-header">
+            <h2>Derniers dossiers mis à jour</h2>
+            <a class="button" href="{% url 'request_queue' %}">Tout le registre</a>
+        </div>
+        {% include 'workflow/entries.html' with rows=dashboard.rows %}
+    </section>
+    {% if dashboard.oldest %}
+    <a class="register-follow" href="{% url 'request_detail' dashboard.oldest.pk %}">
+        <strong>Dossier en attente de suivi depuis {{ dashboard.oldest.waiting_since|timesince }}</strong>
+        <span>{{ dashboard.oldest.payload.reference }} · {{ dashboard.oldest.destination|default:"À orienter" }} ↗</span>
+    </a>
+    {% endif %}
+</section>
 <section class="panel">
     <div class="panel-header"><h2>Accès rapide</h2></div>
     <div class="overview-actions">
-        {% if is_ops %}<a class="quick-card" href="{% url 'agent_directory' %}"><span class="quick-index">01 <span aria-hidden="true">↗</span></span><strong>Consulter les dossiers</strong><span>Retrouver un agent et son affectation.</span></a>
-        <a class="quick-card" href="{% url 'compose' %}"><span class="quick-index">02 <span aria-hidden="true">↗</span></span><strong>Composer un document</strong><span>Sélectionner le dossier, compléter et soumettre au contrôle.</span></a>
-        {% endif %}<a class="quick-card" href="{% url 'request_queue' %}"><span class="quick-index">03 <span aria-hidden="true">↗</span></span><strong>Suivre une demande</strong><span>Soumettre le dossier et consulter son historique.</span></a>
+        {% if is_ops %}
+        <a class="quick-card" href="{% url 'agent_directory' %}"><strong>Consulter les dossiers</strong><span>Retrouver un agent et son affectation.</span></a>
+        <a class="quick-card" href="{% url 'compose' %}"><strong>Composer un document</strong><span>Préparer, finaliser et imprimer directement.</span></a>
+        {% else %}
+        <a class="quick-card" href="{% url 'request_queue' %}?state=unrouted"><strong>Orienter un dossier</strong><span>Lire le document et indiquer la destination.</span></a>
+        <a class="quick-card" href="{% url 'request_queue' %}?state=in_progress"><strong>Annoter un traitement</strong><span>Consigner la suite donnée à un dossier en cours.</span></a>
+        {% endif %}
+        {% if workspace_role == 'DIRCAB' %}<a class="quick-card" href="{% url 'activity' %}"><strong>Pilotage du service</strong><span>Examiner les indicateurs et le journal d’activité.</span></a>
+        {% else %}<a class="quick-card" href="{% url 'request_queue' %}?state=processed"><strong>Consulter les dossiers traités</strong><span>Retrouver les annotations et leurs auteurs.</span></a>{% endif %}
     </div>
 </section>
+{% endif %}
 {% endblock %}

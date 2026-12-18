@@ -1,6 +1,6 @@
 # SIGDA
 
-Système intégré de gestion documentaire des agents. Application destinée au Cabinet du Président de la République démocratique du Congo.
+Système intégré de gestion documentaire des agents. Application dédiée au seul service du Directeur de Cabinet du Président de la République démocratique du Congo.
 
 **Fondateur, concepteur et propriétaire déclaré du projet SIGDA** — LOKALA LOMBOTO JONATHAN.
 
@@ -8,37 +8,53 @@ Système intégré de gestion documentaire des agents. Application destinée au 
 
 SIGDA et SSDC sont deux projets indépendants, avec leurs propres dépôts, applications et données. [SSDC](https://github.com/PropheticPowerfulMan/ssdc/blob/main/README.md) a servi de référence pour la présentation de la démonstration. L’atelier SIGDA fonctionne avec son propre code et son propre catalogue fictif.
 
+## Périmètre et reprise
+
+Une instance Django et sa base sont dédiées au seul service du Dircab. Vérifiez l’appartenance des comptes et séparez les données des autres services avant toute reprise. La migration ne donne pas automatiquement aux anciens comptes SECAD les droits de lecture élargis de la coordinatrice. Après vérification de l’identité, un administrateur peut désigner le compte habilité avec `python manage.py designate_coordinator --username <compte>`. Les historiques restent attribués à leurs auteurs.
+
 ## Démonstration GitHub Pages
+
+Sur la page de connexion, **Lire le manuel** ouvre la liseuse. Après connexion, le bouton **Manuel d’utilisation** du menu latéral reste accessible à tous les profils de démonstration. La liseuse charge une seule page à la fois et permet de rechercher, zoomer, lire le texte ou télécharger le PDF. Le manuel illustré reste réservé à la démonstration publique.
+
+Le tableau de bord donne un accès direct au dossier non traité qui attend depuis le plus longtemps. La durée part de sa dernière intervention de suivi, ou de sa création en l’absence d’intervention. Le registre signale si une annotation porte sur une ancienne révision.
+
+La page de connexion embarque ses styles dès la première réponse et charge la police latine au format WOFF2. La version publique et le serveur privé utilisent des empreintes distinctes. Quand une nouvelle version est détectée, une fenêtre impose sa prise en compte. Une saisie active peut être enregistrée avant le changement. La mise à jour n’efface pas le registre. Seul l’écran hors ligne est conservé par le service worker.
+
+Pour tester la démonstration après la construction, servir `dist/demo` sur `127.0.0.1:8877`, puis exécuter `node scripts/test_dircab.cjs` avec Playwright et Chromium. Les variables `SIGDA_PLAYWRIGHT_PATH` et `SIGDA_CHROME` permettent de préciser les emplacements locaux. Le test utilise un contexte isolé sans données réelles.
+
 
 ### Produire un document avec les données d’un agent
 
-L’ouverture du site affiche la connexion, y compris lorsqu’une session précédente existe. Après connexion, utilisez **Créer un document**.
+L’ouverture du site affiche la connexion, y compris lorsqu’une session précédente existe. Connectez-vous avec le profil **OPS**, puis utilisez **Créer un document**.
 
 1. **Modèle** — choisissez le type de document et le style du texte.
 2. **Données** — sélectionnez un dossier dans la base agents. Pour un ajout ou une correction, ouvrez **Maintenance et assistance**. Les profils opérationnels ne modifient pas directement la base. Les données sélectionnées deviennent la source du document.
 3. **Détails** — complétez les champs propres au modèle. Une convocation demande le rendez-vous et son motif ; une mission demande ses dates, son lieu et son objet ; un bordereau demande les pièces, leur nombre et le destinataire.
-4. **Vérification** — relisez les données et le document rempli, puis enregistrez le brouillon et ouvrez **Mes tâches**. OPS peut choisir **Finaliser et préparer l’impression** pour imprimer immédiatement, sans validation SECAD, AP ou DIRCAB. Le dialogue d’impression permet aussi de choisir « Enregistrer en PDF ».
+4. **Vérification** — relisez les données et le document rempli, puis enregistrez le brouillon et ouvrez **Registre du Dircab**. OPS peut choisir **Finaliser et préparer l’impression** pour imprimer immédiatement, sans attendre la hiérarchie. Le dialogue d’impression permet aussi de choisir « Enregistrer en PDF ».
 
 La démonstration conserve une base agents **IndexedDB locale au navigateur**, initialisée avec deux dossiers fictifs. Les dossiers ajoutés ou modifiés restent disponibles après rechargement sur cet appareil. Ils ne sont pas envoyés à un serveur ni partagés entre appareils. Utilisez des données fictives sur GitHub Pages. Les documents personnalisés y sont composés pour l’impression dans le navigateur ; les 66 exemples du catalogue sont des images avec filigrane « APERÇU — NON VALIDÉ », sans PDF public préémis. La composition imprimée utilise Times New Roman lorsque cette police est installée sur l’appareil, sinon la famille sérif du navigateur. Le moteur serveur incorpore la véritable Times New Roman dans les PDF.
 
-Dans Django, **AgentRecord** conserve les dossiers dans SQLite, avec un matricule unique par compte et contrôle des accès. Le générateur relit le dossier en base. L’enregistrement conserve les données, le texte et une empreinte de la révision. Les aperçus ne livrent aucun PDF imprimable. Chaque tâche est nominative, possède un profil, un cycle et une révision, et peut recevoir une échéance. OPS peut finaliser directement sa propre révision : le serveur archive le PDF et son SHA-256, clôture les tâches encore en attente et journalise l’action sans créer de validation hiérarchique. Pour les dossiers déjà engagés dans le circuit, le contrôle SECAD, le visa AP et la décision DIRCAB portent sur la même version. Un retour motivé remet le dossier à OPS, qui peut le corriger puis le finaliser directement. La validation finale archive les octets du PDF et leur SHA-256 ; les ouvertures ultérieures vérifient cette empreinte et ne régénèrent pas le fichier. Chaque ouverture est journalisée.
+Dans Django, **AgentRecord** conserve les dossiers dans SQLite, avec un matricule unique par compte et contrôle des accès. Le générateur relit le dossier en base. L’enregistrement conserve les données, le texte et une empreinte de la révision. Les aperçus ne livrent aucun PDF imprimable. Chaque tâche est nominative, possède un profil, un cycle et une révision, et peut recevoir une échéance. OPS peut finaliser directement sa propre révision : le serveur archive le PDF et son SHA-256, clôture les tâches encore en attente et journalise l’action sans créer de validation hiérarchique. Pour les dossiers déjà engagés dans le circuit, le contrôle de la coordinatrice, le visa AP et la décision DIRCAB portent sur la même version. Un retour motivé remet le dossier à OPS, qui peut le corriger puis le finaliser directement. La validation finale archive les octets du PDF et leur SHA-256 ; les ouvertures ultérieures vérifient cette empreinte et ne régénèrent pas le fichier. Chaque ouverture est journalisée.
 
 Les modèles concernant une pièce ou un service ne demandent pas d’agent : ils utilisent les coordonnées du service émetteur et les champs du document. Le catalogue historique reste un espace d’exemples, avec un accès explicite au parcours de création.
 
 Le QR de la composition navigateur est généré localement avec [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator/tree/83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8), dont la licence MIT accompagne les sources.
 
-La démonstration publique propose quatre comptes fictifs, tous avec le mot de passe `SIGDA-demo-2026!` :
+La démonstration publique propose cinq comptes fictifs, tous avec le mot de passe `SIGDA-demo-2026!` :
 
 | Identifiant | Responsabilité |
 | --- | --- |
 | `ops` (ou `demo`) | Consultation des agents, préparation, correction, finalisation directe et impression des documents. |
-| `secad` | Contrôle administratif ; transmission à AP ou retour motivé à OPS. |
-| `ap` | Visa hiérarchique ; transmission à DIRCAB ou retour motivé à OPS. |
-| `dircab` | Validation finale autorisant l’impression, retour ou refus final, pilotage global. |
+| `coord` | Coordinatrice. Lecture des versions enregistrées, orientation et annotations. |
+| `ap` | Suivi des dossiers en cours, accès en lecture, destination et annotations. |
+| `dircab` | Supervision du service, orientation, annotation et accès aux statistiques. |
+| `maintenance` | Gestion des demandes techniques et statistiques, sans accès au contenu des documents. |
+
+**Exercice de suivi.** Avec OPS, enregistrez un brouillon. Connectez-vous comme coordinatrice, ouvrez le registre, consultez l’aperçu et indiquez la destination. Avec AP, consignez la suite donnée en passant le dossier à « Traité ». DIRCAB peut compléter cette annotation. Revenez dans OPS pour lire le suivi. La version du document, son empreinte et son impression sont indépendantes du suivi.
 
 Pour tester le circuit, restez dans le même navigateur et changez de compte à chaque étape. Les données fictives et l’historique de cette simulation sont conservés dans IndexedDB sur cet appareil. La connexion simulée et les contrôles JavaScript ne constituent pas une protection de données ; les habilitations réelles sont vérifiées côté Django. GitHub Pages ne contient aucune donnée institutionnelle réelle.
 
-**Mes tâches** présente les documents du périmètre du compte et leurs responsables nominatifs. **Activité et traçabilité** est réservé à DIRCAB. Le tableau affiche les courbes quotidiennes, la charge par étape et les retards, la distribution des délais (Q1, médiane, Q3, P90), le taux d’approbation et son intervalle de Wilson à 95 %, les utilisateurs distincts et le journal des actions. Les chiffres sont calculés à partir des événements enregistrés, sans activité historique inventée. Les périodes couvrent 7, 30 ou 90 jours calendaires à Kinshasa. Chaque graphique dispose d’un tableau de valeurs et d’une méthode explicite. Les autres profils conservent l’historique de leurs documents et tâches. Une ouverture de PDF ou du dialogue d’impression ne prouve pas une impression physique.
+**Registre du Dircab** présente les documents du périmètre du compte et leurs responsables nominatifs. **Activité et traçabilité** est accessible au Dircab et à la maintenance habilitée. Le tableau affiche les courbes quotidiennes, la charge par étape et les retards, la distribution des délais (Q1, médiane, Q3, P90), la part des décisions ayant abouti à une finalisation et son intervalle de Wilson à 95 %, les utilisateurs distincts et le journal des actions. Les chiffres sont calculés à partir des événements enregistrés, sans activité historique inventée. Les périodes couvrent 7, 30 ou 90 jours calendaires à Kinshasa. Chaque graphique dispose d’un tableau de valeurs et d’une méthode explicite. Les autres profils conservent l’historique de leurs documents et tâches. Une ouverture de PDF ou du dialogue d’impression ne prouve pas une impression physique.
 
 **Assistant** propose un guidage local fondé sur le catalogue et les procédures. Il suggère des modèles et ouvre les écrans concernés. Ce mode fonctionne sans modèle génératif. L’interface reprend la direction visuelle de SSDC avec un menu bleu nuit et des accents dorés. Le mode typographique « Scientifique », identifié dans EduPay KCS, utilise EB Garamond. SIGDA embarque cette police variable sous licence OFL depuis le dépôt officiel Google Fonts (`ofl/ebgaramond`). Les contrôles mesurent environ 19–20 px et les zones tactiles au moins 44 px. Le corps documentaire reste en Times New Roman. La première ligne de chaque paragraphe commence à la moitié de la largeur utile, ce qui correspond au centre de la page A4 avec les marges symétriques. Le thème Soleil associe des surfaces ivoire atténuées, des contours sable et des accents dorés. Les barres de défilement reprennent les couleurs de chaque surface, y compris dans le catalogue, le menu sombre et l’aperçu. L’aperçu du papier est adouci à l’écran et l’impression utilise le rendu d’origine.
 
@@ -50,7 +66,7 @@ L’application utilise l’API Responses avec `store=false`. L’Assistant envo
 
 Le guidage local est disponible dans la démonstration GitHub Pages. Le mode GPT requiert le serveur Django et une clé API utilisable. La connexion réelle à OpenAI doit être testée après configuration de cette clé. Les tests automatisés vérifient le contrat de l’API avec des réponses simulées. [API Responses](https://developers.openai.com/api/reference/resources/responses/methods/create), [modèle configurable](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
 
-Après la décision finale DIRCAB, la version validée peut être imprimée seule sur une feuille A4. Dans Django, ouvrez le PDF final conservé ; dans la simulation publique, ouvrez le document validé puis **Imprimer la version validée**. Les exemples et les aperçus restent non validés. Tous les documents de démonstration conservent la mention SPÉCIMEN — NON VALABLE.
+OPS peut imprimer directement sa version finale sur une feuille A4. Dans Django, ouvrez le PDF final conservé. Dans la simulation publique, ouvrez le document final puis choisissez **Imprimer le document final**. Les exemples et les aperçus restent non validés. Tous les documents de démonstration conservent la mention SPÉCIMEN — NON VALABLE.
 
 Les onze modèles partagent un pied de page sur la largeur utile de la feuille : bande bleue, dorée et rouge, coordonnées sur deux lignes, sept icônes sociales cliquables et QR propre à la version. Les liens Facebook, X/Twitter, Instagram, YouTube, LinkedIn, TikTok et Flickr sont ceux référencés par [le site officiel de la Présidence](https://presidence.cd/) le 12 novembre 2026. Ils sont définis dans `config/institutional_links.json`. Le site, le courriel et les icônes sont des annotations URI dans les PDF. Les coordonnées transcrites du document fourni restent à confirmer avant production.
 
@@ -93,7 +109,7 @@ $env:SIGDA_DEMO_PASSWORD = "Choisissez-un-mot-de-passe-local"
 .venv/Scripts/python apps/backend/manage.py runserver 127.0.0.1:8000 --insecure
 ```
 
-Ouvrir [l’atelier local](http://127.0.0.1:8000/) et utiliser `ops`, `secad`, `ap` ou `dircab` avec le mot de passe local choisi. La commande ne remplace pas les mots de passe de comptes existants. Le serveur est prévu pour une exécution locale avec données fictives. `--insecure` distribue les ressources du serveur de développement avec `DEBUG=False`. Les installations existantes doivent exécuter `migrate` : les anciennes demandes sans copie des données restent consultables, mais un nouveau document doit être préparé pour suivre le circuit complet.
+Ouvrir [l’atelier local](http://127.0.0.1:8000/) et utiliser `ops`, `coord`, `ap` ou `dircab` avec le mot de passe local choisi. La commande ne remplace pas les mots de passe de comptes existants. Le serveur est prévu pour une exécution locale avec données fictives. `--insecure` distribue les ressources du serveur de développement avec `DEBUG=False`. Les installations existantes doivent exécuter `migrate` : les anciennes demandes sans copie des données restent consultables, mais un nouveau document doit être préparé pour suivre le circuit complet.
 
 ### Vérification
 
@@ -150,7 +166,7 @@ Les nouvelles compositions portent également un emblème en filigrane dans la z
 
 ## Tableaux de bord et services d’affectation
 
-OPS, SECAD, AP et DIRCAB ont chacun un tableau de bord avec leurs tâches nominatives et indicateurs adaptés. Le tableau OPS suit ses documents ; SECAD suit ses contrôles ; AP suit ses visas ; DIRCAB suit ses décisions et conserve l’accès au pilotage global. Les données côté serveur sont filtrées par utilisateur, les statistiques globales restant réservées à DIRCAB et à la maintenance habilitée.
+Chaque tableau de bord donne la priorité au travail de son profil. OPS retrouve ses propres documents, la coordinatrice les dossiers à orienter, AP les dossiers en cours et DIRCAB le suivi du service. Les données côté serveur sont filtrées par utilisateur, les statistiques globales restant réservées à DIRCAB et à la maintenance habilitée.
 
 Les services sont définis dans `config/services.json`. La composition les présente comme une liste déroulante en lecture seule, alimentée par le dossier agent. Les ajouts et corrections restent réservés à la maintenance ; l’import refuse les services absents de cette liste de démonstration, qui doit être adaptée à l’organigramme validé du Cabinet.
 
@@ -180,6 +196,6 @@ Les fenêtres de confirmation de connexion et de déconnexion réussies ont ét�
 
 ## Guide illustré de démonstration
 
-La page de connexion publique propose le guide, avec vérification SHA-256 avant le lancement du téléchargement. Il décrit OPS, SECAD, AP, DIRCAB et Maintenance, leurs tableaux de bord, les procédures, les erreurs, la traçabilité et les limites d’exploitation. Son sommaire et ses liens sont cliquables. Les captures sont réelles et issues de services locaux isolés utilisant uniquement des dossiers fictifs.
+La page de connexion publique propose le guide, avec vérification SHA-256 avant le lancement du téléchargement. Il décrit OPS, COORD, AP, DIRCAB et Maintenance, leurs tableaux de bord, les procédures, les erreurs, la traçabilité et les limites d’exploitation. Son sommaire et ses liens sont cliquables. Les captures sont réelles et issues de services locaux isolés utilisant uniquement des dossiers fictifs.
 
 Le PDF distribué est conservé dans `docs/manual/Guide_utilisateur_SIGDA_demo.pdf`, ses sources et captures dans `docs/manual/`, et sa copie livrable dans `output/pdf/`. La compilation Pages le copie sous `guide-utilisateur-sigda-demo.pdf`. Le guide est volontairement extérieur aux répertoires statiques Django : aucun lien ni fichier de ce guide n’est ajouté à la connexion institutionnelle. Voir [la procédure de régénération](docs/manual/README.md).

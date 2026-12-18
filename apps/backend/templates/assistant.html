@@ -1,7 +1,7 @@
 {% extends "workspace_base.html" %}
 {% load static %}
 {% block title %}Assistant · SIGDA{% endblock %}
-{% block extra_head %}<script src="{% static 'assistant.js' %}" defer></script>{% endblock %}
+{% block extra_head %}<script src="{% static 'assistant.js' %}?v={{ sigda_version }}" defer></script>{% endblock %}
 {% block content %}
 <section class="page-heading">
     <div><p class="eyebrow">Assistance documentaire</p><h1>Assistant SIGDA</h1>
@@ -15,7 +15,7 @@
         <p>Le guidage local s’appuie sur le catalogue et les procédures de SIGDA.</p>
         <button class="assistant-suggestion" type="button" data-ai-suggestion>Quel document pour certifier un emploi ?</button>
         <button class="assistant-suggestion" type="button" data-ai-suggestion>Comment imprimer en A4 ?</button>
-        <button class="assistant-suggestion" type="button" data-ai-suggestion>Comment soumettre une demande ?</button>
+        <button class="assistant-suggestion" type="button" data-ai-suggestion>Comment annoter un dossier traité ?</button>
         <p class="assistant-note">{% if gpt_available %}La connexion GPT est disponible.{% else %}GPT sera disponible après configuration du serveur.{% endif %}</p>
     </aside>
     <div class="panel assistant-chat">

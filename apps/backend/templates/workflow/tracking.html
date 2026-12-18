@@ -1,0 +1,52 @@
+<section class="panel service-tracking" id="suivi">
+    <header class="panel-header">
+        <h2>Suivi du dossier</h2>
+        <span class="tracking-state" data-state="{{ record.tracking_state }}">{{ record.get_tracking_state_display }}</span>
+    </header>
+    <div class="workflow-body">
+        <div class="tracking-summary">
+            <strong>Destination · {{ record.destination|default:"À préciser" }}</strong>
+            {% with latest=routing_events.0 %}
+            {% if latest %}
+                <p>{{ latest.actor.get_username }} · {{ latest.actor_role }} · {{ latest.created_at|date:"d/m/Y H:i" }} · Révision {{ latest.revision }}</p>
+                {% if latest.annotation %}<p class="tracking-note">{{ latest.annotation }}</p>{% endif %}
+                {% if latest.revision != record.revision %}<p class="workflow-notice">OPS a modifié le document depuis cette annotation. Consultez la dernière révision.</p>{% endif %}
+            {% else %}<p>Le Dircab, l’AP ou la coordinatrice peuvent orienter ce dossier.</p>{% endif %}
+            {% endwith %}
+        </div>
+        {% if tracking_conflict %}
+        <p role="alert" class="workflow-notice">Le document ou le suivi a changé. Votre saisie n’a pas été enregistrée. Relisez la dernière version avant de poursuivre.</p>
+        {% endif %}
+        {% if tracking_form %}
+        <form class="tracking-form workflow-form" method="post" action="{% url 'request_tracking' record.pk %}#suivi">
+            {% csrf_token %}
+            {{ tracking_form.as_p }}
+            <datalist id="tracking-destinations">
+                <option value="Dircab"></option>
+                <option value="AP"></option>
+                <option value="Coordinatrice"></option>
+                <option value="OPS"></option>
+                <option value="Secrétariat du Dircab"></option>
+            </datalist>
+            <p class="field-help">L’enregistrement ajoute une ligne à l’historique. Il ne modifie ni le texte ni l’impression du document.</p>
+            <button type="submit" class="button button-primary">Enregistrer le suivi</button>
+        </form>
+        {% endif %}
+    </div>
+    {% if routing_events %}
+    <details class="workflow-body tracking-history">
+        <summary>Historique du suivi ({{ routing_events|length }})</summary>
+        <ol class="workflow-list">
+            {% for event in routing_events %}
+            <li>
+                <div>
+                    <strong>{{ event.get_state_display }} · {{ event.destination }}</strong>
+                    <span>{{ event.created_at|date:"d/m/Y H:i" }} · {{ event.actor.get_username }} · {{ event.actor_role }} · Révision {{ event.revision }}</span>
+                    {% if event.annotation %}<p class="tracking-note">{{ event.annotation }}</p>{% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </details>
+    {% endif %}
+</section>

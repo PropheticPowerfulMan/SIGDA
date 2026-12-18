@@ -1,3 +1,6 @@
+from base64 import b64encode
+from io import BytesIO
+
 from django.conf import settings
 from django.http import FileResponse, JsonResponse
 from django.templatetags.static import static
@@ -12,9 +15,9 @@ def manifest(request):
     return JsonResponse(
         {
             "id": "/sigda-gestion-documentaire",
-            "name": "SIGDA Cabinet",
+            "name": "SIGDA · Service du Dircab",
             "short_name": "SIGDA",
-            "description": "Atelier de consultation des dossiers agents et de préparation de spécimens administratifs.",
+            "description": "Service du Dircab · préparation, impression et suivi des documents.",
             "lang": "fr",
             "start_url": "/",
             "scope": "/",
@@ -48,7 +51,9 @@ def service_worker(request):
 
 @require_safe
 def offline(request):
+    emblem = settings.BASE_DIR / "sigda/static/sigda/EmblemRDC.jpg"
+    page = (_PWA_ASSETS / "offline.html").read_bytes()
     return FileResponse(
-        (_PWA_ASSETS / "offline.html").open("rb"),
+        BytesIO(page.replace(b"__OFFLINE_EMBLEM__", b64encode(emblem.read_bytes()))),
         content_type="text/html; charset=utf-8",
     )

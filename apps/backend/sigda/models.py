@@ -7,11 +7,16 @@ from django.db import models
 class DocumentRequest(models.Model):
     class Status(models.TextChoices):
         DRAFT = "draft", "Brouillon"
-        SUBMITTED = "submitted", "Contrôle SECAD"
+        SUBMITTED = "submitted", "Contrôle de la coordinatrice"
         AP = "ap", "Visa AP"
         DIRCAB = "dircab", "Validation DIRCAB"
-        APPROVED = "approved", "Approuvée"
-        REJECTED = "rejected", "Refusée"
+        APPROVED = "approved", "Finalisé"
+        REJECTED = "rejected", "Refusé"
+
+    class TrackingState(models.TextChoices):
+        UNROUTED = "unrouted", "À orienter"
+        IN_PROGRESS = "in_progress", "En cours"
+        PROCESSED = "processed", "Traité"
 
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
@@ -25,12 +30,33 @@ class DocumentRequest(models.Model):
     issued_hash = models.CharField(max_length=64, blank=True)
     issued_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.DRAFT)
+    tracking_state = models.CharField(max_length=16, choices=TrackingState.choices, default=TrackingState.UNROUTED, db_index=True)
+    tracking_version = models.PositiveIntegerField(default=0)
+    destination = models.CharField(max_length=200, blank=True)
+    tracking_updated_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-updated_at", "id"]
         permissions = [("review_documentrequest", "Peut décider d’une demande documentaire")]
+
+
+class RoutingEvent(models.Model):
+    """An immutable case note referencing the revision seen by the supervisor."""
+    request = models.ForeignKey(DocumentRequest, related_name="routing_events", on_delete=models.PROTECT)
+    version = models.PositiveIntegerField()
+    revision = models.PositiveIntegerField()
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    actor_role = models.CharField(max_length=12)
+    state = models.CharField(max_length=16, choices=DocumentRequest.TrackingState.choices)
+    destination = models.CharField(max_length=200)
+    annotation = models.CharField(max_length=2000, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-version"]
+        constraints = [models.UniqueConstraint(fields=["request", "version"], name="unique_document_tracking_version")]
 
 
 class RequestEvent(models.Model):

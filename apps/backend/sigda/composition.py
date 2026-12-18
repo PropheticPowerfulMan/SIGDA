@@ -216,17 +216,22 @@ def save(request):
 def saved_document(request, pk, extension):
     if extension not in {"pdf", "png"}:
         raise Http404
-    from .workflow import visible_requests
+    from .workflow import visible_requests, payload_digest
     record = get_object_or_404(visible_requests(request.user).exclude(payload={}), pk=pk)
     if extension == "pdf" and (record.status != DocumentRequest.Status.APPROVED or not record.issued_pdf):
         return HttpResponseForbidden("Finalisez le document depuis votre espace OPS pour ouvrir son PDF imprimable.")
+    from hashlib import sha256
+    if payload_digest(record.payload) != record.payload_hash:
+        return HttpResponse("L’empreinte du document ne correspond pas à sa révision.", status=409)
     from .document_integrity import base_link
     pdf = bytes(record.issued_pdf) if record.status == DocumentRequest.Status.APPROVED and record.issued_pdf else render_composed(record.payload, preview_only=True,document_id=str(record.pk),revision=record.revision,verification_url=base_link(request,record.pk))
-    if extension == "png":
-        return HttpResponse(render_preview(pdf), content_type="image/png")
-    from hashlib import sha256
-    if sha256(pdf).hexdigest() != record.issued_hash:
+    if record.status == DocumentRequest.Status.APPROVED and sha256(pdf).hexdigest() != record.issued_hash:
         return HttpResponse("L’empreinte du fichier archivé ne correspond pas. La sortie est bloquée.", status=409)
+    if extension == "png":
+        image = render_preview(pdf)
+        if request.method == "GET":
+            log_usage(request.user, "preview_saved", record)
+        return HttpResponse(image, content_type="image/png")
     DocumentAccess.objects.create(request=record, actor=request.user, action="final_pdf_open", file_hash=record.issued_hash)
     log_usage(request.user, "final_pdf_open", record)
     return HttpResponse(pdf, content_type="application/pdf", headers={

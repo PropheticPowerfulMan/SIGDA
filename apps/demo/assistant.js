@@ -60,6 +60,12 @@
             requests: root.dataset.requestsUrl,
             activity: root.dataset.activityUrl,
         };
+        const role = window.SIGDASession?.role || document.body.dataset.profile;
+        if (role) {
+            if (role !== 'OPS') delete routes.compose;
+            if (!['DIRCAB','MAINTENANCE'].includes(role)) delete routes.activity;
+            if (role === 'MAINTENANCE') { delete routes.documents; delete routes.requests; }
+        }
         for (const item of links || []) {
             if (!routes[item.target]) continue;
             const link = document.createElement("a");

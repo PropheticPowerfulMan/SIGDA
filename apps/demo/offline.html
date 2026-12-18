@@ -54,6 +54,13 @@
             border-radius: 12px;
             background: var(--panel);
         }
+        main { position: relative; isolation: isolate; }
+        main::before {
+            content: ""; position: absolute; inset: 0; z-index: -1; opacity: .09;
+            background: url("data:image/jpeg;base64,__OFFLINE_EMBLEM__") center/contain no-repeat;
+            mix-blend-mode: multiply; pointer-events: none;
+        }
+        :root[data-theme="dark"] main::before { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
         .brand { margin: 0; color: var(--accent); font-weight: 700; letter-spacing: .08em; }
         h1 { margin: 10px 0 0; font-size: clamp(1.4rem, 6vw, 1.85rem); line-height: 1.2; }
         p { color: var(--muted); line-height: 1.5; }
@@ -72,7 +79,7 @@
 </head>
 <body>
     <main>
-        <p class="brand">SIGDA</p>
+        <p class="brand">SIGDA · Service du Dircab</p>
         <h1>Vous êtes hors ligne</h1>
         <p>Rétablissez la connexion pour accéder à votre espace documentaire.</p>
         <a href="">Réessayer</a>

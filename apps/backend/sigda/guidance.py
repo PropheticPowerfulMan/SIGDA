@@ -5,16 +5,26 @@ from .catalog import DOCUMENT_TYPES
 
 GUIDES = [
     {
+        "title": "Orienter et annoter un dossier du Dircab",
+        "terms": ["registre", "orientation", "destination", "annotation", "annotations", "annoter", "suivi",
+                  "traitement", "traite", "orienter", "dircab", "coordinatrice", "coord", "ap", "reouvrir"],
+        "text": "Dans le registre du Dircab, ouvrez un dossier enregistré par OPS. Le Dircab, l’AP et la coordinatrice "
+                "peuvent indiquer la destination et choisir En cours. Sélectionnez Traité et consignez la suite donnée "
+                "dans Annotation. Pour rouvrir le dossier, revenez à En cours et expliquez le motif. "
+                "OPS peut lire le suivi de ses documents et les imprimer sans attendre de validation.",
+        "target": "requests",
+    },
+    {
         "title": "Créer un document avec un dossier agent",
         "terms": ["agent", "donnees", "matricule", "base", "creer", "personnaliser", "remplir"],
-        "text": "Ouvrez Créer un document. Choisissez le modèle, puis sélectionnez un dossier enregistré dans la base agents. La maintenance prend en charge l’ajout et la correction des agents via l’espace Maintenance et assistance. Complétez les détails du modèle, vérifiez l’aperçu et enregistrez le brouillon. OPS peut finaliser puis imprimer directement le document, sans attendre SECAD, AP ou DIRCAB. Les dossiers déjà engagés dans le circuit hiérarchique restent consultables. Sur le serveur, le brouillon conserve les données et le texte utilisés.",
+        "text": "Ouvrez Créer un document. Choisissez le modèle, puis sélectionnez un dossier enregistré dans la base agents. La maintenance prend en charge l’ajout et la correction des agents via l’espace Maintenance et assistance. Complétez les détails du modèle, vérifiez l’aperçu et enregistrez le brouillon. OPS peut finaliser puis imprimer directement le document, sans attendre de validation. La supervision du service voit les dossiers enregistrés. Sur le serveur, le brouillon conserve les données et le texte utilisés.",
         "target": "compose",
     },
     {
         "title": "Imprimer un document A4",
         "terms": ["imprimer", "impression", "papier", "a4", "zoom", "pdf"],
         "text": "Dans Créer un document, choisissez l’agent et le modèle, puis relisez l’aperçu. "
-                "Depuis votre espace OPS, cliquez sur Finaliser et préparer l’impression, puis ouvrez le PDF final depuis Mes tâches. Le dialogue du navigateur permet de choisir l’imprimante et le format A4. "
+                "Depuis votre espace OPS, cliquez sur Finaliser et préparer l’impression, puis ouvrez le PDF final depuis le registre. Le dialogue du navigateur permet de choisir l’imprimante et le format A4. "
                 "Le PDF peut aussi être ouvert dans votre lecteur pour l’impression.",
         "target": "documents",
     },
@@ -63,7 +73,7 @@ def local_answer(question):
     selected = scored[:3]
     if not selected:
         return {
-            "text": "Je peux vous guider dans le catalogue, l’impression A4, les demandes et les statistiques. "
+            "text": "Je peux vous guider dans le catalogue, l’impression A4, le suivi des dossiers et les statistiques. "
                     "Précisez le document recherché ou l’étape qui vous pose une difficulté.",
             "links": [],
         }

@@ -1,5 +1,14 @@
 # Historique des versions
 
+## 2026-12-18 · Service du Dircab
+
+- Registre des dossiers et tableaux de bord OPS, coordinatrice, AP et Dircab.
+- Lecture des brouillons enregistrés par la hiérarchie, recherche et suivi des destinations.
+- Historique des annotations, protection contre les modifications concurrentes et maintien de l’impression directe par OPS.
+- Emblème de la RDC sur les écrans, effets interactifs et chargement de la connexion optimisé.
+- Détection et prise en compte obligatoire des nouvelles versions, avec nouvelle tentative en cas de coupure.
+- Liseuse du manuel illustré dans la démo, recherche, mode texte, captures 4K et téléchargement du PDF.
+
 ## En développement
 
 - OPS peut finaliser et imprimer directement ses propres documents, depuis l’éditeur ou le suivi, sans validation SECAD, AP ou DIRCAB. Le PDF archivé, l’ADN numérique, les contrôles de révision et le journal sont conservés. Les tâches déjà en attente sont clôturées lors de cette finalisation directe.

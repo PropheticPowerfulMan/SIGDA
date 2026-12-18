@@ -1,0 +1,19 @@
+<ul class="workflow-list">
+    {% for record, subject, model in rows %}
+    <li>
+        <div>
+            <a href="{% url 'request_detail' record.pk %}"><strong>{{ model }}</strong>{{ subject }} · {{ record.payload.reference }}</a>
+            <span>{{ record.owner.get_username }} · {{ record.get_status_display }} · Révision {{ record.revision }} · {{ record.updated_at|date:"d/m/Y H:i" }}</span>
+        </div>
+        <div>
+            <span class="tracking-state" data-state="{{ record.tracking_state }}">{{ record.get_tracking_state_display }}</span>
+            <p>Destination · {{ record.destination|default:"À préciser" }}</p>
+            {% if record.latest_annotation %}<p class="tracking-note">{{ record.latest_annotation|truncatechars:140 }}</p>{% endif %}
+            {% if record.noted_revision and record.noted_revision != record.revision %}<small>Suivi de la révision {{ record.noted_revision }} · Document modifié depuis</small>{% endif %}
+        </div>
+        <a class="button" href="{% url 'request_detail' record.pk %}">Ouvrir le dossier</a>
+    </li>
+    {% empty %}
+    <li>{% if query or state %}Aucun dossier ne correspond à votre recherche.{% else %}Les documents apparaissent ici dès leur enregistrement par OPS.{% endif %}</li>
+    {% endfor %}
+</ul>

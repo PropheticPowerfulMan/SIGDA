@@ -32,7 +32,7 @@ class MaintenanceTests(TestCase):
         self.assertEqual(annual_end(date(2028, 2, 29)), date(2029, 2, 28))
 
     def test_all_operational_roles_are_denied_technical_administration(self):
-        for role in ['OPS', 'SECAD', 'AP', 'DIRCAB']:
+        for role in ['OPS', 'COORD', 'AP', 'DIRCAB']:
             user = get_user_model().objects.create_user('role-' + role)
             user.groups.add(Group.objects.get_or_create(name='SIGDA_' + role)[0])
             self.client.force_login(user)

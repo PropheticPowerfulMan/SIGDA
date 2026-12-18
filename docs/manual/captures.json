@@ -1,343 +1,482 @@
 {
-  "edition": "2026-11-21",
+  "edition": "2026-12-18",
   "environment": "Services locaux isolés, données fictives, Chrome sans profil personnel",
   "captures": [
     {
       "file": "01-connexion.jpg",
-      "label": "Connexion et téléchargement du guide",
+      "label": "Connexion et accès au manuel",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/login.html",
+      "url": "http://127.0.0.1:8877/login.html",
       "viewport": {
         "width": 1180,
-        "height": 850
+        "height": 1140
       },
-      "sha256": "9683c6693b0e804e6a82d663376a84b601adeb6cadc394fbf28637aefb57122e"
+      "pixels": {
+        "width": 3840,
+        "height": 3710
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "22e6a87d1067d401034141b39b717e59605054ddc1ce9ac3b7a24913705ff4bd"
     },
     {
       "file": "02-connexion-mobile.jpg",
       "label": "Connexion sur téléphone",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/login.html",
+      "url": "http://127.0.0.1:8877/login.html",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "sha256": "918041c37ae5874ba7b39debbf6c15d7491131ff96d2dcbdb575d46b1bd5bebe"
+      "pixels": {
+        "width": 1774,
+        "height": 3840
+      },
+      "deviceScaleFactor": 4.549763033175355,
+      "clipScale": 1,
+      "sha256": "424efb9610213823e3bebe84f2136695ffab044813922f6771ec758b4c6002b1"
     },
     {
       "file": "03-erreur-connexion.jpg",
-      "label": "Erreur réelle de connexion simulée",
+      "label": "Erreur de connexion en démonstration",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/login.html",
-      "sha256": "f04382de5431d61fcd2ec0ebdd3d8141729a06fe025dcd0ab19abebfb23f3876"
+      "url": "http://127.0.0.1:8877/login.html",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "6cb8b6374884a8b6ba70a8a60d5b3bbca8c027cee296a78d1cabce05562f1062"
     },
     {
       "file": "04-tableau-ops.jpg",
       "label": "Tableau de bord OPS",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057",
+      "url": "http://127.0.0.1:8887/?v=e2e46da640b1",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "550cdab8a43e9c307ace88418f7947a071ebe95f4acb41c441e7b84a7d1ab153"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "48e4610595758c253f7f1c98269343b585be748c4a3eee884387dfaf3cd2e02c"
     },
     {
       "file": "05-menu-rail.jpg",
-      "label": "Menu réduit en rail d’icônes",
+      "label": "Menu réduit",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057",
+      "url": "http://127.0.0.1:8887/?v=e2e46da640b1",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "dc8ca83125aadc39c038bfb999ae7568aecb3907dc7d81c337832b9f7006f38a"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "ccd090b98d73c124862a6f74fed86f56c33d5cd716fca7065f32b33284b4e15b"
     },
     {
       "file": "06-menu-mobile.jpg",
-      "label": "Panneau latéral mobile",
+      "label": "Menu latéral et manuel sur téléphone",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057",
+      "url": "http://127.0.0.1:8887/?v=e2e46da640b1",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "sha256": "020f2b865adb825d44bcb0fd4bd6f90e969bb95f532f403f7e718515fde2fb91"
+      "pixels": {
+        "width": 1774,
+        "height": 3840
+      },
+      "deviceScaleFactor": 4.549763033175355,
+      "clipScale": 1,
+      "sha256": "63fc06ec30936e1ea14bd187042942726b00bb9589d8ee042159d3a34072cfe4"
     },
     {
       "file": "07-dossiers-agents.jpg",
       "label": "Dossiers fictifs gérés par la maintenance",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#directory",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#directory",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "2be6470f6a43683c1350497602701e3fc083394a533de3fba8084db8a63bb408"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "b3d6d29e9b2e63828213cd6cf27181ea65d712a1bfc06f294d8179d0a3cde4eb"
     },
     {
       "file": "08-catalogue.jpg",
       "label": "Catalogue des modèles administratifs",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#documents",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#documents",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "53cc8db791ee7a0c51a0d5ba4c8218e8979533efde59d52e370d71cc179a4305"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "c4a48fe37e3147193954967741c1a686d3992202954d59fc286cd1e120c4b8b2"
     },
     {
       "file": "09-choix-modele.jpg",
       "label": "Création guidée : choix du modèle",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#compose",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "3a26e8ad022c66039beda060ae742a7b3b3cb3f26c6a92e8635ea95fdf03b5fa"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "3a914919bf70b5df9a2acce7484352f0582cb954a8db81a9a58f221283fb6ab6"
     },
     {
       "file": "10-donnees-agent.jpg",
       "label": "Données du dossier et service d’affectation",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#compose",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "3d52717584ffc58810e4879bbfdebea5f8d0ece9344e6612f10bb04c086e9d9f"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "a73c220a1e613a3822669f040e473afe8ed8273eb9ef6596c115c437f9224b26"
     },
     {
       "file": "11-details.jpg",
       "label": "Informations propres au document",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#compose",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "cc818aafe949d72ffb8c11b476bb9a2a0a215cd7eb11bb93898615d0808657b7"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "c2c7aae2b3064c433254f1c896e39b66fc78559f74a2e381ae566feb30f3c801"
     },
     {
       "file": "12-verification.jpg",
       "label": "Vérification du document rempli",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#compose",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "fb23afcdd4a6274b66840fa23c9cb96ccb40a64d89278445d6f22ff8dc201d6f"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "35d38aa30101f6dc7ad0c5d7e580eb6c1de840ac288920af1734a78806bb8c86"
     },
     {
       "file": "13-grand-format.jpg",
       "label": "Liseuse grand format : lecture de la page entière",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#compose",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "d566272fdf34a9f633b5d01b310b6d6ee2c1e40f19ade26a069bb4cadc9b0b6a"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "c4bb510e2b200d346450eea814d88dab22844f3bf7186f7de88aa712b29864c0"
     },
     {
       "file": "14-pied-page.jpg",
       "label": "Liens institutionnels et QR du document",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#compose",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "da4fd4a8c51652b50007ba85367885e674f2a1f5bccf8e19778293cf6a648894"
+      "pixels": {
+        "width": 3850,
+        "height": 2063
+      },
+      "deviceScaleFactor": 3.383128295254833,
+      "clipScale": 1,
+      "sha256": "80bbb27fe75acde8023d1a312690d5aacb92c3abebe7e2545c583322e9564cda"
     },
     {
       "file": "15-adn-public.jpg",
       "label": "Identifiant, révision et ADN du contenu",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#compose",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "c130e173c5631951ae2efed1b834410bc65862aee3e383c0494751a08eef227d"
+      "pixels": {
+        "width": 2447,
+        "height": 3850
+      },
+      "deviceScaleFactor": 7.027952082144894,
+      "clipScale": 1,
+      "sha256": "12492a53c3f019e64333ec4ac58c59d915c9c5cca842a9f4af8bb041be3cd297"
     },
     {
       "file": "16-soumission-ops.jpg",
-      "label": "OPS peut finaliser directement depuis son suivi",
+      "label": "Brouillon enregistré par OPS dans le Registre du Dircab",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#requests",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#requests",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "f76f5ffbe2585558147854b1652f4b45a3571a69a1aae701702cae3528ed0377"
+      "pixels": {
+        "width": 3850,
+        "height": 1773
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "5244783f0b793d79c041879875b9b8e71c690f5f1736c116dd5ed66d61134569"
+    },
+    {
+      "file": "17-tableau-coord.jpg",
+      "label": "La coordinatrice retrouve un nouveau dossier à orienter",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 3027
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "9e94f941167fe0a05a0fb80e057e14c294afe9ea12a2635347441852898b67d6"
+    },
+    {
+      "file": "18-action-coord.jpg",
+      "label": "Destination et consigne enregistrées par la coordinatrice",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 1745
+      },
+      "deviceScaleFactor": 4.80424270784589,
+      "clipScale": 1,
+      "sha256": "70df267856dea83eaff4b3c81cb2ba3fbb79f5e868a01d8df7efd4275073c5dc"
+    },
+    {
+      "file": "19-tableau-ap.jpg",
+      "label": "L’AP consulte les dossiers en cours",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 3167
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "d601f84cc1f1f67529b898bf5c9ebac564754ca1e9ccc71fc221b725ee9c00b5"
+    },
+    {
+      "file": "20-action-ap.jpg",
+      "label": "L’AP indique la suite donnée à l’attestation",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 1745
+      },
+      "deviceScaleFactor": 4.80424270784589,
+      "clipScale": 1,
+      "sha256": "c83c72d12ce2f17dc43e827386a2e0e976ded729de3da85f1d947e7e53d9f997"
+    },
+    {
+      "file": "21-tableau-dircab.jpg",
+      "label": "Vue du Dircab après le traitement du dossier",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 3050
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "eb7b9a7df8c9dc45628a0b5156d86d9f0e9d58ca1b65dbee47517d233bcd1525"
+    },
+    {
+      "file": "22-action-dircab.jpg",
+      "label": "Historique des interventions de la coordinatrice, de l’AP et du Dircab",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 1616
+      },
+      "deviceScaleFactor": 4.80424270784589,
+      "clipScale": 1,
+      "sha256": "4c969aef9bddf2e8e425730ee1273f5386a780e5ab9dd419f6149189687af052"
     },
     {
       "file": "23-document-valide.jpg",
       "label": "Document finalisé directement par OPS et commande d’impression",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#compose",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "53333593d65d5d0a40d2e8f97eb67baa825201e3225e24d93042e0b0447cf9a5"
-    },
-    {
-      "file": "17-tableau-secad.jpg",
-      "label": "Tableau de bord SECAD",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057",
-      "viewport": {
-        "width": 1180,
-        "height": 850
+      "pixels": {
+        "width": 3840,
+        "height": 2766
       },
-      "sha256": "2b752b0b04373a6912a92501136cbb3694aab2365ce40f95259a5b4abb860625"
-    },
-    {
-      "file": "18-action-secad.jpg",
-      "label": "Action de SECAD dans le circuit",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#requests",
-      "viewport": {
-        "width": 1180,
-        "height": 850
-      },
-      "sha256": "c4fb0ca29e0a92730baa4b3e8b001349af798d5c70ade5f41a254774bc02c161"
-    },
-    {
-      "file": "19-tableau-ap.jpg",
-      "label": "Tableau de bord AP",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057",
-      "viewport": {
-        "width": 1180,
-        "height": 850
-      },
-      "sha256": "31675696e68d1d120c4fb98b5f47fbbc9435a80cee5b5cfbc4ea50d4ce0f5f96"
-    },
-    {
-      "file": "20-action-ap.jpg",
-      "label": "Action de AP dans le circuit",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#requests",
-      "viewport": {
-        "width": 1180,
-        "height": 850
-      },
-      "sha256": "67db3866041d95fc3ad4b82c4ccaa9a7c8f4c6fbfd10f8b394ddb33c8bb77648"
-    },
-    {
-      "file": "21-tableau-dircab.jpg",
-      "label": "Tableau de bord DIRCAB",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057",
-      "viewport": {
-        "width": 1180,
-        "height": 850
-      },
-      "sha256": "de8f2086c41aa8aa03f15c831fe94c51e964f8679eeb0c5da76b6c17a907bae6"
-    },
-    {
-      "file": "22-action-dircab.jpg",
-      "label": "Action de DIRCAB dans le circuit",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#requests",
-      "viewport": {
-        "width": 1180,
-        "height": 850
-      },
-      "sha256": "241b169479c25c26a1794f1f7fd7f27cb05f2ac69847363ef6194012cd3e28b1"
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "a8aac2b8510c00f3d498ab14f121d78187711ad266bdaec63b2285f876ef63d2"
     },
     {
       "file": "24-statistiques.jpg",
-      "label": "Pilotage global réservé à DIRCAB",
+      "label": "Statistiques du service consultées par le Dircab",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#activity",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#activity",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "4a61a0720fa0a18eca3c0632b174f74c0e3e2aeb4803c047eab345116818a66c"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "e54c5e424e8cbe885875ef6f2786bf35f48ebaf2d170785db3090a0eb92fe5b1"
     },
     {
       "file": "25-statistiques-mobile.jpg",
       "label": "Indicateurs et graphiques sur téléphone",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#activity",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#activity",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "sha256": "19347409612fb7893622a73d385874da5340cc181f891dbda4111bafc46b333c"
+      "pixels": {
+        "width": 1774,
+        "height": 3840
+      },
+      "deviceScaleFactor": 4.549763033175355,
+      "clipScale": 1,
+      "sha256": "3c5cd9b39d626c4d18f88d25911c52749e30ce40101adef6ffd6ad795d38da0d"
     },
     {
       "file": "26-assistant.jpg",
       "label": "Guidage local et limites du mode GPT",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#assistant",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#assistant",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "9e220395908e4cc97ec1ca38cded2a69ef73a1bfd92979f1a3433d5142f0d304"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "59a99c42521b30cc75a98bc5515511137227ab32706da81e34af2d30f428c9cb"
     },
     {
       "file": "27-assistance.jpg",
       "label": "Préparation d’une demande à transmettre",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#support",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#support",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "01e32cffbd4370e7ed3f2c2fb618de580c40f64960e49675e3e023311ecc89fc"
-    },
-    {
-      "file": "32-maintenance-public.jpg",
-      "label": "Supervision Maintenance de la démonstration",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#maintenance",
-      "viewport": {
-        "width": 1180,
-        "height": 850
+      "pixels": {
+        "width": 3840,
+        "height": 2766
       },
-      "sha256": "2c1f2c03372220506ff2d1a719cac871a3d6d8fdadbd42aaeb22f16c2ad93900"
-    },
-    {
-      "file": "33-demande-simulee.jpg",
-      "label": "Prise en charge simulée d’une demande",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#maintenance",
-      "viewport": {
-        "width": 1180,
-        "height": 850
-      },
-      "sha256": "61fbc52a0ec7474013b8d75afd8136f68214b9689db8d272fca17da189cdbead"
-    },
-    {
-      "file": "34-reponse-simulee.jpg",
-      "label": "Réponse visible par le demandeur dans la simulation",
-      "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#support",
-      "viewport": {
-        "width": 1180,
-        "height": 850
-      },
-      "sha256": "25b02591ba58fbf2ea48372e793030dd0736466b66aef86370d4266eb433e4a4"
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "743244418dc41c775c381adf081c9fd48765201f429b2e69f9c46a2441f1f658"
     },
     {
       "file": "28-mode-sombre.jpg",
       "label": "Thème sombre",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8858/?v=fb67875b9057#overview",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#overview",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "cad9eb17ad3f9b7c3e9041651441508ad281bc868c33c1650adcc60cf6148939"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "2fca7c5acb08c464805db4ec40a795340bc0b6f2a425a36bacf97a7b46bfc1fa"
     },
     {
       "file": "29-installation.jpg",
@@ -348,18 +487,30 @@
         "width": 1180,
         "height": 850
       },
-      "sha256": "1a788fc81ff039a2932c3e61a2cab44cf1de9dacb80f332114c970e0dc623667"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "a1f6f52f973ff0d2d6fe07a68d41a7f4e04c82b3cf09d2652da475d70394c15b"
     },
     {
       "file": "30-registre-prive.jpg",
       "label": "Comparaison effective au registre et au PDF archivé",
       "surface": "Serveur Django isolé - données fictives",
-      "url": "http://127.0.0.1:8859/verification/f54117b9-36f3-4258-a8c2-3444c4bb2eb9/?revision=1&dna=3e02e639d9cdaa2f70539727c501721af90879d44ca71d497d830ac79e81063a",
+      "url": "http://127.0.0.1:8859/verification/8dfe8041-cea5-400f-ba50-73d15a8ea1d3/?revision=1&dna=1c7e923af89d942bc5a0db432311fe78c2eb97be538dc67b090b44a8f2f49d39",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "f0266c632643f6c8a1ca688f79625862ea446917d28c884941c84b10071d0189"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "9f10da0eb8609f18b76e9dcf294a20d88ad20b52d71278d4d692cef54c204635"
     },
     {
       "file": "31-maintenance.jpg",
@@ -370,40 +521,81 @@
         "width": 1180,
         "height": 850
       },
-      "sha256": "4c9744caf04d2245709b78d907604263cf96340f5bf513193483fb57f4f6df20"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "4dfde8cf7acddc35993327aa608475ec3ee13d9418b622028c549ee83817d2fa"
+    },
+    {
+      "file": "32-maintenance-public.jpg",
+      "label": "Supervision Maintenance de la démonstration",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#maintenance",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "5f39bd6355d10290cd797771f99c294b68f759857f8386b52d21a914bdd72951"
+    },
+    {
+      "file": "33-demande-simulee.jpg",
+      "label": "Prise en charge simulée d’une demande",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#maintenance",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 2685
+      },
+      "deviceScaleFactor": 4.485219164118247,
+      "clipScale": 1,
+      "sha256": "c980d65779c3656784bbcadfe2e9ce11a93171af69a60b915bba885e2ae2e05e"
+    },
+    {
+      "file": "34-reponse-simulee.jpg",
+      "label": "Réponse visible par le demandeur dans la simulation",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#support",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "2fac17a8f7e2f8527e122d8f1a3218f63ba404899aecffb00fe7a46b765b6613"
     },
     {
       "file": "35-file-serveur.jpg",
-      "label": "Réception centralisée des demandes du Cabinet",
+      "label": "Prise en charge d’une demande reçue dans la file du Cabinet",
       "surface": "Serveur Django isolé - données fictives",
       "url": "http://127.0.0.1:8859/maintenance/",
       "viewport": {
         "width": 1180,
         "height": 850
       },
-      "sha256": "200ab4448137cdd509e22e363908e0e9c53cdc717b3183c3b2bd93f4a57d13b4"
-    },
-    {
-      "file": "37-outils-techniques.jpg",
-      "label": "Import des agents et période annuelle",
-      "surface": "Serveur Django isolé - données fictives",
-      "url": "http://127.0.0.1:8859/maintenance/",
-      "viewport": {
-        "width": 1180,
-        "height": 850
+      "pixels": {
+        "width": 3850,
+        "height": 2330
       },
-      "sha256": "8f25ff9c87ef0eb5bbd864406dfcb4d137492dae1de718708923f9376fd8db2c"
-    },
-    {
-      "file": "38-journal-maintenance.jpg",
-      "label": "Historique des interventions techniques",
-      "surface": "Serveur Django isolé - données fictives",
-      "url": "http://127.0.0.1:8859/maintenance/",
-      "viewport": {
-        "width": 1180,
-        "height": 850
-      },
-      "sha256": "fea097f3e365a13a66f4bc38fb8c5d84e8677b603a8d062e12ba62b935501413"
+      "deviceScaleFactor": 4.485219164118247,
+      "clipScale": 1,
+      "sha256": "bc44bfe4d73390ec564e9d4c470fb075e95e3887787d9f557e150ca26b1ff335"
     },
     {
       "file": "36-reponse-serveur.jpg",
@@ -414,7 +606,132 @@
         "width": 1180,
         "height": 850
       },
-      "sha256": "a17f2a2931e19cb7530a514448fbbe907e84097512cd5119170583afc97e29fb"
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "966c24a58269df2542b83013c5383c54ddf511c7ab56dd61cb5c577f48031f1b"
+    },
+    {
+      "file": "37-outils-techniques.jpg",
+      "label": "Import des agents et période annuelle",
+      "surface": "Serveur Django isolé - données fictives",
+      "url": "http://127.0.0.1:8859/maintenance/",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 3437
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "9255c80b4e85c704d1b0c3b34327cd7ad84a8d79b303d0f49811b44e92a1ec40"
+    },
+    {
+      "file": "38-journal-maintenance.jpg",
+      "label": "Historique des interventions techniques",
+      "surface": "Serveur Django isolé - données fictives",
+      "url": "http://127.0.0.1:8859/maintenance/",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 1394
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "a9e73c8f4937984bff311d902c5ce6f6762a2536545178f9de0a6fbee0e1ecd0"
+    },
+    {
+      "file": "39-registre-coord.jpg",
+      "label": "Lecture du brouillon OPS dans les dossiers à orienter",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 1978
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "d51f8c4f1bdf0d4f8de907298f06ebc76520d28da3b637e310a61a9559790dc9"
+    },
+    {
+      "file": "40-suivi-ops.jpg",
+      "label": "OPS retrouve la destination et les instructions de la coordinatrice",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 2233
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "65f0957b152f947f12cd61d834501af3a5c3896927d93a02cb3866a8488b074e"
+    },
+    {
+      "file": "41-lecture-coord.jpg",
+      "label": "Aperçu de la version enregistrée par OPS",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#compose",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "01f2019edb4dd23b002226262ddd9f76a4ca023e54b5818cab83459cef9468a4"
+    },
+    {
+      "file": "42-historique-mobile.jpg",
+      "label": "Historique du dossier lu par OPS sur téléphone",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=af90151a69fa#requests",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 3123,
+        "height": 3850
+      },
+      "deviceScaleFactor": 9.946312517660356,
+      "clipScale": 1,
+      "sha256": "23f86b62307a29f0a9ce43902c7d4287c0df8518fefd426dedb2c7bb0b218ec0"
+    },
+    {
+      "file": "43-manuel.jpg",
+      "label": "Lecteur intégré ouvert sur le sommaire d’une édition précédente",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8877/login.html",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3840,
+        "height": 2766
+      },
+      "deviceScaleFactor": 3.2542372881355934,
+      "clipScale": 1,
+      "sha256": "e7a9dfaafcf69a4e29b86b14c66f4282fc5200f8295b8f2f16f5b07a7d3bc5df"
     }
   ]
 }

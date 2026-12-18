@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIGDA"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="SIGDA Cabinet">
-    <meta name="description" content="Connexion à l’atelier documentaire de démonstration SIGDA.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIGDA"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="SIGDA · Service du Dircab">
+    <meta name="description" content="SIGDA · Gestion et suivi des documents du service du Directeur de Cabinet.">
     <meta name="theme-color" content="#0a0f1d">
     <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
     <title>Connexion · SIGDA</title>
     <link rel="icon" href="./assets/EmblemRDC.jpg">
+    <link rel="preload" href="./eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon-rdc.png">
     <link rel="stylesheet" href="./app.css">
@@ -21,6 +22,9 @@
 <link rel="stylesheet" href="./service.css">
 <link rel="stylesheet" href="./typography.css"><link rel="stylesheet" href="./responsive.css">
 <link rel="stylesheet" href="./maintenance-dashboard.css"><link rel="stylesheet" href="./effects.css"><script src="./effects.js" defer></script><script src="./guide-download.js" defer></script>
+    <link rel="stylesheet" href="./dircab.css">
+    <link rel="stylesheet" href="./guide-reader.css">
+    <script src="./guide-reader.js" defer></script>
 </head>
 <body class="login-page">
     <a class="skip-link" href="#main">Aller au formulaire de connexion</a>
@@ -49,24 +53,24 @@
             <section class="login-intro" aria-label="À propos de SIGDA">
                 <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Démonstration publique</span>
                 <div class="login-intro-copy">
-                    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Espace de travail</p>
-                    <p class="login-intro-title">Préparez vos documents institutionnels</p>
-                    <p>SIGDA relie la base agents à la composition et à l’impression de vos documents administratifs.</p>
+                    <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Service du Directeur de Cabinet</p>
+                    <p class="login-intro-title">Le registre du Dircab</p>
+                    <p>Retrouvez chaque document du service, sa destination et les suites données par la hiérarchie.</p>
                 </div>
-                <ol class="login-journey"><li><span>01</span><div><strong>Retrouver l’agent</strong><p>Ses données sont conservées dans son dossier.</p></div></li><li><span>02</span><div><strong>Composer le document</strong><p>Un formulaire vous guide selon le modèle.</p></div></li><li><span>03</span><div><strong>Finaliser et imprimer</strong><p>OPS peut finaliser et imprimer directement ses documents.</p></div></li></ol>
+                <ol class="login-journey"><li><span>01</span><div><strong>Préparer</strong><p>OPS rédige, finalise et imprime ses documents.</p></div></li><li><span>02</span><div><strong>Orienter</strong><p>La coordinatrice, l’AP et le Dircab consultent les dossiers et précisent leur destination.</p></div></li><li><span>03</span><div><strong>Annoter</strong><p>Les suites données restent visibles dans l’historique du dossier.</p></div></li></ol>
             </section>
 
             <section class="login-card" aria-labelledby="login-title">
                 <div class="login-card-heading">
                     <div class="login-emblem"><img src="./assets/EmblemRDC.jpg" alt="Emblème de la Présidence de la RDC" width="88" height="88"></div>
-                    <p class="login-institution">Cabinet du Président de la République</p>
+                    <p class="login-institution">Service du Dircab</p>
                     <span class="metric-icon login-card-icon" aria-hidden="true">
                         <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
                     </span>
                     <h1 id="login-title">Connexion</h1>
-                    <p id="login-description">Choisissez un profil pour découvrir ses responsabilités.</p>
+                    <p id="login-description">Choisissez un profil pour remplir les identifiants.</p>
                 </div>
-                <div class="profile-choices" aria-label="Profils de démonstration"><button type="button" data-demo-profile="ops" aria-pressed="false" aria-label="OPS · Saisie et préparation">OPS<span>Saisie et préparation</span></button><button type="button" data-demo-profile="secad" aria-pressed="false" aria-label="SECAD · Contrôle administratif">SECAD<span>Contrôle administratif</span></button><button type="button" data-demo-profile="ap" aria-pressed="false" aria-label="AP · Visa hiérarchique">AP<span>Visa hiérarchique</span></button><button type="button" data-demo-profile="dircab" aria-pressed="false" aria-label="DIRCAB · Validation finale et pilotage">DIRCAB<span>Validation finale et pilotage</span></button><button type="button" data-demo-profile="maintenance" aria-pressed="false" aria-label="Maintenance · Supervision technique">Maintenance<span>Supervision technique</span></button></div><form class="login-form" id="demo-login" method="post" aria-describedby="login-description" autocomplete="off">
+                <div class="profile-choices" aria-label="Profils de démonstration"><button type="button" data-demo-profile="ops" aria-pressed="false" aria-label="OPS · Saisie et préparation">OPS<span>Saisie et préparation</span></button><button type="button" data-demo-profile="coord" aria-pressed="false" aria-label="COORD · Coordinatrice">COORD<span>Coordinatrice</span></button><button type="button" data-demo-profile="ap" aria-pressed="false" aria-label="AP · Suivi des dossiers">AP<span>Suivi des dossiers</span></button><button type="button" data-demo-profile="dircab" aria-pressed="false" aria-label="DIRCAB · Direction du service">DIRCAB<span>Direction du service</span></button><button type="button" data-demo-profile="maintenance" aria-pressed="false" aria-label="Maintenance · Supervision technique">Maintenance<span>Supervision technique</span></button></div><form class="login-form" id="demo-login" method="post" aria-describedby="login-description" autocomplete="off">
                     <div class="login-field">
                         <label for="username">Identifiant</label>
                         <input id="username" type="text" autocapitalize="none" spellcheck="false" required>
@@ -82,22 +86,26 @@
                     </button>
                 </form>
                 <noscript><p class="login-error">Activez JavaScript pour accéder à la démonstration.</p></noscript>
-                <a class="button login-guide-download" href="./guide-utilisateur-sigda-demo.pdf" download="Guide_utilisateur_SIGDA_demo.pdf" data-demo-guide data-guide-sha256="__GUIDE_SHA256__"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM15 3v5h5M8 12h8m-8 4h6"/></svg><span>Guide illustré de la démonstration <small>PDF · Parcours, rôles et captures d’écran</small></span><span aria-hidden="true">↓</span></a>
-                <aside class="login-credentials" aria-labelledby="demo-credentials-title">
-                    <h2 id="demo-credentials-title">Compte de démonstration</h2>
+                <div class="login-manual-actions">
+                    <button type="button" class="button" data-guide-open aria-haspopup="dialog">Lire le manuel</button>
+                    <a class="button login-guide-download" href="./guide-utilisateur-sigda-demo.pdf" download="Guide_utilisateur_SIGDA_demo.pdf" data-demo-guide data-guide-sha256="__GUIDE_SHA256__"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l4 4v14H4zM15 3v5h5M8 12h8m-8 4h6"/></svg><span>Télécharger le PDF<small>Manuel illustré</small></span><span aria-hidden="true">↓</span></a>
+                </div>
+                <details class="login-credentials">
+                    <summary>Identifiants de démonstration</summary>
                     <dl>
-                        <div><dt>Identifiant</dt><dd><code>ops / secad / ap / dircab / maintenance</code></dd></div>
+                        <div><dt>Identifiant</dt><dd><code>ops / coord / ap / dircab / maintenance</code></dd></div>
                         <div><dt>Mot de passe</dt><dd><code>SIGDA-demo-2026!</code></dd></div>
                     </dl>
-                    <p>La connexion est simulée et l’atelier utilise des données fictives.</p>
-                </aside>
+                    <p>Utilisez les profils dans le même navigateur pour retrouver les dossiers fictifs et leur suivi.</p>
+                </details>
             </section>
         </div>
     </main>
 
     <footer class="app-footer login-footer">
-        <p><strong>SIGDA</strong> · Proposition institutionnelle</p>
-        <p>SIGDA et SSDC sont deux projets indépendants.</p>
+        <p><strong>SIGDA</strong> · Service du Dircab</p>
+        <p>Démonstration locale · Données fictives uniquement.</p>
     </footer>
+    <!-- GUIDE_READER -->
 </body>
 </html>

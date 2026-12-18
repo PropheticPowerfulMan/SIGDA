@@ -1,10 +1,10 @@
 {
   "id": "/sigda-gestion-documentaire-demo",
-  "name": "SIGDA Cabinet",
+  "name": "SIGDA · Service du Dircab",
   "short_name": "SIGDA",
-  "description": "SIGDA pour le Cabinet du Président de la République : documents administratifs et circuit de validation.",
+  "description": "Registre du service du Directeur de Cabinet. Préparation, impression et suivi des dossiers.",
   "lang": "fr",
-  "start_url": "./",
+  "start_url": "./login.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#071b35",

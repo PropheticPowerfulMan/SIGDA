@@ -13,5 +13,5 @@ const manifest=JSON.parse(fs.readFileSync('apps/demo/manifest.webmanifest','utf8
 assert.equal(manifest.id,'/sigda-gestion-documentaire-demo');
 assert(manifest.icons.some(i=>i.purpose==='maskable'&&i.sizes==='512x512'));
 assert.equal(manifest.scope,'./');
-assert(manifest.name.startsWith('SIGDA Cabinet'));
+assert(manifest.name === 'SIGDA · Service du Dircab');
 console.log('Annual validity, reminder boundaries and stable independent PWA identity passed.');

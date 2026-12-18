@@ -28,7 +28,7 @@ class IdentityTests(SimpleTestCase):
 class IntegrityRegisterTests(TestCase):
     def setUp(self):
         self.users={}
-        for role in ['OPS','SECAD','AP','DIRCAB']:
+        for role in ['OPS','COORD','AP','DIRCAB']:
             user=get_user_model().objects.create_user('dna-'+role.lower());user.groups.add(Group.objects.get_or_create(name='SIGDA_'+role)[0]);self.users[role]=user
         self.other=get_user_model().objects.create_user('unrelated-ops');self.other.groups.add(Group.objects.get(name='SIGDA_OPS'))
         data={'kind':'attestation-service','wording':'classique','name':'Agent fictif ADN','registration':'DEMO-DNA-001','service':'Archives','job':'Archiviste','grade':'Agent','issuer_service':'Direction administrative','place':'Kinshasa','issue_date':'2026-11-12','signatory':'Autorité de démonstration','signatory_role':'Directeur','since':'2024-01-01','purpose':'compléter le dossier'}
@@ -42,7 +42,7 @@ class IntegrityRegisterTests(TestCase):
         self.assertEqual(self.client.get(self.url,self.query).status_code,302)
         self.client.force_login(self.other);self.assertEqual(self.client.get(self.url,self.query).status_code,404)
         self.client.force_login(self.users['OPS']);response=self.client.get(self.url,self.query)
-        self.assertEqual(response.status_code,200);self.assertFalse(response.context['approved']);self.assertContains(response,'encore dans le circuit')
+        self.assertEqual(response.status_code,200);self.assertFalse(response.context['approved']);self.assertContains(response,'après finalisation')
         self.assertEqual(DocumentAccess.objects.filter(action='integrity_check').count(),1)
         self.assertEqual(self.client.get(self.url,{**self.query,'dna':'0'*64}).status_code,409)
         self.assertEqual(self.client.get(self.url,{**self.query,'revision':2}).status_code,409)
@@ -51,7 +51,7 @@ class IntegrityRegisterTests(TestCase):
         self.assertEqual(self.client.get(self.url,self.query).status_code,409)
 
     def test_approved_pdf_contains_social_uri_links_and_a_private_dna_qr(self):
-        for role,target in [('OPS','SECAD'),('SECAD','AP'),('AP','DIRCAB'),('DIRCAB',None)]:
+        for role,target in [('OPS','COORD'),('COORD','AP'),('AP','DIRCAB'),('DIRCAB',None)]:
             self.record.refresh_from_db();self.client.force_login(self.users[role]);data={'action':'submit' if role=='OPS' else 'approve','revision':self.record.revision,'cycle':self.record.cycle}
             if target:data['assignee']=self.users[target].pk
             self.assertEqual(self.client.post(reverse('request_transition',args=[self.record.pk]),data).status_code,302)

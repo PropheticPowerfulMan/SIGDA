@@ -57,7 +57,7 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [BASE_DIR / "templates"],
         "OPTIONS": {
-            "context_processors": ["django.contrib.auth.context_processors.auth", "sigda.roles.workspace_role", "sigda.service_policy.service_context"],
+            "context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "sigda.release.release_context", "sigda.roles.workspace_role", "sigda.service_policy.service_context"],
         },
     }
 ]

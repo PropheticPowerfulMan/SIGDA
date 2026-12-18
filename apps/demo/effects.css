@@ -1,7 +1,7 @@
 @media screen{
     :is(.button,button,.nav-link,.catalogue-card){transition:background-color 150ms ease,border-color 150ms ease,box-shadow 150ms ease,transform 120ms ease}
-    :is(.button,button,.catalogue-card):active:not(:disabled){transform:translateY(1px) scale(.985)}
-    .fx-clickable{position:relative;isolation:isolate;overflow:hidden}.fx-ink{position:absolute;border-radius:50%;background:currentColor;opacity:0;pointer-events:none;z-index:-1;animation:fx-ink 430ms ease-out}
+
+    .fx-clickable{isolation:isolate;overflow:hidden}.fx-static{position:relative}.fx-ink{position:absolute;border-radius:50%;background:currentColor;opacity:0;pointer-events:none;z-index:-1;animation:fx-ink 430ms ease-out}
     [data-fx-loading]{cursor:progress!important}[data-fx-loading]::after{content:'';display:inline-block;flex:none;width:14px;height:14px;margin-left:7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:fx-spin 700ms linear infinite;vertical-align:middle}
     .fx-progress{position:fixed;top:env(safe-area-inset-top,0);left:0;right:0;height:3px;z-index:95;overflow:hidden;pointer-events:none;background:var(--accent-soft)}.fx-progress::before{content:'';display:block;width:35%;height:100%;background:var(--accent);animation:fx-progress 1.1s ease-in-out infinite}
     .fx-result{position:fixed;inset:auto;left:50vw;top:50dvh;transform:translate(-50%,-50%);margin:0;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:32px;border:1px solid var(--accent-border);border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 25px 90px #0005;text-align:center;font-family:var(--font-ui)}
@@ -25,3 +25,71 @@
 @media print{.fx-activity{display:none!important}}
 
 @keyframes fx-dialog{from{opacity:0;transform:translate(-50%,calc(-50% + 8px)) scale(.98)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+
+/* Motion is tied to focus, selection, navigation and actual pending work. */
+@media screen {
+    :is(button, .button, .nav-link, .register-follow, .quick-card, summary):focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+    }
+    :is(button, .button, .nav-link, .quick-card, .register-follow, summary) {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+    :is(button,.button)[aria-busy=true], [data-fx-loading] { cursor: progress; }
+    .button-primary {
+        background-image: linear-gradient(115deg, transparent 31%, #ffffff24 48%, transparent 65%);
+        background-size: 320% 100%;
+        background-position: 100% 0;
+    }
+    .routing-editor summary, .routing-history summary, .workflow-history summary, .login-credentials summary {
+        cursor: pointer;
+    }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+    :is(.button,button,.nav-link,.register-follow,.quick-card,summary) {
+        transition: background-color 180ms, border-color 180ms, box-shadow 220ms, color 180ms,
+                    translate 190ms cubic-bezier(.22,.8,.25,1), scale 140ms ease-out;
+    }
+    .button .icon, .nav-link .icon, .register-arrow, .login-guide-download > span:last-child,
+    .register-follow span, .mobile-quick-nav span:first-child {
+        transition: translate 220ms cubic-bezier(.18,.8,.26,1.2), scale 220ms ease-out;
+    }
+    :is(button,.button,.register-follow,.quick-card):not(:disabled):active {
+        translate: 0 1px;
+        scale: .979;
+    }
+    .profile-choices button[aria-pressed=true], .catalogue-card[aria-pressed=true] {
+        animation: selection-press 290ms cubic-bezier(.17,.8,.25,1.15);
+    }
+    .mobile-quick-nav a[aria-current=page] span:first-child { animation: selection-press 300ms ease-out; }
+    .fx-result[open] .fx-result-mark { animation: selection-press 370ms ease-out; }
+    :is(.routing-editor,.routing-history,.tracking-history,.workflow-history,.login-credentials)[open] > :not(summary),
+    .release-dialog[open] { animation: show-detail 230ms cubic-bezier(.22,.8,.25,1) both; }
+    .register-counts, .register-feed { animation: show-detail 240ms ease-out; }
+    :is(.button,button)[data-fx-loading=true] { animation: task-pulse 1.3s ease-in-out infinite alternate; }
+    @media (hover: hover) and (pointer: fine) {
+        :is(.button,.quick-card,.profile-choices button,.catalogue-card,.register-follow):not(:disabled):not([data-fx-loading]):hover {
+            translate: 0 -2px;
+            box-shadow: 0 7px 16px #071b351a;
+        }
+        .button-primary:not(:disabled):hover {
+            background-image: linear-gradient(115deg, transparent 31%, #ffffff2b 48%, transparent 65%);
+            background-size: 320% 100%;
+            animation: sweep-action 800ms ease-out both;
+        }
+        .login-submit:hover .icon, .register-follow:hover span { translate: 4px 0; }
+        .login-guide-download:hover > span:last-child { translate: 0 3px; }
+        .register-count:hover .register-arrow { translate: 2px -2px; }
+        .nav-link:hover .icon { scale: 1.12; }
+    }
+    @keyframes sweep-action { from {background-position:100% 0} to {background-position:0 0} }
+    @keyframes selection-press { 0% {scale:.95} 63% {scale:1.018} 100% {scale:1} }
+    @keyframes show-detail { from {opacity:.35;translate:0 5px} to {opacity:1;translate:0 0} }
+    @keyframes task-pulse { to {box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)} }
+}
+@media (prefers-reduced-motion:reduce) {
+    :is(button,.button,.nav-link,.register-follow,.quick-card,summary) { transition:none!important; }
+    :is(button,.button,.catalogue-card):active:not(:disabled) { transform:none; }
+}

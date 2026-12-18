@@ -2,6 +2,10 @@
 
 import re
 import sys
+from base64 import b64encode
+from contextlib import closing
+
+import pypdfium2 as pdfium
 from datetime import date
 from hashlib import sha256
 from itertools import product
@@ -16,11 +20,11 @@ DEMO = ROOT / "apps" / "demo"
 DIST = ROOT / "dist"
 OUTPUT = DIST / "demo"
 STATIC_FILES = (
-    "index.html", "login.html", "app.css", "login.css", "guide-download.js", "maintenance-dashboard.js", "maintenance-dashboard.css",
+    "index.html", "login.html", "app.css", "login.css", "guide-download.js", "guide-reader.js", "guide-reader.css", "maintenance-dashboard.js", "maintenance-dashboard.css",
     "app.js", "theme.js", "demo-auth.js", "menu.js",
     "manifest.webmanifest", "sw.js", "pwa.js", "offline.html",
     "print.css", "print.js", "preview.js", "document-viewer.js", "document-viewer.css", "document-branding.js",
-    "requests.js", "dashboards.js", "shortcuts.js", "usage.js", "statistics.js", "statistics.css",
+    "update.js", "eb-garamond-latin.woff2", "requests.js", "routing.css", "dircab.css", "dashboards.js", "shortcuts.js", "usage.js", "statistics.js", "statistics.css",
     "service.js", "service.css", "support.js", "password.js", "effects.js", "effects.css",
     "typography.css", "responsive.css", "eb-garamond.ttf", "eb-garamond-license.txt",
     "assistant.js", "drafting.js", "dm-sans.ttf", "font-license.txt",
@@ -37,6 +41,7 @@ sys.path.insert(0, str(ROOT / "apps" / "backend"))
 from sigda.catalog import AGENTS, DOCUMENT_TYPES, format_date
 from sigda.pdf import EMBLEM, render_pdf
 from sigda.preview import render_preview
+from sigda.role_schema import ROLES
 from sigda.guidance import ALIASES, GUIDES, STOPWORDS
 from sigda.wording import STYLES, document_text
 from sigda.document_fonts import BODY_FONT_PATH
@@ -61,6 +66,51 @@ def validate_output(files: set[Path]) -> None:
                 raise ValueError(f"Élément inattendu dans la sortie : {item}")
             if relative in files and not item.is_file():
                 raise ValueError(f"Le fichier de sortie attendu n’est pas un fichier : {item}")
+
+
+def bundle_login(html: str, deployment: dict, staging: Path) -> str:
+    """Render a styled login on the first response, without waiting for the catalogue."""
+    styles = re.compile(r'<link rel="stylesheet" href="\./([a-z-]+\.css)">')
+    scripts = re.compile(r'<script src="\./([a-z-]+\.js)" defer></script>')
+
+    def source(name):
+        if name not in STATIC_FILES:
+            raise ValueError(f"Ressource de connexion non déclarée : {name}")
+        return (DEMO / name).read_text(encoding="utf-8")
+
+    css = "\n".join(source(name) for name in styles.findall(html))
+    # All source stylesheets share the page's directory, so relative URLs stay valid.
+    if not css or "</style" in css.lower():
+        raise ValueError("Feuilles de style de connexion invalides")
+    javascript = []
+    for name in scripts.findall(html):
+        if name == "catalogue.js":
+            javascript.append(f"const deploymentConfig = {dumps(deployment)};")
+        else:
+            javascript.append(source(name))
+    (staging / "signin.js").write_text("\n;\n".join(javascript), encoding="utf-8")
+    html = scripts.sub("", styles.sub("", html))
+    # Apply the user's palette before the first paint, even if scripts are still downloading.
+    bootstrap = """<script>try{if(localStorage.getItem("sigda-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}</script>"""
+    head = f'{bootstrap}\n<style>{css}</style>\n<script src="./signin.js" defer></script>'
+    return html.replace("</head>", head + "\n</head>")
+
+
+def render_manual(source, destination, digest):
+    """One page per request, plus a searchable text index, for phones without a PDF plug-in."""
+    pages = []
+    with closing(pdfium.PdfDocument(source)) as manual:
+        headings = {item.get_dest().get_index(): item.get_title() for item in manual.get_toc()}
+        title = "Manuel d’utilisation"
+        for index in range(len(manual)):
+            title = headings.get(index, title)
+            with closing(manual[index]) as page, closing(page.get_textpage()) as text:
+                pages.append({"title": title, "text": text.get_text_bounded().replace("\r", "")})
+                with closing(page.render(scale=2.75)) as bitmap, bitmap.to_pil() as image:
+                    image.convert("RGB").save(destination / f"guide-{index+1:03}.jpg", quality=89)
+    (destination / "guide.json").write_text(
+        dumps({"sha256": digest, "pages": pages}, ensure_ascii=False), encoding="utf-8"
+    )
 
 
 def build_demo() -> None:
@@ -95,6 +145,7 @@ def build_demo() -> None:
     deployment = loads((ROOT / "config/deployment.json").read_text(encoding="utf-8"))
     catalogue = f"const deploymentConfig = {dumps(deployment)};\n"
     catalogue += f"const institutionalFooter = {dumps(FOOTER)};\nconst institutionalIcons = {dumps(SOCIAL_ICONS)};\n"
+    catalogue += f"const workflowRoles = {dumps(ROLES)};\n"
     catalogue += f"const agents = {dumps(public_agents)};\nconst documents = {dumps(public_documents)};\n"
     catalogue += f"const assistantGuides = {dumps(GUIDES)};\n"
     catalogue += f"const assistantAliases = {dumps(ALIASES)};\n"
@@ -108,6 +159,8 @@ def build_demo() -> None:
     digest_fragment = fragment.read_text(encoding='utf-8')
     maintenance_fragment = (DEMO / 'maintenance-panel.html').read_text(encoding='utf-8')
     digest = sha256(catalogue.encode("utf-8"))
+    reader = (DEMO / "guide-reader.html").read_text(encoding="utf-8")
+    digest.update(reader.encode("utf-8"))
     digest.update(digest_fragment.encode('utf-8'))
     digest.update(maintenance_fragment.encode('utf-8'))
     digest.update((ROOT / 'apps/backend/templates/statistics_panel.html').read_bytes())
@@ -123,23 +176,37 @@ def build_demo() -> None:
     revision = digest.hexdigest()[:12]
 
     previews = {path.with_suffix(".png") for path in specimens}
-    files = {*sources, *previews, Path("catalogue.js"), Path(".nojekyll")}
-    obsolete = set(specimens)
+    files = {*sources, *previews, Path("catalogue.js"), Path("signin.js"), Path("version.json"), Path(".nojekyll")}
+    guide = sources[Path("guide-utilisateur-sigda-demo.pdf")]
+    with closing(pdfium.PdfDocument(guide)) as manual:
+        reader_files = {Path(f"assets/guide-{n + 1:03}.jpg") for n in range(len(manual))}
+    files.update(reader_files | {Path("assets/guide.json")})
+    previous_pages = {p.relative_to(OUTPUT) for p in (OUTPUT / "assets").glob("guide-[0-9][0-9][0-9].jpg")}
+    obsolete = set(specimens) | (previous_pages - reader_files)
     validate_output(files | obsolete)
     DIST.mkdir(exist_ok=True)
 
     with TemporaryDirectory(prefix="sigda-demo-", dir=DIST) as temp:
         staging = Path(temp) / "site"
         (staging / "assets" / "specimens").mkdir(parents=True)
+        render_manual(guide, staging / "assets", guide_hash)
+        (staging / "version.json").write_text(dumps({"version": revision}), encoding="utf-8")
         (staging / "catalogue.js").write_text(catalogue, encoding="utf-8")
         for relative, source in sources.items():
             target = staging / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             if relative.suffix == ".html":
                 html = source.read_text(encoding="utf-8")
-                html = html.replace('__GUIDE_SHA256__',guide_hash).replace('./guide-utilisateur-sigda-demo.pdf','./guide-utilisateur-sigda-demo.pdf?v='+guide_hash[:12])
+                html = html.replace("<!-- GUIDE_READER -->", reader)
+                html = html.replace("__RELEASE__",revision).replace('__GUIDE_SHA256__',guide_hash).replace('./guide-utilisateur-sigda-demo.pdf','./guide-utilisateur-sigda-demo.pdf?v='+guide_hash[:12])
                 html = html.replace('<!-- COMPOSER_FORM -->', digest_fragment).replace('<!-- MAINTENANCE_PANEL -->',maintenance_fragment)
                 html = html.replace('<!-- STATISTICS_PANEL -->', (ROOT / 'apps/backend/templates/statistics_panel.html').read_text(encoding='utf-8'))
+                if relative.name == "offline.html":
+                    html = html.replace("__OFFLINE_EMBLEM__", b64encode(EMBLEM.read_bytes()).decode("ascii"))
+                if relative.name == "login.html":
+                    html = bundle_login(html, deployment, staging)
+                if relative.name != "offline.html":
+                    html = html.replace("</head>", '<script src="./update.js" data-version-url="./version.json" defer></script>\n</head>')
                 html = re.sub(r'((?:src|href)="\./[a-z-]+\.(?:css|js|webmanifest))"', rf'\1?v={revision}"', html)
                 target.write_text(html, encoding="utf-8")
             else:

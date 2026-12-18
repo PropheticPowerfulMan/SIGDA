@@ -23,7 +23,9 @@ class Command(BaseCommand):
         username = "demo-valideur" if reviewer else "demo"
         password_env = "SIGDA_REVIEWER_PASSWORD" if reviewer else "SIGDA_DEMO_PASSWORD"
         if user_model.objects.filter(username=username).exists():
-            user_model.objects.get(username=username).groups.add(Group.objects.get_or_create(name='SIGDA_' + ('SECAD' if reviewer else 'OPS'))[0])
+            user = user_model.objects.get(username=username)
+            if not user.groups.filter(name='SIGDA_' + ('COORD' if reviewer else 'OPS')).exists():
+                raise CommandError("Le compte existe avec une autre fonction. Vérifiez ses accès avant toute modification.")
             self.stdout.write(f"Le compte « {username} » existe déjà.")
             if not reviewer:
                 call_command("seed_demo_agents", username=username)
@@ -49,7 +51,8 @@ class Command(BaseCommand):
                 username=username,
                 defaults={"password": make_password(password)},
             )
-            user.groups.add(Group.objects.get_or_create(name='SIGDA_' + ('SECAD' if reviewer else 'OPS'))[0])
+            if created:
+                user.groups.add(Group.objects.get_or_create(name='SIGDA_' + ('COORD' if reviewer else 'OPS'))[0])
             if created and reviewer:
                 permission = Permission.objects.get(
                     content_type__app_label="sigda", codename="review_documentrequest",

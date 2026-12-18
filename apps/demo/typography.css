@@ -1,4 +1,4 @@
-@font-face{font-family:"EB Garamond";src:url("./eb-garamond.ttf") format("truetype");font-style:normal;font-weight:400 800;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url("./eb-garamond-latin.woff2") format("woff2"),url("./eb-garamond.ttf") format("truetype");font-style:normal;font-weight:400 800;font-display:swap}
 :root{--font-ui:"EB Garamond","Times New Roman",serif;font-family:var(--font-ui);font-size:18px}
 body{font-size:1rem;line-height:1.5;font-weight:500}
 .page-heading h1{font-size:clamp(1.65rem,2.5vw,2rem);line-height:1.2;font-weight:600;letter-spacing:-.02em}

@@ -6,4 +6,4 @@ class SigdaConfig(AppConfig):
     name = "sigda"
 
     def ready(self):
-        from . import usage
+        from . import release, usage

@@ -7,7 +7,7 @@
     const states={open:'À traiter dans la simulation',processing:'Prise en charge simulée',resolved:'Traitée dans la simulation'};
     const el = (tag,text) => { const node=document.createElement(tag);node.textContent=text;return node; };
     function download(ticket) {
-        const text = ['SIGDA · Cabinet du Président de la République','DEMANDE DE MAINTENANCE · DÉMONSTRATION',ticket.id,
+        const text = ['SIGDA · Service du Dircab','DEMANDE DE MAINTENANCE · DÉMONSTRATION',ticket.id,
             'Compte : '+ticket.owner,'Date : '+new Date(ticket.at).toISOString(),categories[ticket.category],ticket.details,
             'À transmettre à l’équipe de maintenance. Ce fichier ne constitue pas un envoi automatique.'].join('\n\n');
         const url = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})), link=document.createElement('a');
@@ -31,7 +31,7 @@
             if(!ticket.details||!categories[ticket.category])throw new Error('Précisez la demande.');
             const db=await SIGDADatabase;await new Promise((resolve,reject)=>{const tx=db.transaction('support','readwrite');tx.objectStore('support').add(ticket);tx.oncomplete=resolve;tx.onerror=reject;});
             await SIGDAUsage.log('support_request');await refresh();channel?.postMessage({type:'support_created'});window.dispatchEvent(new Event('sigda-support-changed'));download(ticket);
-            status.textContent='Demande préparée et enregistrée sur cet appareil. Transmettez le fichier téléchargé à votre équipe de maintenance. Aucun envoi automatique n’a été effectué.';form.reset();
+            status.textContent='Demande préparée et enregistrée sur cet appareil. Transmettez le fichier téléchargé à votre équipe de maintenance. Aucun envoi automatique n’a été effectué.';form.reset();window.dispatchEvent(new Event('sigda-input-saved'));
         } catch(error) {status.textContent=error.message||'Impossible de préparer la demande.';window.SIGDAEffects?.notify(status.textContent,'error');}
         finally {button.disabled=false;}
     });

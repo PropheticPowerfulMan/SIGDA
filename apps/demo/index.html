@@ -2,9 +2,18 @@
 <html lang="fr" data-theme="light">
 <head>
     <meta charset="utf-8">
+    <script>
+        // A cold start must not wait for the catalogue, statistics and document editor.
+        let enterWorkspace = false;
+        try {
+            enterWorkspace = sessionStorage.getItem('sigda-demo-entry') === 'yes';
+            if (localStorage.getItem('sigda-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        } catch {}
+        if (!enterWorkspace) location.replace('./login.html?v=__RELEASE__' + location.hash);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIGDA"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="SIGDA Cabinet">
-    <meta name="description" content="Démonstration publique du système intégré de gestion documentaire des agents SIGDA.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIGDA"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="SIGDA · Service du Dircab">
+    <meta name="description" content="SIGDA · Registre des documents du service du Dircab.">
     <title>Vue d’ensemble · SIGDA</title>
     <meta name="theme-color" content="#0a0f1d">
     <link rel="manifest" href="./manifest.webmanifest">
@@ -33,6 +42,11 @@
 <link rel="stylesheet" href="./effects.css"><script src="./effects.js" defer></script>
 <script src="./shortcuts.js" defer></script><link rel="stylesheet" href="./maintenance-dashboard.css"><script src="./maintenance-dashboard.js" defer></script>
 <link rel="stylesheet" href="./document-viewer.css"><script src="./document-viewer.js" defer></script>
+    <link rel="stylesheet" href="./routing.css">
+    <link rel="stylesheet" href="./dircab.css">
+    <link rel="stylesheet" href="./guide-reader.css">
+    <script src="./guide-download.js" defer></script>
+    <script src="./guide-reader.js" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Aller au contenu</a>
@@ -58,17 +72,18 @@
                 <span class="brand-mark"><img src="./assets/EmblemRDC.jpg" alt="" width="42" height="42"></span>
                 <span class="brand-copy"><strong>SIGDA</strong><span>Gestion documentaire</span></span>
             </a>
-            <div class="institution-caption">Présidence de la République<span>Cabinet du Président</span></div>
+            <div class="institution-caption">Présidence de la République<span>Service du Dircab</span></div>
             <nav id="side-nav" class="side-nav" aria-label="Navigation principale">
                 <a class="nav-link" data-roles="OPS" href="#compose" title="Créer un document"><span class="assistant-mark" aria-hidden="true">＋</span><span class="nav-label">Créer un document</span></a>
                 <p class="nav-group-label">Espace de travail</p><a class="nav-link" data-roles="MAINTENANCE" href="#maintenance" title="Réclamations du Cabinet"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><span class="nav-label">Réclamations du Cabinet</span></a>
-                <a class="nav-link" data-roles="OPS SECAD AP DIRCAB" href="#overview" title="Vue d’ensemble" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-label">Vue d’ensemble</span></a>
+                <a class="nav-link" data-roles="OPS COORD AP DIRCAB" href="#overview" title="Vue d’ensemble" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-label">Vue d’ensemble</span></a>
                 <a class="nav-link" data-roles="OPS" href="#directory" title="Dossiers agents"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">Dossiers agents</span></a>
-                <a class="nav-link" data-roles="OPS SECAD AP DIRCAB" href="#documents" title="Atelier documentaire"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nav-label">Atelier documentaire</span></a>
-                <a class="nav-link" data-roles="OPS SECAD AP DIRCAB" href="#requests" title="Demandes"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="nav-label">Mes tâches</span></a>
+                <a class="nav-link" data-roles="OPS COORD AP DIRCAB" href="#documents" title="Atelier documentaire"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span class="nav-label">Atelier documentaire</span></a>
+                <a class="nav-link" data-roles="OPS COORD AP DIRCAB" href="#requests" title="Registre du Dircab"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="nav-label">Registre du Dircab</span></a>
                 <a class="nav-link" data-roles="DIRCAB MAINTENANCE" href="#activity" title="Activité"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg><span class="nav-label">Activité</span></a>
+                <button type="button" class="nav-link" title="Manuel d’utilisation" data-guide-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 6C8 3 4 4 2 5v14c3-1 6-1 10 1 4-2 7-2 10-1V5c-3-1-6-1-10 1v14"/></svg><span class="nav-label">Manuel d’utilisation</span></button>
                 <a class="nav-link" href="#assistant" title="Assistant"><span class="assistant-mark" aria-hidden="true">IA</span><span class="nav-label">Assistant</span></a>
-                <a class="nav-link" data-roles="OPS SECAD AP DIRCAB" href="#support" title="Maintenance et assistance"><span class="assistant-mark" aria-hidden="true">⚙</span><span class="nav-label">Maintenance</span></a><button class="nav-link nav-exit" type="button" data-logout title="Exit · Déconnexion" aria-label="Exit, se déconnecter"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span class="nav-label">Exit</span></button>
+                <a class="nav-link" data-roles="OPS COORD AP DIRCAB" href="#support" title="Maintenance et assistance"><span class="assistant-mark" aria-hidden="true">⚙</span><span class="nav-label">Maintenance</span></a><button class="nav-link nav-exit" type="button" data-logout title="Exit · Déconnexion" aria-label="Exit, se déconnecter"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span class="nav-label">Exit</span></button>
             </nav>
             <div class="sidebar-footer">
                 <div class="side-status"><span class="status-dot" aria-hidden="true"></span><div><strong>Mode démonstration</strong><p>Données fictives</p></div></div>
@@ -79,7 +94,7 @@
             <header class="topbar">
                 <div class="topbar-leading">
                     <button type="button" class="menu-toggle" id="menu-toggle" aria-controls="side-nav" aria-expanded="true" aria-label="Replier le menu" hidden><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
-                    <div class="breadcrumb"><span>Cabinet du Président</span><span aria-hidden="true">/</span><strong id="view-breadcrumb">Vue d’ensemble</strong></div>
+                    <div class="breadcrumb"><span>Service du Dircab</span><span aria-hidden="true">/</span><strong id="view-breadcrumb">Vue d’ensemble</strong></div>
                     <a class="mobile-brand" href="#overview"><img src="./assets/EmblemRDC.jpg" alt="" width="30" height="30"><strong>SIGDA</strong></a>
                 </div>
                 <div class="topbar-actions">
@@ -93,13 +108,13 @@
             </header>
 
             <main id="main" class="main-content" tabindex="-1"><aside class="service-banner" data-service-status aria-label="Validité et maintenance"><div><strong>Validité annuelle</strong><span data-service-dates></span></div><a class="button" href="#support">Contacter la maintenance</a></aside>
-                <section data-view="overview"><div class="role-banner" data-role-banner></div>
+                <section data-view="overview">
                     <section class="page-heading overview-hero" aria-labelledby="page-title" tabindex="-1">
                         <div>
-                        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Cabinet du Président · Présidence de la République</p>
+                        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Service du Directeur de Cabinet</p>
                             <h1 id="page-title">Vue d’ensemble</h1>
-                            <p class="page-description">Du dossier agent au document imprimé. Retrouvez vos modèles, vos demandes et votre journal d’activité au même endroit.</p>
-                        <div class="hero-actions"><a class="button button-primary" data-roles="OPS" href="#compose">Créer un document <span aria-hidden="true">↗</span></a><a class="hero-link" href="#assistant">Consulter l’assistant <span aria-hidden="true">→</span></a></div>
+                            <p class="page-description">Consultez les documents enregistrés et suivez leur traitement.</p>
+                        <div class="hero-actions"><a class="button button-primary" data-roles="OPS" href="#compose">Créer un document <span aria-hidden="true">↗</span></a><a class="button button-primary" data-roles="COORD AP DIRCAB" href="#requests">Ouvrir le registre</a><a class="hero-link" data-roles="OPS" href="#requests">Mes documents <span aria-hidden="true">→</span></a></div>
                         </div>
                     <img class="hero-emblem" src="./assets/EmblemRDC.jpg" alt="" aria-hidden="true" width="180" height="180">
                         <div class="install-actions">
@@ -107,34 +122,12 @@
                             <button type="button" class="button" data-install-button aria-expanded="false" aria-controls="install-help" hidden>Installer SIGDA</button>
                         </div>
                     </section>
-                    <section data-role-dashboard class="role-dashboard"></section><aside class="install-help" id="install-help" data-install-help hidden aria-label="Installation de SIGDA">
+                    <section data-role-dashboard class="role-dashboard" aria-label="Suivi des dossiers"></section><aside class="install-help" id="install-help" data-install-help hidden aria-label="Installation de SIGDA">
                         <p><strong>iPhone et iPad</strong> · Dans Safari, choisissez <b>Partager</b>, puis <b>Sur l’écran d’accueil</b> et <b>Ouvrir comme app web</b> si proposé.</p>
                         <p><strong>Mac avec Safari</strong> · Choisissez <b>Partager</b>, puis <b>Ajouter au Dock</b>.</p>
                         <p><strong>Android et autres navigateurs de bureau</strong> · Cherchez <b>Installer</b> ou <b>Ajouter à l’écran d’accueil</b> dans le menu du navigateur.</p>
                     </aside>
 
-                    <section class="metrics" hidden aria-label="Catalogue de démonstration">
-                        <article class="metric-card">
-                            <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>
-                            <div class="metric-copy"><p class="metric-label">Dossiers agents</p><p class="metric-value" data-agent-count>02</p><p class="metric-meta">Agents fictifs</p></div>
-                        </article>
-                        <article class="metric-card">
-                            <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span>
-                            <div class="metric-copy"><p class="metric-label">Modèles</p><p class="metric-value" id="model-count"></p><p class="metric-meta">Classés par famille</p></div>
-                        </article>
-                        <article class="metric-card">
-                            <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
-                            <div class="metric-copy"><p class="metric-label">Exemples A4</p><p class="metric-value" id="specimen-count"></p><p class="metric-meta">PDF A4 prêts à imprimer</p></div>
-                        </article>
-                    </section>
-                    <div class="panel">
-                        <div class="panel-header"><h2>Accès rapide</h2></div>
-                        <div class="overview-actions">
-                            <a class="quick-card" data-roles="OPS" href="#directory"><span class="quick-index">01 <span aria-hidden="true">↗</span></span><strong>Consulter les dossiers</strong><span>Retrouver un agent et son affectation.</span></a>
-                            <a class="quick-card" data-roles="OPS" href="#compose"><span class="quick-index">02 <span aria-hidden="true">↗</span></span><strong>Composer un document</strong><span>Choisir un modèle, relire et imprimer.</span></a>
-                            <a class="quick-card" href="#requests"><span class="quick-index">03 <span aria-hidden="true">↗</span></span><strong>Suivre une demande</strong><span>Finaliser le document et consulter son historique.</span></a>
-                        </div>
-                    </div>
                 </section>
                 <!-- MAINTENANCE_PANEL -->
                 <section data-view="directory" hidden>
@@ -176,7 +169,7 @@
                         </div>
                     </section>
                 </section>
-                <section data-view="compose" hidden><div class="page-heading"><div><p class="eyebrow">Création guidée</p><h1>Créer un document</h1><p class="page-description">Choisissez un dossier dans la base agents, complétez les détails et finalisez votre document et imprimez-le directement.</p></div></div><div data-composer data-tasks-url="#requests" data-emblem="./assets/EmblemRDC.jpg"><!-- COMPOSER_FORM --></div></section>
+                <section data-view="compose" hidden><div class="page-heading"><div><p class="eyebrow">Création guidée</p><h1>Créer un document</h1><p class="page-description">Choisissez un dossier dans la base agents, complétez les détails, puis enregistrez un brouillon ou imprimez directement la version finale.</p></div></div><div data-composer data-tasks-url="#requests" data-emblem="./assets/EmblemRDC.jpg"><!-- COMPOSER_FORM --></div></section>
                 <div class="workbench view-workbench" data-view="documents" hidden>
                     <div class="page-heading"><div><p class="eyebrow">Production documentaire</p><h1>Atelier documentaire</h1><p class="page-description">Consultez les formes institutionnelles, puis préparez un document depuis un dossier enregistré.</p></div></div>
                     <div class="composer-callout"><div><strong>Vous souhaitez utiliser les données d’un agent ?</strong><p>Cet écran présente des exemples déjà remplis. Le parcours guidé utilise les dossiers de votre base agents.</p></div><button class="button button-primary" type="button" data-use-model>Utiliser ce modèle avec mes données</button></div>
@@ -243,15 +236,15 @@
                     </section>
                 </div>
                 <section data-view="requests" hidden>
-                    <div class="page-heading"><div><p class="eyebrow">Responsabilités et validations</p><h1>Mes tâches et documents</h1><p class="page-description">OPS peut finaliser et imprimer ses documents directement, sans validation hiérarchique. Les tâches des dossiers déjà engagés dans le circuit restent consultables.</p></div><span class="status-pill"><span data-my-task-count>0</span> tâche(s) à traiter</span></div>
+                    <div class="page-heading"><div><p class="eyebrow">Service du Directeur de Cabinet</p><h1>Registre du Dircab</h1><p class="page-description"><span data-roles="OPS">Retrouvez vos brouillons et vos documents finaux. Consultez la destination et les annotations de la hiérarchie.</span><span data-roles="COORD AP DIRCAB">Lisez les documents enregistrés par OPS, indiquez leur destination et consignez les suites données.</span></p></div><span class="status-pill"><span data-my-task-count>0</span> dossier(s)</span></div>
                     <p id="demo-request-status" role="status" aria-live="polite"></p>
                     <ul class="demo-list" id="demo-request-list"></ul>
                 </section>
                 <section data-view="activity" hidden>
-                    <div class="page-heading"><div><p class="eyebrow">Supervision institutionnelle et technique</p><h1>Activité et traçabilité</h1><p class="page-description">Mesurer les flux, comprendre les délais et suivre les responsabilités.</p></div><span class="status-pill">DIRCAB et maintenance habilitée</span></div>
+                    <div class="page-heading"><div><p class="eyebrow">Service du Dircab</p><h1>Activité et traçabilité</h1><p class="page-description">Mesurer les flux, comprendre les délais et suivre les responsabilités.</p></div><span class="status-pill">DIRCAB et maintenance habilitée</span></div>
                     <!-- STATISTICS_PANEL -->
                 </section>
-                <section data-view="support" hidden><div class="page-heading"><div><p class="eyebrow">Cabinet du Président de la République</p><h1>Maintenance et assistance</h1><p class="page-description">L’ajout et la correction des agents, les mises à jour et le renouvellement annuel sont pris en charge par l’équipe habilitée.</p></div></div><div class="workbench"><section class="panel"><div class="panel-header"><div><h2>Préparer une demande</h2><p>Dans cette démonstration, le fichier est à transmettre à votre équipe de maintenance. Aucun envoi automatique n’est effectué.</p></div></div><form class="support-form" data-support-form><label>Nature de l’intervention<select name="category"><option value="agent_add">Ajout d’un agent</option><option value="agent_update">Correction d’un dossier agent</option><option value="app_update">Mise à jour de l’application</option><option value="renewal">Renouvellement annuel</option><option value="assistance">Assistance</option><option value="complaint">Réclamation</option></select></label><label>Objet et référence du dossier concerné<textarea name="details" rows="5" maxlength="2000" required placeholder="Décrivez l’intervention souhaitée et la référence du dossier, si elle existe."></textarea></label><button class="button button-primary" type="submit">Télécharger la demande à transmettre</button><p role="status" data-support-status></p></form></section><section class="panel"><div class="panel-header"><h2>Demandes préparées sur cet appareil</h2></div><ul class="demo-list" data-support-list></ul></section></div></section><section data-view="assistant" hidden>
+                <section data-view="support" hidden><div class="page-heading"><div><p class="eyebrow">Service du Dircab</p><h1>Maintenance et assistance</h1><p class="page-description">L’ajout et la correction des agents, les mises à jour et le renouvellement annuel sont pris en charge par l’équipe habilitée.</p></div></div><div class="workbench"><section class="panel"><div class="panel-header"><div><h2>Préparer une demande</h2><p>Dans cette démonstration, le fichier est à transmettre à votre équipe de maintenance. Aucun envoi automatique n’est effectué.</p></div></div><form class="support-form" data-support-form><label>Nature de l’intervention<select name="category"><option value="agent_add">Ajout d’un agent</option><option value="agent_update">Correction d’un dossier agent</option><option value="app_update">Mise à jour de l’application</option><option value="renewal">Renouvellement annuel</option><option value="assistance">Assistance</option><option value="complaint">Réclamation</option></select></label><label>Objet et référence du dossier concerné<textarea name="details" rows="5" maxlength="2000" required placeholder="Décrivez l’intervention souhaitée et la référence du dossier, si elle existe."></textarea></label><button class="button button-primary" type="submit">Télécharger la demande à transmettre</button><p role="status" data-support-status></p></form></section><section class="panel"><div class="panel-header"><h2>Demandes préparées sur cet appareil</h2></div><ul class="demo-list" data-support-list></ul></section></div></section><section data-view="assistant" hidden>
 <section class="page-heading">
     <div><p class="eyebrow">Assistance documentaire</p><h1>Assistant SIGDA</h1>
     <p class="page-description">Trouvez un modèle ou clarifiez une étape du circuit documentaire.</p></div>
@@ -264,7 +257,7 @@
         <p>Le guidage local s’appuie sur le catalogue et les procédures de SIGDA.</p>
         <button class="assistant-suggestion" type="button" data-ai-suggestion>Quel document pour certifier un emploi ?</button>
         <button class="assistant-suggestion" type="button" data-ai-suggestion>Comment imprimer en A4 ?</button>
-        <button class="assistant-suggestion" type="button" data-ai-suggestion>Comment soumettre une demande ?</button>
+        <button class="assistant-suggestion" type="button" data-ai-suggestion>Comment suivre un dossier et sa destination ?</button>
         <p class="assistant-note">GPT sera disponible après configuration du serveur.</p>
     </aside>
     <div class="panel assistant-chat">
@@ -287,10 +280,11 @@
                 </section>
             </main>
             <footer class="app-footer">
-                <p><strong>SIGDA</strong> · Proposition institutionnelle</p>
-                <p>SIGDA et SSDC sont deux projets indépendants.</p>
+                <p><strong>SIGDA</strong> · Service du Dircab</p>
+                <p>Démonstration locale · Données fictives uniquement.</p>
             </footer>
         </div>
     </div>
+    <!-- GUIDE_READER -->
 </body>
 </html>

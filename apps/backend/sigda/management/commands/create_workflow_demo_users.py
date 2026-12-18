@@ -4,13 +4,15 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
-from sigda.roles import ROLES
+from sigda.roles import ROLES, role_for
 
 
 class Command(BaseCommand):
-    help = "Prépare les quatre profils fictifs du circuit OPS → SECAD → AP → DIRCAB."
+    help = "Prépare les quatre profils fictifs du service du Dircab."
 
+    @transaction.atomic
     def handle(self, *args, **options):
         password = environ.get("SIGDA_DEMO_PASSWORD")
         if not password:
@@ -22,12 +24,9 @@ class Command(BaseCommand):
             if created:
                 account.set_password(password)
                 account.save(update_fields=["password"])
-            account.groups.remove(*account.groups.filter(name__startswith="SIGDA_"))
-            account.groups.add(group)
+                account.groups.add(group)
+            elif role_for(account) != role:
+                raise CommandError(f"Le compte {account.username} existe avec une autre fonction. Vérifiez ses accès.")
             if role == "OPS":
                 call_command("seed_demo_agents", username=account.username)
-        demo = users.objects.filter(username="demo").first()
-        if demo:
-            demo.groups.remove(*demo.groups.filter(name__startswith="SIGDA_"))
-            demo.groups.add(Group.objects.get(name="SIGDA_OPS"))
-        self.stdout.write(self.style.SUCCESS("Comptes fictifs ops, secad, ap et dircab disponibles."))
+        self.stdout.write(self.style.SUCCESS("Comptes fictifs ops, coord, ap et dircab disponibles."))

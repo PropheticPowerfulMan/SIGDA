@@ -10,7 +10,7 @@
 
 @media print {
     body:is(.specimen-page, .composition-page):not([data-print-authorized="true"]) > * { display: none !important; }
-    body:is(.specimen-page, .composition-page):not([data-print-authorized="true"])::after { content: "Impression indisponible — validation finale DIRCAB requise."; display: block; margin: 30mm; font: 14pt Arial, sans-serif; color: #151515; }
+    body:is(.specimen-page, .composition-page):not([data-print-authorized="true"])::after { content: "Impression indisponible — ouvrez le document final depuis le registre."; display: block; margin: 30mm; font: 14pt Arial, sans-serif; color: #151515; }
     body.specimen-page:not(.composition-page) > :not(.app-shell),
     .specimen-page:not(.composition-page) .app-shell > :not(.main-shell),
     .specimen-page:not(.composition-page) .main-shell > :not(.main-content),

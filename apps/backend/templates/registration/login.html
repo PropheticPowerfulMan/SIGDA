@@ -4,22 +4,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIGDA"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="SIGDA Cabinet">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIGDA"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="SIGDA · Service du Dircab">
     <meta name="theme-color" content="#0a0f1d">
     <title>Connexion · SIGDA</title>
     <link rel="icon" href="{% static 'sigda/EmblemRDC.jpg' %}">
     <link rel="manifest" href="{% url 'manifest' %}">
     <link rel="apple-touch-icon" href="{% static 'sigda/icons/apple-touch-icon-rdc.png' %}">
-    <link rel="stylesheet" href="{% static 'app.css' %}">
-    <link rel="stylesheet" href="{% static 'login.css' %}">
-    <script src="{% static 'theme.js' %}" defer></script>
-    <script src="{% static 'pwa.js' %}" data-worker="{% url 'service_worker' %}" defer></script>
-<script src="{% static 'password.js' %}" defer></script>
-<link rel="stylesheet" href="{% static 'service.css' %}">
-<link rel="stylesheet" href="{% static 'typography.css' %}"><link rel="stylesheet" href="{% static 'responsive.css' %}">
-<link rel="stylesheet" href="{% static 'effects.css' %}"><script src="{% static 'effects.js' %}" defer></script>
+    <link rel="stylesheet" href="{% url 'login_css' %}?v={{ sigda_version }}">
+    <script src="{% static 'theme.js' %}?v={{ sigda_version }}" defer></script>
+    <script src="{% static 'pwa.js' %}?v={{ sigda_version }}" data-worker="{% url 'service_worker' %}" defer></script>
+    <script src="{% static 'password.js' %}?v={{ sigda_version }}" defer></script>
+    <script src="{% static 'effects.js' %}?v={{ sigda_version }}" defer></script>
+    <script src="{% static 'update.js' %}?v={{ sigda_version }}" data-version-url="{% url 'app_version' %}" defer></script>
 </head>
-<body class="login-page">{% if feedback_message %}<span hidden data-feedback-message>{{ feedback_message }}</span>{% endif %}
+<body class="login-page sigda-private">{% if feedback_message %}<span hidden data-feedback-message>{{ feedback_message }}</span>{% endif %}
     <a class="skip-link" href="#main">Aller au formulaire de connexion</a>
     <header class="login-header">
         <div class="brand-mark">
@@ -42,26 +40,26 @@
     </section>
 
     <main id="main" class="login-main" tabindex="-1">
-        <aside class="service-banner"><div><strong>Cabinet du Président de la République</strong><span>Validité annuelle du {{ service_policy.start|date:"d/m/Y" }} au {{ service_policy.last_day|date:"d/m/Y" }} inclus.</span></div></aside><div class="login-shell">
+        <aside class="service-banner"><div><strong>Service du Dircab</strong><span>Validité annuelle du {{ service_policy.start|date:"d/m/Y" }} au {{ service_policy.last_day|date:"d/m/Y" }} inclus.</span></div></aside><div class="login-shell">
             <section class="login-intro" aria-label="À propos de SIGDA">
                 <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Application locale</span>
                 <div class="login-intro-copy">
                     <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Espace de travail</p>
-                    <p class="login-intro-title">Préparez vos documents institutionnels</p>
-                    <p>SIGDA relie la base agents à la composition et à l’impression de vos documents administratifs.</p>
+                    <p class="login-intro-title">Le registre du Dircab</p>
+                    <p>Le Dircab, l’AP et la coordinatrice suivent les dossiers enregistrés par OPS.</p>
                 </div>
-                <ol class="login-journey"><li><span>01</span><div><strong>Retrouver l’agent</strong><p>Ses données sont conservées dans son dossier.</p></div></li><li><span>02</span><div><strong>Composer le document</strong><p>Un formulaire vous guide selon le modèle.</p></div></li><li><span>03</span><div><strong>Finaliser et imprimer</strong><p>OPS peut finaliser et imprimer directement ses documents.</p></div></li></ol>
+                <ol class="login-journey"><li><span>01</span><div><strong>Préparer le document</strong><p>OPS compose, finalise et imprime ses documents.</p></div></li><li><span>02</span><div><strong>Indiquer la destination</strong><p>La supervision oriente chaque dossier en cours.</p></div></li><li><span>03</span><div><strong>Consigner le traitement</strong><p>Les annotations datées restent visibles dans le registre.</p></div></li></ol>
             </section>
 
             <section class="login-card" aria-labelledby="login-title">
                 <div class="login-card-heading">
                     <div class="login-emblem"><img src="{% static 'sigda/EmblemRDC.jpg' %}" alt="Emblème de la Présidence de la RDC" width="88" height="88"></div>
-                    <p class="login-institution">Cabinet du Président de la République</p>
+                    <p class="login-institution">Service du Dircab</p>
                     <span class="metric-icon login-card-icon" aria-hidden="true">
                         <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
                     </span>
                     <h1 id="login-title">Connexion</h1>
-                    <p id="login-description">Identifiez-vous pour accéder à l’atelier documentaire.</p>
+                    <p id="login-description">Identifiez-vous pour ouvrir votre espace personnel.</p>
                 </div>
                 {% if login_throttled %}<p role="alert" class="login-error">Trop de tentatives de connexion. Réessayez dans quinze minutes.</p>{% endif %}<form class="login-form" method="post" action="{% url 'login' %}" aria-describedby="login-description">
                     {% csrf_token %}

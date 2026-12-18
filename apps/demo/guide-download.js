@@ -1,6 +1,7 @@
 "use strict";
 (() => {
-    const link=document.querySelector('[data-demo-guide]');if(!link)return;let busy=false;
+    let busy=false;
+    for (const link of document.querySelectorAll('[data-demo-guide],[data-reader-download]')) {
     link.addEventListener('click',async event=>{
         if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();if(busy)return;busy=true;
         const finish=window.SIGDAEffects?.begin(link,'Préparation du guide illustré…');link.setAttribute('aria-disabled','true');
@@ -8,4 +9,5 @@
         catch(error){finish?.();window.SIGDAEffects?.notify(error.message||'Le téléchargement n’a pas abouti.','error');}
         finally{finish?.();busy=false;link.removeAttribute('aria-disabled');}
     });
+    }
 })();

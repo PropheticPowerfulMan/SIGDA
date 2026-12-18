@@ -1,0 +1,31 @@
+<dialog class="manual-reader" aria-labelledby="manual-title" data-reader>
+    <header class="manual-head">
+        <img src="./assets/EmblemRDC.jpg" alt="" width="44" height="44">
+        <div><p class="eyebrow">SIGDA · Service du Dircab</p><h2 id="manual-title">Manuel d’utilisation</h2></div>
+        <a class="button button-primary" href="./guide-utilisateur-sigda-demo.pdf" download="Guide_utilisateur_SIGDA_demo.pdf" data-reader-download data-guide-sha256="__GUIDE_SHA256__">Télécharger le PDF</a>
+        <button type="button" class="button manual-close" data-reader-close aria-label="Fermer le manuel" autofocus>×</button>
+    </header>
+    <div class="manual-search">
+        <label><span class="sr-only">Rechercher dans le manuel</span><input type="search" placeholder="Rechercher un mot, un profil…" maxlength="120" data-reader-search></label>
+        <label><span class="sr-only">Choisir une page ou un chapitre</span><select data-reader-sections></select></label>
+    </div>
+    <div class="manual-stage" role="region" tabindex="0" aria-label="Page du manuel">
+        <img data-reader-image alt="" hidden>
+        <div data-reader-text hidden></div>
+        <p data-reader-status role="status"></p>
+    </div>
+    <footer class="manual-tools">
+        <div>
+            <button type="button" class="button" data-reader-step="-1" aria-label="Page précédente">←</button>
+            <label><span class="sr-only">Numéro de page</span><input type="number" min="1" inputmode="numeric" data-reader-number></label>
+            <span data-reader-total></span>
+            <button type="button" class="button" data-reader-step="1" aria-label="Page suivante">→</button>
+        </div>
+        <div>
+            <button type="button" class="button" data-reader-zoom="-1" aria-label="Réduire la page">−</button>
+            <button type="button" class="button" data-reader-zoom="0" aria-label="Ajuster à la largeur">100 %</button>
+            <button type="button" class="button" data-reader-zoom="1" aria-label="Agrandir la page">+</button>
+            <button type="button" class="button" data-reader-mode aria-pressed="false">Texte</button>
+        </div>
+    </footer>
+</dialog>

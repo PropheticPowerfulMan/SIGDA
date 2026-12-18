@@ -1,28 +1,40 @@
 [
   {
-    "title": "Identifier votre environnement",
-    "lead": "SIGDA accompagne la préparation, le contrôle et la validation des documents administratifs destinés au Cabinet du Président de la République. Ce guide décrit la démonstration du 12 novembre 2026.",
+    "title": "Découvrir le service du Dircab",
+    "lead": "Le service du Directeur de cabinet utilise SIGDA pour préparer des documents, connaître leur destination et conserver la suite donnée à chaque dossier. Ce guide suit une attestation de service fictive, de la saisie au compte rendu.",
     "kind": "environment",
     "steps": [
-      "Sur GitHub Pages, utiliser uniquement les dossiers fictifs : les comptes et le circuit sont simulés dans le navigateur.",
-      "Sur le serveur Django isolé présenté dans certaines captures, les accès et les validations sont contrôlés côté serveur. Ces captures utilisent aussi une base fictive.",
-      "Ne pas confondre ce prototype avec un service institutionnel homologué. Une mise en production devra être préparée, autorisée et auditée.",
-      "SIGDA et SSDC sont deux projets indépendants. Leurs identifiants d’installation et leurs fonctions sont distincts."
+      "Sur GitHub Pages, utiliser des données fictives. Pour suivre un même dossier sous plusieurs profils, se déconnecter puis choisir le profil suivant dans le même navigateur et sur le même appareil.",
+      "Dans les captures du serveur privé, les comptes autorisés partagent une base d’essai. Ce serveur permet de travailler depuis plusieurs postes. La démonstration publique enregistre les dossiers dans le navigateur.",
+      "Commencer par OPS pour enregistrer un brouillon. Explorer ensuite le registre avec la coordinatrice, l’AP ou le Dircab. Les chapitres 14 à 21 reprennent le même dossier.",
+      "Utiliser le sommaire pour accéder à un profil précis. Sur chaque page, le lien Sommaire ramène à la liste des chapitres."
     ],
-    "note": "Les captures montrent l’application réellement exécutée. Aucun écran de validation ou de connexion institutionnelle non disponible n’a été inventé."
+    "note": "Les écrans illustrent deux environnements d’essai. Aucun des documents reproduits dans ce guide n’a de valeur administrative. SIGDA et SSDC sont des projets indépendants."
   },
   {
     "title": "Se connecter et retrouver le guide",
-    "lead": "La page de connexion est le point d’entrée. Les quatre profils du workflow et un profil technique fictif Maintenance permettent d’explorer chaque espace de la démonstration.",
+    "lead": "La connexion donne accès aux quatre profils du service et à un espace de maintenance technique. Le guide reste téléchargeable avant connexion dans la démonstration publique.",
     "screen": "02-connexion-mobile.jpg",
     "layout": "portrait",
     "steps": [
-      "Ouvrir l’adresse de la démonstration dans un navigateur à jour. Le guide illustré peut être téléchargé depuis cette page, sans connexion.",
-      "Choisir OPS, SECAD, AP, DIRCAB ou Maintenance, ou saisir l’identifiant correspondant : ops, secad, ap, dircab ou maintenance. Le mot de passe commun est SIGDA-demo-2026!.",
+      "Depuis la page de connexion, choisir Lire le manuel pour consulter les procédures ou Télécharger le PDF pour conserver une copie. Ces deux commandes sont disponibles sans se connecter à la démonstration.",
+      "Choisir OPS, COORD (coordinatrice), AP, DIRCAB ou Maintenance. Le volet Identifiants de démonstration indique les comptes ops, coord, ap, dircab et maintenance. Leur mot de passe est « SIGDA-demo-2026! ».",
       "Utiliser l’icône en forme d’œil pour afficher ou masquer le mot de passe. Il est de nouveau masqué à l’envoi et lorsque la page perd sa visibilité.",
       "Cliquer sur Se connecter. Le tableau de bord de votre profil s’ouvre directement, sans fenêtre de confirmation de connexion."
     ],
     "note": "Ces identifiants sont publics et fictifs. Ils ne doivent jamais être réutilisés pour un environnement institutionnel."
+  },
+  {
+    "title": "Lire le manuel dans SIGDA",
+    "lead": "Tous les profils de démonstration peuvent consulter le manuel depuis le menu. La page de connexion offre aussi un accès direct avec Lire le manuel.",
+    "screen": "43-manuel.jpg",
+    "steps": [
+      "Dans le menu, choisir Manuel d’utilisation. La fenêtre s’ouvre au-dessus du dossier. Le sommaire se trouve en page 2.",
+      "Saisir un mot ou un profil, par exemple « destination » ou « AP ». Choisir ensuite un chapitre dans la liste des résultats. Effacer la recherche pour retrouver toutes les pages.",
+      "Utiliser les flèches ou saisir le numéro de page. Agrandir avec +, réduire avec le signe moins et toucher le pourcentage pour rétablir la largeur de départ.",
+      "Choisir Texte pour lire sur téléphone ou si l’image charge mal. Image rétablit la page illustrée. Télécharger le PDF permet de conserver les captures en résolution 4K."
+    ],
+    "note": "Fermer le manuel avec la croix pour retrouver son dossier. Lors de la même session, SIGDA retient la page consultée pour cette édition du guide."
   },
   {
     "title": "Naviguer sur ordinateur et sur mobile",
@@ -33,30 +45,30 @@
       "Sur ordinateur, réduire le menu pour conserver un rail d’icônes et agrandir la zone de travail. Le mouvement de la page accompagne la réduction.",
       "Sur téléphone, toucher Menu dans la barre inférieure ou le bouton de l’en-tête. Le panneau s’ouvre depuis le bord gauche.",
       "Choisir une rubrique, toucher X ou appuyer sur Échap pour fermer le panneau. Le menu reste fermé après la connexion mobile.",
-      "Utiliser Accueil, Créer ou Tâches dans les raccourcis inférieurs. Le soleil et la lune changent l’apparence ; ils ne modifient pas vos droits."
+      "Utiliser les raccourcis en bas de l’écran. Le soleil et la lune permettent de changer de thème. L’emblème de la RDC reste en arrière-plan."
     ],
-    "note": "Les animations suivent la préférence système de réduction des mouvements. Les zones de toucher conservent une taille adaptée au mobile."
+    "note": "Pour accéder au manuel sans quitter votre dossier, ouvrir le menu puis choisir Manuel d’utilisation. Fermer la fenêtre avec la croix pour retrouver le même écran."
   },
   {
-    "title": "Comprendre les responsabilités",
-    "lead": "OPS prépare, finalise et imprime directement ses documents. SECAD, AP et DIRCAB conservent leurs espaces et le traitement des dossiers déjà engagés dans le circuit hiérarchique.",
+    "title": "Distinguer la pièce et son suivi",
+    "lead": "Qui peut imprimer la pièce ? À qui le dossier est-il destiné ? SIGDA répond à ces deux questions séparément. Une attestation peut être imprimable alors que son traitement se poursuit.",
     "kind": "roles",
     "steps": [
-      "OPS relit les données puis finalise sa propre révision. Il peut l’imprimer sans attendre une validation SECAD, AP ou DIRCAB.",
-      "Dossiers déjà engagés : SECAD vérifie les données administratives et transmet à AP, ou motive un retour à OPS.",
-      "Dossiers déjà engagés : AP examine le contrôle effectué et donne son visa avant transmission à DIRCAB, ou retourne le dossier.",
-      "Dossiers déjà engagés : DIRCAB prend la décision finale. Il accède au pilotage institutionnel et la maintenance à la supervision technique ; sa validation autorise la sortie finale du document."
+      "OPS enregistre un brouillon ou finalise sa propre pièce. La finalisation fixe le contenu et permet une impression immédiate, sans validation hiérarchique.",
+      "La coordinatrice, l’AP et le Dircab peuvent lire les dossiers enregistrés par OPS. Chacun de ces trois profils peut orienter le dossier, modifier sa destination et consigner le résultat.",
+      "À orienter indique que la destination reste à préciser. En cours indique où le dossier est suivi. Traité exige une annotation sur la suite donnée.",
+      "OPS peut lire les indications concernant ses propres dossiers. Les annotations restent dans le registre et n’apparaissent pas sur le document imprimé."
     ],
-    "note": "Le compte de maintenance est séparé de ces quatre profils. La possession d’un rôle ne remplace pas l’attribution nominative d’une tâche."
+    "note": "Les chapitres suivants répartissent les actions entre les profils pour illustrer un cas concret. Cet exemple n’impose aucun ordre de passage entre la coordinatrice, l’AP et le Dircab."
   },
   {
     "title": "Utiliser la base des agents",
-    "lead": "Le document doit reprendre les informations d’un dossier agent, plutôt que des données ressaisies librement à chaque création.",
+    "lead": "Le dossier de l’agent alimente automatiquement les champs d’identité des documents. Vérifier d’abord cette fiche évite de propager une erreur sur plusieurs pièces.",
     "screen": "07-dossiers-agents.jpg",
     "steps": [
       "Avec OPS, ouvrir Dossiers agents et repérer le nom et le matricule correspondant au dossier concerné.",
       "Contrôler le service, la fonction et le grade avant de préparer un document. La démonstration contient uniquement des exemples fictifs.",
-      "À la création, sélectionner ce dossier : les champs d’identité sont automatiquement remplis et présentés en lecture seule.",
+      "Sélectionner le dossier lors de la création. Les champs d’identité se remplissent automatiquement et restent en lecture seule.",
       "Si un agent manque ou si une donnée est incorrecte, utiliser Demander un ajout ou Maintenance et assistance. L’ajout et la correction appartiennent à l’équipe habilitée."
     ],
     "note": "Sur mobile, les lignes du répertoire deviennent des cartes. Ne pas remplacer un dossier manquant par celui d’une autre personne."
@@ -68,25 +80,25 @@
     "kind": "catalogue",
     "steps": [
       "Utiliser l’atelier pour comprendre la finalité de chaque modèle et consulter ses exemples non valables.",
-      "Pour produire un dossier traçable, passer par Créer un document. Un exemple du catalogue ne constitue pas une émission validée."
+      "Pour produire un document traçable, passer par Créer un document. Les modèles du catalogue sont des exemples."
     ],
     "note": "Les formes s’inspirent des documents fournis. Le fondement juridique, le signataire et les formulations doivent être confirmés par l’autorité compétente."
   },
   {
-    "title": "Étape 1 : modèle et rédaction",
-    "lead": "Le parcours guidé comprend quatre étapes : Modèle, Données, Détails et Vérification. Commencer avec le profil OPS.",
+    "title": "Étape 1 • modèle et rédaction",
+    "lead": "Commencer avec le profil OPS et suivre les quatre étapes du formulaire, de la sélection du modèle à la vérification, en passant par les données et les détails.",
     "screen": "09-choix-modele.jpg",
     "steps": [
       "Cliquer sur Créer un document depuis le tableau de bord ou le menu.",
-      "Choisir le modèle correspondant au besoin : par exemple une attestation de service pour présenter une affectation et une fonction.",
+      "Choisir le modèle adapté à la demande. Une attestation de service permet par exemple de présenter une affectation et une fonction.",
       "Choisir le style de rédaction disponible. Les variantes adaptent la formulation, sans dispenser de vérifier les faits.",
       "Lire l’indication associée au modèle, puis cliquer sur Continuer vers les données."
     ],
     "note": "Le choix du modèle peut changer les informations demandées ensuite. Vérifier ce choix avant de renseigner les détails."
   },
   {
-    "title": "Étape 2 : agent et autorité émettrice",
-    "lead": "Cette étape relie le document à sa source administrative : le dossier agent et le service qui établit la pièce.",
+    "title": "Étape 2 • agent et autorité émettrice",
+    "lead": "Cette étape relie le document au dossier de l’agent et au service qui établit la pièce.",
     "screen": "10-donnees-agent.jpg",
     "steps": [
       "Dans Dossier dans la base agents, choisir l’agent concerné par son nom et son matricule.",
@@ -94,10 +106,10 @@
       "Compléter le service émetteur, le lieu, la date d’établissement et les informations du signataire demandées par le formulaire.",
       "Pour un modèle portant sur une pièce ou un service plutôt que sur un agent, suivre l’intitulé spécifique affiché. Passer ensuite aux détails."
     ],
-    "note": "Le service d’affectation de l’agent et le service qui établit le document sont deux informations distinctes. Les services de démonstration devront être alignés sur l’organigramme validé."
+    "note": "Le service d’affectation identifie l’unité de l’agent. Le service émetteur établit la pièce. La destination du registre indique qui prend le dossier en charge."
   },
   {
-    "title": "Étape 3 : informations propres à la pièce",
+    "title": "Étape 3 • informations propres à la pièce",
     "lead": "Les champs de cette étape dépendent du modèle. Ils alimentent directement les phrases et, pour un bordereau, le tableau des pièces.",
     "screen": "11-details.jpg",
     "steps": [
@@ -109,14 +121,14 @@
     "note": "Rester précis et concis. Des informations très longues peuvent empêcher une mise en page correcte sur une seule feuille."
   },
   {
-    "title": "Étape 4 : relire et finaliser",
+    "title": "Étape 4 • relire et finaliser",
     "lead": "L’aperçu permet de vérifier les données. OPS peut ensuite conserver un brouillon ou produire immédiatement le document final imprimable.",
     "screen": "12-verification.jpg",
     "steps": [
       "Comparer le nom, le matricule, le service et les dates au dossier concerné.",
       "Relire le texte, le destinataire, l’objet et la qualité du signataire. Contrôler aussi la présence du pied de page et du QR.",
       "Utiliser Aperçu grand format pour une lecture plus confortable. Le volet ADN numérique indique l’identifiant, la révision et l’empreinte de cette version.",
-      "Choisir Finaliser et préparer l’impression pour obtenir la version finale directement. Enregistrer le brouillon reste disponible pour reprendre le travail plus tard."
+      "Choisir Enregistrer le brouillon pour rendre la version consultable avant sa finalisation. Pour imprimer directement, choisir Finaliser et préparer l’impression."
     ],
     "note": "La finalisation fige cette révision et conserve son ADN numérique. Aucune validation hiérarchique n’est demandée à OPS."
   },
@@ -134,7 +146,7 @@
   },
   {
     "title": "Lire le pied de page institutionnel",
-    "lead": "Les onze modèles partagent un pied de page sur la largeur de la feuille : coordonnées sur deux lignes, liens des réseaux sociaux, référence, ADN et QR distinct du document.",
+    "lead": "Les onze modèles partagent le même pied de page. Deux lignes rassemblent les coordonnées et les liens vers les réseaux sociaux. La référence, l’ADN et le QR identifient chaque document.",
     "kind": "footer",
     "steps": [
       "Repérer la bande bleue, dorée et rouge et les coordonnées du site, du service et de l’adresse.",
@@ -145,107 +157,107 @@
     "note": "Les liens sociaux ont été relevés sur presidence.cd le 12 novembre 2026. Le téléphone, le courriel et l’adresse sont transcrits de l’exemple fourni et doivent être confirmés avant production."
   },
   {
-    "title": "OPS : comprendre son tableau de bord",
+    "title": "OPS • Retrouver son travail",
     "profile": "OPS",
-    "lead": "OPS suit ses brouillons et ses documents finalisés. Il peut produire et imprimer une version finale sans attendre d’autres profils.",
+    "lead": "Le tableau de bord présente vos propres dossiers. L’exemple commence avant la première saisie. Après enregistrement, retrouvez votre attestation dans le Registre du Dircab.",
     "screen": "04-tableau-ops.jpg",
     "steps": [
-      "Brouillons à préparer compte les tâches OPS en attente : nouveaux brouillons et documents retournés pour correction.",
-      "Échéances dépassées signale les tâches en retard. Mes dossiers dans l’ancien circuit suit les pièces déjà transmises ; Mes documents finalisés compte les versions prêtes à imprimer.",
-      "Dans Mes prochaines tâches, utiliser Traiter cette tâche puis ouvrir le dossier concerné. Mes tâches permet de retrouver la liste complète de votre périmètre.",
-      "Utiliser Créer un document pour démarrer une pièce, Dossiers agents pour retrouver la source et Maintenance pour demander une correction du répertoire."
+      "Ouvrir Dossiers agents et vérifier l’identité de la personne concernée. Pour toute correction de sa fiche, contacter la maintenance.",
+      "Choisir Créer un document, compléter les quatre étapes et contrôler l’aperçu. Choisir Enregistrer le brouillon pour partager cette version avec les trois profils de supervision.",
+      "Dans Mes documents récents, ouvrir la référence de la pièce. Utiliser Tout voir pour retrouver une pièce plus ancienne. Le registre indique la version, la destination et l’état du traitement.",
+      "Lire les annotations de suivi dans le dossier. Une consigne portant sur le fond peut conduire à corriger un brouillon, puis à enregistrer la nouvelle révision."
     ],
-    "note": "La préparation, la finalisation et les ouvertures d’impression restent journalisées. La version finale conserve son identifiant, son QR et son empreinte."
+    "note": "La supervision voit ce qui est enregistré. Un champ encore en cours de saisie ne s’affiche pas chez les autres utilisateurs. Sur GitHub Pages, revenir au même navigateur pour retrouver ses dossiers."
   },
   {
-    "title": "OPS : finaliser et imprimer directement",
-    "lead": "Depuis la vérification ou Mes tâches, OPS peut finaliser son propre document. Il n’attend aucune validation SECAD, AP ou DIRCAB.",
+    "title": "OPS • Finaliser et imprimer",
+    "lead": "OPS peut imprimer directement son document, y compris quand le registre indique « En cours ». La destination et les notes de suivi restent consultables après la finalisation.",
     "screen": "16-soumission-ops.jpg",
     "steps": [
-      "Relire les données et ouvrir l’aperçu grand format si nécessaire.",
-      "Cliquer sur Finaliser et préparer l’impression. Depuis la liste, cette action est aussi proposée pour ses propres brouillons et dossiers encore en attente.",
-      "Le document devient final et ses tâches encore en attente sont clôturées. Sur Django, le PDF et son empreinte sont archivés ; en démonstration publique, la finalisation est conservée dans ce navigateur.",
-      "Ouvrir le document final et utiliser Imprimer le document final, ou Ouvrir et imprimer le PDF final sur Django. Choisir l’imprimante ou Enregistrer en PDF dans le lecteur."
+      "Ouvrir le dossier concerné dans le Registre du Dircab. Vérifier l’identité, les dates, le destinataire imprimé et le texte dans l’aperçu.",
+      "Choisir Finaliser et préparer l’impression. Le document prend sa forme définitive. Le serveur privé archive aussi le PDF et son empreinte.",
+      "Utiliser Imprimer le document final sur la démonstration, ou Ouvrir et imprimer le PDF final sur le serveur privé. Choisir l’imprimante ou Enregistrer en PDF.",
+      "Choisir le format A4 et une échelle de 100 %. Désactiver les en-têtes et pieds de page ajoutés par le navigateur et vérifier le QR avant de lancer l’impression."
     ],
-    "note": "Pour corriger un document déjà finalisé, préparer un autre document. La finalisation directe ne donne pas le droit de modifier le document d’un autre OPS.",
+    "note": "Pour rectifier un document déjà finalisé, créer une nouvelle pièce et conserver la référence de l’original. L’historique d’ouverture du PDF ne confirme pas qu’une feuille est sortie de l’imprimante.",
     "profile": "OPS"
   },
   {
-    "title": "SECAD : comprendre son tableau de bord",
-    "profile": "SECAD",
-    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : L’espace SECAD concentre les contrôles administratifs nominatifs. Les compteurs concernent vos tâches, pas l’ensemble des dossiers institutionnels.",
-    "screen": "17-tableau-secad.jpg",
+    "title": "Coordinatrice • Lire un brouillon OPS",
+    "profile": "COORD",
+    "lead": "Dès qu’OPS enregistre un brouillon, la coordinatrice peut le consulter dans le Registre du Dircab. Il suffit de connaître la référence ou de repérer les dossiers à orienter.",
+    "screen": "17-tableau-coord.jpg",
     "steps": [
-      "Documents à contrôler indique vos tâches de contrôle encore en attente. Échéances dépassées vous aide à repérer les tâches à reprendre en priorité.",
-      "Tâches terminées compte les tâches clôturées, y compris celles ayant donné lieu à un retour. Retours effectués distingue les renvois motivés à OPS.",
-      "Dans Mes prochaines tâches, ouvrir le contrôle à effectuer. Le dossier précise la révision, la personne qui vous l’a confié et l’échéance éventuelle.",
-      "Après relecture, transmettre à AP ou motiver un retour à OPS. Consulter le chapitre suivant pour le détail des décisions. L’assistant peut guider la navigation."
+      "Se connecter avec le profil Coordinatrice. Pour rejouer cet exemple, conserver le navigateur dans lequel OPS a enregistré le brouillon.",
+      "Dans Dossiers à orienter, cliquer sur la référence ou sur Tout voir. Le compteur À orienter ouvre aussi le registre déjà filtré. Vérifier le compte OPS à l’origine de la saisie.",
+      "Choisir Consulter l’aperçu. Examiner les noms, le service, l’objet et les dates. Fermer l’aperçu ou revenir au registre pour poursuivre le suivi.",
+      "Si une précision manque, la formuler dans le suivi en indiquant le destinataire. OPS reste responsable des corrections du brouillon."
     ],
-    "note": "Un contrôle ne doit pas être décidé à partir des seuls compteurs. Ouvrir la pièce et vérifier son contenu ainsi que la version attribuée."
+    "note": "La coordinatrice retrouve également les documents finalisés. La lecture du dossier n’ajoute aucune validation et ne change pas le droit d’OPS à imprimer."
   },
   {
-    "title": "SECAD : contrôler et responsabiliser",
-    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : SECAD intervient sur les documents dont la tâche de contrôle lui est attribuée. Son tableau de bord présente ses contrôles et échéances.",
-    "screen": "18-action-secad.jpg",
+    "title": "Coordinatrice • Indiquer la destination",
+    "lead": "Dans cet exemple, le dossier doit être examiné par l’AP. Le registre indique à tout le service où il se trouve et ce qu’il reste à faire.",
+    "screen": "18-action-coord.jpg",
     "steps": [
-      "Ouvrir Mes tâches et vérifier que vous êtes le responsable actuel de la révision concernée.",
-      "Consulter l’aperçu : identité, affectation, dates, objet, cohérence administrative et pièces attendues.",
-      "Si le dossier est conforme, choisir le responsable AP et utiliser Contrôler et transmettre à AP.",
-      "Si une correction est nécessaire, saisir un motif explicite puis Retourner à OPS pour correction. La raison et votre identité sont conservées dans l’historique."
+      "Choisir Orienter le dossier. Choisir En cours et saisir « AP » dans Destination. Privilégier une désignation déjà employée pour retrouver facilement les dossiers du même destinataire.",
+      "Compléter si nécessaire l’annotation. Pour l’attestation, écrire « Vérifier la date de prise de service. »",
+      "Cliquer sur Enregistrer le suivi. La fiche doit maintenant afficher AP et En cours. Si un filtre masque le dossier, cliquer sur Réinitialiser.",
+      "Si le dossier change de destinataire, actualiser la destination et préciser pourquoi. L’historique conserve les informations précédentes."
     ],
-    "note": "Un retour ouvre une correction versionnée. Les validations antérieures ne suffisent pas à autoriser l’impression d’une nouvelle révision.",
-    "profile": "SECAD"
+    "note": "La destination désigne la personne ou le service chargé de la suite du dossier. Cette indication ne modifie pas le destinataire imprimé et ne déclenche aucun envoi de courrier.",
+    "profile": "COORD"
   },
   {
-    "title": "AP : comprendre son tableau de bord",
+    "title": "AP • Retrouver les dossiers en cours",
     "profile": "AP",
-    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : Le tableau de bord AP suit les visas hiérarchiques attendus après contrôle SECAD. Il aide à retrouver rapidement les tâches qui vous sont confiées.",
+    "lead": "L’AP peut lire les documents du service, y compris les brouillons enregistrés par OPS. Dans l’exemple, OPS a finalisé l’attestation pendant que la demande de vérification restait ouverte.",
     "screen": "19-tableau-ap.jpg",
     "steps": [
-      "Visas à donner indique vos tâches en attente. Échéances dépassées signale celles dont la date limite est passée.",
-      "Tâches terminées regroupe vos tâches clôturées ; Retours effectués identifie vos renvois pour correction. Ce compteur ne signifie donc pas uniquement visas favorables.",
-      "Ouvrir Mes prochaines tâches ou Mes tâches pour retrouver le dossier, son responsable actuel et le contrôle précédent.",
-      "Consulter l’aperçu, puis confier à DIRCAB si le visa est favorable. En cas de correction nécessaire, justifier le retour à OPS conformément au chapitre suivant."
+      "Se connecter avec le profil AP. Dans Dossiers en cours, ouvrir la pièce à partir de sa référence ou cliquer sur Tout voir pour retrouver les autres dossiers en cours.",
+      "Filtrer les dossiers par état En cours et par destination AP. Si les résultats sont vides, retirer un filtre et vérifier la référence.",
+      "Lire la consigne de la coordinatrice, puis ouvrir le document final et comparer la date mentionnée à celle de la pièce justificative.",
+      "Relire les annotations et la révision concernée. Si un avertissement indique qu’OPS a modifié la pièce depuis la dernière note, comparer cette note au document actuel avant de répondre."
     ],
-    "note": "Le profil AP n’administre pas les données agents et ne donne pas accès aux statistiques globales réservées à DIRCAB et à la maintenance habilitée."
+    "note": "La destination aide à répartir le travail. Les trois responsables peuvent toujours lire le même dossier. Le travail de supervision ne bloque pas la finalisation par OPS."
   },
   {
-    "title": "AP : donner le visa hiérarchique",
-    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : AP examine le dossier après le contrôle SECAD. Le visa porte sur une version identifiée et prépare la décision de DIRCAB.",
+    "title": "AP • Consigner la suite donnée",
+    "lead": "Le traitement de la demande se termine par une annotation compréhensible pour OPS et les autres responsables. Dans notre exemple, l’AP a vérifié la date de prise de service.",
     "screen": "20-action-ap.jpg",
     "steps": [
-      "Retrouver les visas à donner dans votre tableau de bord puis ouvrir la tâche attribuée.",
-      "Relire le document, son état et l’historique des responsabilités. Vérifier que le contrôle SECAD concerne la même révision.",
-      "Si le visa est favorable, choisir le compte DIRCAB responsable et utiliser Donner le visa et transmettre à DIRCAB.",
-      "En cas d’écart, motiver un retour à OPS. Ne pas essayer de modifier les données de l’agent depuis votre espace de validation."
+      "Choisir Actualiser le suivi ou annoter et confirmer la destination AP. Choisir Traité une fois la vérification terminée.",
+      "Saisir un résultat précis. Par exemple, écrire « Date de prise de service vérifiée. Attestation remise à l’intéressé. » uniquement si ces deux opérations ont eu lieu.",
+      "Enregistrer le suivi puis relire la nouvelle annotation avec son auteur et sa date. En l’absence de résultat, conserver En cours et préciser la prochaine action attendue.",
+      "Pour une précision ultérieure, laisser le dossier à l’état Traité et ajouter une nouvelle annotation. L’historique garde les deux observations."
     ],
-    "note": "Une action sur un dossier devenu obsolète est refusée. Actualiser le dossier avant de reprendre une décision.",
+    "note": "La destination est obligatoire et limitée à 200 caractères. Une annotation de 2 000 caractères au plus est obligatoire pour passer à Traité ou pour rouvrir le dossier.",
     "profile": "AP"
   },
   {
-    "title": "DIRCAB : comprendre son tableau de bord",
+    "title": "Dircab • Superviser le service",
     "profile": "DIRCAB",
-    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : L’espace DIRCAB réunit les décisions finales à prendre et l’accès au pilotage global. Il sépare la charge personnelle de décision des statistiques institutionnelles.",
+    "lead": "Le Dircab retrouve les pièces produites par OPS ainsi que les interventions des responsables. Le registre présente les dossiers individuels. Les statistiques donnent une vue d’ensemble du service.",
     "screen": "21-tableau-dircab.jpg",
     "steps": [
-      "Décisions finales attendues compte les tâches nominatives encore ouvertes. Échéances dépassées signale les décisions en retard.",
-      "Tâches terminées compte les tâches clôturées ; Retours effectués distingue les dossiers renvoyés à OPS. Les refus et approbations sont détaillés dans le suivi et l’activité.",
-      "Ouvrir Mes prochaines tâches pour examiner une pièce. Relire les visas de SECAD et AP sur la révision courante avant de décider.",
-      "Utiliser Activité, ou Pilotage sur mobile, pour accéder aux courbes et indicateurs globaux. Le chapitre Pilotage scientifique explique leurs méthodes et limites."
+      "Se connecter avec le profil DIRCAB. Les compteurs À orienter, En cours et Traités ouvrent le registre filtré. Dernières interventions présente les changements les plus récents.",
+      "Repérer la plus ancienne attente. Examiner en priorité les pièces sans destination. Consulter le document enregistré et indiquer le service ou la personne qui doit intervenir.",
+      "Pour une pièce déjà traitée, sélectionner Traité et lire les annotations. La recherche accepte la référence, le nom de l’agent, le compte OPS ou un extrait de l’annotation.",
+      "Ouvrir Activité pour étudier les volumes et les délais sur la période choisie. Le chapitre 24 explique les indicateurs."
     ],
-    "note": "L’accès au pilotage global ne remplace pas la responsabilité de relire chaque document avant sa validation finale."
+    "note": "Un document finalisé peut encore être en cours de traitement. Pour savoir si la demande a reçu une réponse, vérifier l’état du suivi et le résultat inscrit dans l’historique."
   },
   {
-    "title": "DIRCAB : décision finale et impression",
-    "lead": "Pour les dossiers déjà engagés dans le circuit hiérarchique : La validation finale confirme l’aboutissement du circuit OPS, SECAD et AP. Elle débloque la version destinée à la sortie documentaire.",
+    "title": "Dircab • Compléter le suivi",
+    "lead": "L’historique permet de reconstituer le chemin du dossier. Dans cet exemple, le Dircab ajoute une instruction de classement après le traitement effectué par l’AP.",
     "screen": "22-action-dircab.jpg",
     "steps": [
-      "Depuis la tâche DIRCAB, examiner le document et les visas de la révision courante. Valider, retourner à OPS ou refuser selon le cas.",
-      "Après validation, sur le serveur Django, utiliser Ouvrir et imprimer le PDF final : le PDF archivé est ouvert dans le lecteur.",
-      "Sur la démonstration publique, ouvrir le document final puis Imprimer le document final. Le dialogue du navigateur permet l’impression ou l’enregistrement PDF.",
-      "Choisir A4, taille réelle ou 100 %, vérifier les marges et désactiver les en-têtes et pieds de page ajoutés par le navigateur. Relire l’aperçu avant de lancer l’impression."
+      "Déplier Historique du suivi. Lire le nom ou le compte de l’intervenant, la date, l’état, la destination et les observations successives.",
+      "Pour consigner une consigne complémentaire, garder Traité et ajouter « Classer une copie au dossier de l’agent. » Enregistrer puis contrôler l’historique.",
+      "Si une nouvelle intervention est nécessaire, choisir En cours, indiquer la destination et préciser le motif de réouverture. Faire ensuite consigner le résultat par le responsable.",
+      "Si une autre personne a modifié le dossier, relire sa dernière intervention. Utiliser Reprendre sur la dernière version si ce bouton apparaît, puis vérifier la destination avant d’enregistrer."
     ],
-    "note": "L’application journalise les ouvertures instrumentées. Elle ne peut pas affirmer qu’une imprimante a physiquement produit une feuille. Les documents de démonstration restent non valables.",
+    "note": "Les annotations concernent le suivi administratif. Elles ne modifient ni le texte final, ni le QR, ni l’empreinte de la pièce. OPS peut relire ces consignes dans ses propres dossiers.",
     "profile": "DIRCAB"
   },
   {
@@ -256,9 +268,9 @@
       "L’identifiant UUID suit le dossier. Une autre création reçoit un autre identifiant, même si son texte ressemble à celui d’une pièce existante.",
       "La révision augmente lorsqu’une correction est enregistrée. Le schéma sigda-dna-v1 définit les données prises en compte dans l’empreinte.",
       "Le SHA-256 de l’ADN couvre l’identifiant, la révision, le modèle, la référence, la date, le texte et les champs du document. La forme courte est imprimée dans le pied de page.",
-      "Le SHA-256 du fichier PDF final est distinct : il identifie les octets du fichier archivé. Le QR et la fiche réunissent ces repères avec l’état du dossier."
+      "Le SHA-256 du PDF final identifie les octets du fichier archivé. Le QR et la fiche permettent de retrouver les informations de la version."
     ],
-    "note": "Une empreinte n’est pas une signature électronique officielle. Une copie du QR peut être reproduite ; la comparaison au registre et, pour un fichier reçu, à l’empreinte du PDF final demeure essentielle."
+    "note": "L’empreinte permet de comparer des versions. Elle ne constitue pas une signature électronique officielle. Pour un fichier reçu, vérifier aussi l’empreinte du PDF archivé dans le registre."
   },
   {
     "title": "Vérifier une version dans le registre",
@@ -273,23 +285,23 @@
     "note": "Une empreinte conforme sur un brouillon ne signifie pas qu’il est finalisé et imprimable. La finalisation et l’intégrité sont deux informations complémentaires."
   },
   {
-    "title": "DIRCAB : lire le pilotage scientifique",
-    "lead": "Le pilotage global est accessible à DIRCAB et à la maintenance habilitée. Il mesure les événements enregistrés, les étapes du circuit et les délais observés.",
+    "title": "Dircab • Interpréter les statistiques",
+    "lead": "Le Dircab et la maintenance habilitée consultent les indicateurs du service. Ces chiffres dépendent des dossiers et des événements disponibles dans chaque environnement.",
     "screen": "24-statistiques.jpg",
     "steps": [
       "Ouvrir Activité puis choisir la période de 7, 30 ou 90 jours. Les journées sont regroupées à l’heure de Kinshasa.",
-      "Lire les courbes d’usage, les volumes, les tâches en attente et les retards par étape. Consulter les tableaux de valeurs associés aux graphiques.",
-      "La médiane partage les délais observés en deux ; le P90 indique le délai sous lequel se situent environ 90 % des observations. La boîte présente notamment Q1, la médiane et Q3.",
-      "Lire le taux d’approbation avec son intervalle de Wilson à 95 % et la méthode affichée. Un échantillon de démonstration réduit ne permet pas de conclure à la performance future."
+      "Lire les courbes d’activité, le nombre de finalisations et les tâches encore en attente par profil. Consulter les tableaux associés aux graphiques pour vérifier une valeur précise.",
+      "La moitié des délais observés se situe sous la médiane. Le 90e centile (P90) donne le seuil sous lequel se trouvent environ 90 % des délais. Q1 et Q3 délimitent la moitié centrale des valeurs.",
+      "Interpréter la part de documents finalisés avec son intervalle de Wilson à 95 %. Un échantillon de démonstration réduit ne permet pas de prévoir les résultats futurs."
     ],
-    "note": "Le pilotage inclut les finalisations directes OPS. Leur durée part de la création ; pour un dossier déjà soumis, elle part de la première soumission. Une ouverture du PDF ne prouve pas une impression physique."
+    "note": "Le délai de finalisation directe part de la création par OPS. Il est distinct de la durée de traitement de la demande. Le journal d’activité indique les actions et leurs auteurs. Les annotations détaillées restent dans le dossier."
   },
   {
     "title": "Utiliser l’assistant et les variantes",
-    "lead": "L’assistant oriente l’utilisateur vers les modèles et les fonctions disponibles. Il complète le parcours guidé et ne remplace ni le dossier agent ni la hiérarchie de validation.",
+    "lead": "L’assistant guide le choix d’un modèle et la rédaction. Vérifier les faits dans le dossier agent et consulter le registre pour connaître la dernière consigne de suivi.",
     "screen": "26-assistant.jpg",
     "steps": [
-      "Ouvrir Assistant SIGDA et poser une question précise, par exemple : « Comment imprimer en A4 ? ».",
+      "Ouvrir Assistant SIGDA et demander « Comment imprimer en A4 ? »",
       "Utiliser les liens proposés pour retrouver une fonction ou un type de pièce. Le mode local s’appuie sur des règles et des contenus préparés.",
       "Choisir les variantes de rédaction disponibles puis relire le sens, les noms, les dates et les obligations mentionnées.",
       "Le mode GPT requiert un serveur configuré et une politique d’usage autorisée. Aucune clé d’API n’est publiée dans la démonstration et aucun service GPT n’est connecté par défaut."
@@ -302,34 +314,34 @@
     "screen": "27-assistance.jpg",
     "steps": [
       "Ouvrir Maintenance et assistance depuis le menu ou depuis le répertoire des agents.",
-      "Choisir la nature de l’intervention : réclamation, ajout d’agent, correction, mise à jour, renouvellement ou assistance.",
+      "Choisir le motif adapté, par exemple une réclamation, un ajout d’agent, une correction, une mise à jour, un renouvellement ou une demande d’assistance.",
       "Décrire la demande et donner la référence du dossier concerné. Utiliser exclusivement des données fictives dans la démonstration publique.",
-      "Sur GitHub Pages, télécharger le fichier texte puis le transmettre à l’équipe habilitée : aucun envoi automatique n’est effectué. Sur Django, la demande est conservée dans la file privée de maintenance."
+      "Sur GitHub Pages, télécharger le fichier texte puis le transmettre à l’équipe habilitée. Sur le serveur privé, la demande rejoint directement la file de maintenance."
     ],
-    "note": "Dans le même navigateur, la demande apparaît aussi dans le profil Maintenance fictif. La réception entre appareils nécessite le serveur privé. Aucune demande GitHub Pages n’est automatiquement envoyée par courriel."
+    "note": "Dans le même navigateur, la demande apparaît aussi dans le profil Maintenance fictif. La réception entre appareils nécessite le serveur privé. La démonstration publique n’envoie aucun courriel."
   },
   {
-    "title": "Maintenance : comprendre son tableau de bord",
+    "title": "Maintenance • comprendre son tableau de bord",
     "profile": "MAINTENANCE",
-    "lead": "La maintenance dispose de son propre espace, distinct du circuit de validation. Il réunit la réception des demandes, l’activité globale et les fonctions techniques nécessaires au suivi du Cabinet.",
+    "lead": "La maintenance reçoit les demandes techniques du service du Dircab. Elle dispose de son propre espace pour suivre les interventions et consulter l’activité.",
     "screen": "31-maintenance.jpg",
     "steps": [
       "Ouvrir Réclamations du Cabinet dans le menu. La boîte de réception Réclamations et requêtes du Cabinet apparaît en premier, sous les quatre compteurs de suivi.",
-      "Consulter la charge OPS, SECAD, AP et DIRCAB, les comptes actifs, les agents et les PDF archivés. Ces compteurs décrivent la base concernée, sans réécrire les décisions.",
+      "Consulter les compteurs disponibles concernant les utilisateurs, les agents ou les PDF archivés. Leur périmètre dépend de l’environnement.",
       "Ouvrir Activité et statistiques pour les courbes et indicateurs. Les journaux d’utilisation et de maintenance sont paginés pour retrouver les opérations plus anciennes.",
       "Sur Django, les compteurs sont vérifiés toutes les 20 secondes et un avis signale une file actualisée. Rafraîchir les demandes pour consulter les nouveaux éléments."
     ],
-    "note": "Le profil technique ne valide pas un document à la place de la hiérarchie et n’obtient pas automatiquement le droit de lire tous les contenus documentaires. Le compte Maintenance de GitHub Pages reste fictif."
+    "note": "Le profil technique ne dispose pas des fonctions de suivi documentaire de la coordinatrice, de l’AP et du Dircab. Son tableau de bord sur GitHub Pages reste une simulation."
   },
   {
-    "title": "Maintenance : recevoir, traiter et répondre",
+    "title": "Maintenance • recevoir, traiter et répondre",
     "profile": "MAINTENANCE",
     "lead": "Sur le serveur privé, chaque demande enregistrée par un compte du Cabinet rejoint la file centralisée. La réponse et l’auteur de la prise en charge sont conservés.",
     "screen": "35-file-serveur.jpg",
     "steps": [
       "Dans Réclamations et requêtes du Cabinet, filtrer À traiter, En cours ou Traitées. Rechercher un compte, une référence ou un texte et parcourir les pages si nécessaire.",
       "Lire la catégorie, le compte demandeur, la référence et le détail. Choisir En cours et rédiger une réponse indiquant la prise en charge effective.",
-      "Enregistrer le suivi. La confirmation valide l’enregistrement ; le demandeur retrouve la réponse dans Maintenance et assistance. Clôturer en Traitée lorsque l’intervention est terminée.",
+      "Enregistrer le suivi. Le demandeur retrouve la réponse dans Maintenance et assistance. Choisir Traitée lorsque l’intervention est terminée.",
       "Si un autre intervenant a modifié la demande, relire son état et sa réponse avant de reprendre. Consulter le journal pour retrouver les changements et leur auteur."
     ],
     "note": "Sur GitHub Pages, ce parcours est simulé entre profils du même navigateur. Les imports, les renouvellements et les mises à jour réelles restent des opérations de l’équipe habilitée."
@@ -340,47 +352,47 @@
     "screen": "37-outils-techniques.jpg",
     "steps": [
       "L’équipe habilitée traite les demandes et importe les dossiers agents à partir d’un CSV contrôlé pour un compte OPS donné.",
-      "L’import vérifie toutes les lignes et la liste des services avant de les enregistrer. Les matricules existants sont actualisés ; aucune suppression n’est effectuée par cet import.",
+      "L’import vérifie toutes les lignes et la liste des services avant de les enregistrer. Les matricules existants sont actualisés. Aucune suppression n’est effectuée par cet import.",
       "La période initiale est fixée du 1er janvier au 31 décembre 2027 inclus, avec rappel avant l’échéance. Le renouvellement est une opération technique motivée et journalisée.",
-      "Après expiration, les nouvelles créations et soumissions sont suspendues. La consultation et la sortie des documents déjà validés restent possibles."
+      "Après expiration, les nouvelles créations et finalisations sont suspendues. Les documents déjà finalisés restent consultables et imprimables."
     ],
-    "note": "Les imports et renouvellements réels appartiennent au serveur privé et à l’équipe habilitée. Le tableau de bord Maintenance public est une simulation ; aucun identifiant technique réel n’est livré avec ce guide."
+    "note": "Les imports et renouvellements réels appartiennent au serveur privé et à l’équipe habilitée. Le tableau de bord Maintenance public est une simulation. Aucun identifiant technique réel n’est livré avec ce guide."
   },
   {
     "title": "Installer SIGDA et adapter la lecture",
-    "lead": "La PWA conserve une identité propre à SIGDA : emblème de la RDC, nom SIGDA Cabinet et identifiant d’installation distinct de ceux des autres projets.",
+    "lead": "L’application installable « SIGDA · Service du Dircab » porte l’emblème de la RDC. Son identifiant d’installation est distinct de celui des autres projets.",
     "screen": "29-installation.jpg",
     "steps": [
       "Depuis la page de connexion ou la zone d’installation, consulter Installer SIGDA et suivre les indications de votre système et de votre navigateur.",
       "Sur un navigateur compatible, utiliser son bouton d’installation. Sur iPhone ou iPad, suivre les indications de partage et d’ajout à l’écran d’accueil affichées par l’aide.",
       "Si un ancien raccourci conserve l’ancienne icône, le recréer. L’application ne peut pas imposer la mise à jour du cache du bureau du système.",
-      "Changer le thème selon la lumière ambiante et utiliser le zoom du navigateur si nécessaire. L’interface suit aussi la préférence de réduction des animations."
+      "SIGDA détecte automatiquement les nouvelles versions. Si une saisie est en cours, le message attend. Une fois le travail enregistré, choisir Mettre à jour maintenant. Cette mise à jour est nécessaire pour continuer."
     ],
-    "note": "L’installation dépend du navigateur et du système. Le mode hors connexion affiche une page de reprise ; il ne transforme pas la PWA en archive autonome des dossiers privés."
+    "note": "Si la connexion échoue, rétablir le réseau puis relancer la mise à jour. L’installation dépend du système et du navigateur. Le mode hors connexion affiche une page de reprise."
   },
   {
     "title": "Réagir aux erreurs et aux conflits",
-    "lead": "Une fenêtre centrée explique la confirmation ou l’échec d’une opération. Elle doit être lue avant de poursuivre, surtout lors d’une validation.",
+    "lead": "Une fenêtre centrée signale les erreurs. Les réussites de connexion et de déconnexion conduisent directement à l’écran suivant. Pendant l’ouverture, le bouton de connexion affiche un indicateur de chargement.",
     "screen": "03-erreur-connexion.jpg",
     "steps": [
-      "Si la connexion échoue, vérifier l’identifiant, le mot de passe et la disposition du clavier. Le serveur applique une limitation des tentatives ; attendre le délai indiqué en cas de suspension.",
+      "Si la connexion échoue, vérifier l’identifiant, le mot de passe et la disposition du clavier. Le serveur applique une limitation des tentatives. Attendre le délai indiqué en cas de suspension.",
       "Si un champ est incomplet ou si le document dépasse l’A4, revenir au champ signalé, corriger puis régénérer l’aperçu.",
-      "Si le dossier ou sa révision a changé, actualiser avant de reprendre l’action. Ne pas répéter une décision sur un écran ancien.",
-      "Si l’impression est bloquée, vérifier que le document a été finalisé par OPS, ou que son ancien circuit est terminé. En cas d’écart d’empreinte, interrompre la sortie et contacter la maintenance."
+      "En cas de conflit de suivi, rouvrir la fiche et consulter les annotations récentes. Reprendre la saisie en intégrant ces informations. Ne pas répéter une action déjà enregistrée.",
+      "Si l’impression est bloquée, vérifier que le document a été finalisé par OPS. En cas d’écart d’empreinte, interrompre la sortie et contacter la maintenance."
     ],
-    "note": "Sur GitHub Pages, effacer les données du navigateur peut supprimer les dossiers fictifs et l’historique local. Un autre appareil ou profil de navigateur n’a pas automatiquement les mêmes données. Les connexions et déconnexions réussies passent directement à l’écran suivant, sans fenêtre de confirmation. Le bouton de connexion affiche un indicateur de chargement pendant l’ouverture."
+    "note": "Si le dossier semble absent, vérifier le compte, les filtres et le navigateur utilisé. Effacer les données du navigateur peut supprimer les dossiers et leur historique sur GitHub Pages."
   },
   {
-    "title": "Recette rapide : du dossier à la feuille",
-    "lead": "OPS choisit un agent, prépare le document, le finalise directement et l’imprime. Le circuit hiérarchique reste disponible pour les dossiers déjà engagés.",
+    "title": "Exercice • Suivre une attestation",
+    "lead": "Réaliser cet exercice dans le même navigateur en changeant de profil à chaque étape. Conserver la référence de l’attestation pour retrouver la même pièce.",
     "kind": "checklist",
     "steps": [
-      "OPS choisit un dossier agent fictif, le modèle et les informations propres au document.",
-      "Relire l’aperçu, puis cliquer sur Finaliser et préparer l’impression. Aucun passage SECAD, AP ou DIRCAB n’est requis pour ce document OPS.",
-      "Ouvrir le document final, vérifier sa mise en page et son pied de page, puis utiliser la commande d’impression ou Enregistrer en PDF du lecteur.",
-      "Contrôler la référence, l’UUID, la révision, le QR et l’ADN. Sur Django, le PDF archivé possède aussi sa propre empreinte et ses ouvertures sont journalisées."
+      "Avec OPS, préparer une attestation de service fictive et enregistrer le brouillon. Relever sa référence.",
+      "Avec la coordinatrice, lire ce brouillon et renseigner la destination AP. Choisir En cours et demander de vérifier une date.",
+      "Avec OPS, retrouver le dossier, lire la consigne et finaliser la pièce. Vérifier l’aperçu A4 pendant que le suivi affiche encore En cours.",
+      "Avec AP, indiquer le résultat et passer à Traité. Avec DIRCAB, ajouter une note de classement. Revenir au compte OPS pour relire l’historique et vérifier que l’empreinte finale reste identique."
     ],
-    "note": "Aucune validation SECAD, AP ou DIRCAB n’est nécessaire à la finalisation directe par OPS. Le PDF de démonstration reste marqué comme spécimen."
+    "note": "L’exercice illustre une répartition possible du travail. La supervision du service reste indépendante de l’impression directe par OPS."
   },
   {
     "title": "Sources, édition et limites d’exploitation",
@@ -389,7 +401,7 @@
     "steps": [
       "L’identité graphique et les formes documentaires reprennent les exemples et l’emblème fournis. Les signatures et cachets réels n’ont pas été reproduits.",
       "Les liens sociaux sont ceux référencés par le site officiel de la Présidence au 12 novembre 2026. Leur disponibilité peut dépendre des plateformes et de la connexion.",
-      "L’approche du manuel SSDC a inspiré le parcours pas à pas, les captures réelles et l’explication des limites. SIGDA conserve son propre périmètre, son workflow et son identité PWA.",
+      "Le guide reprend la démarche illustrée du manuel SSDC. SIGDA conserve son périmètre propre au service du Dircab et son identité d’installation.",
       "Une mise en production institutionnelle exige notamment une configuration serveur HTTPS, une identité forte, une administration contrôlée, des sauvegardes testées, de la supervision et un audit indépendant."
     ],
     "note": "L’ADN documentaire et les contrôles mis en œuvre ne constituent pas une garantie d’inviolabilité ni une homologation officielle."

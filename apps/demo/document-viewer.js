@@ -15,7 +15,7 @@
         tools.append(less,level,more,fitWidth,fitPage,actual);
         viewport=document.createElement('div');viewport.className='document-viewer-viewport';viewport.tabIndex=0;viewport.setAttribute('role','region');viewport.setAttribute('aria-label','Document en lecture : défilement horizontal et vertical');
         stage=document.createElement('div');stage.className='document-viewer-stage';canvas=document.createElement('div');canvas.className='document-viewer-canvas';stage.append(canvas);viewport.append(stage);
-        const foot=document.createElement('p');foot.className='document-viewer-note';foot.textContent='Lecture seule · L’impression reste accessible depuis le circuit de validation après accord de DIRCAB.';
+        const foot=document.createElement('p');foot.className='document-viewer-note';foot.textContent='Lecture seule · Pour imprimer, ouvrez la version finale depuis le registre du Dircab.';
         dialog.append(header,tools,viewport,foot);document.body.append(dialog);
         dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
         dialog.addEventListener('close',()=>{if(!dialog.open)cleanup();});

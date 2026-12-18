@@ -3,16 +3,17 @@
 {% block title %}Atelier documentaire · SIGDA{% endblock %}
 {% block body_class %}specimen-page{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'print.css' %}">
-<script src="{% static 'print.js' %}" defer></script>
-<script src="{% static 'preview.js' %}" defer></script>
-<script src="{% static 'drafting.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'print.css' %}?v={{ sigda_version }}">
+<script src="{% static 'print.js' %}?v={{ sigda_version }}" defer></script>
+<script src="{% static 'preview.js' %}?v={{ sigda_version }}" defer></script>
+<script src="{% static 'drafting.js' %}?v={{ sigda_version }}" defer></script>
 {% endblock %}
 {% block content %}
 <section class="page-heading" id="overview">
-    <div><p class="eyebrow">Production documentaire</p><h1>Atelier documentaire</h1><p class="page-description">Préparez, imprimez ou téléchargez un spécimen A4.</p></div>
+    <div><p class="eyebrow">Production documentaire</p><h1>Atelier documentaire</h1><p class="page-description">Consultez les modèles A4 sur des exemples fictifs. Les documents définitifs sont disponibles dans le registre.</p></div>
 </section>
-<div class="composer-callout"><div><strong>Vous souhaitez utiliser les données d’un agent ?</strong><p>Cet écran présente des exemples. Le parcours guidé vous permet de choisir un dossier et de remplir les informations du document.</p></div><a class="button button-primary" href="{% url 'compose' %}?type={{ selected_type }}">Utiliser ce modèle avec mes données</a></div>
+{% if is_ops %}<div class="composer-callout"><div><strong>Vous souhaitez utiliser les données d’un agent ?</strong><p>Cet écran présente des exemples. Le parcours guidé vous permet de choisir un dossier et de remplir les informations du document.</p></div><a class="button button-primary" href="{% url 'compose' %}?type={{ selected_type }}">Utiliser ce modèle avec mes données</a></div>
+{% endif %}
 <div class="workbench view-workbench">
     <section class="panel catalogue-panel" id="catalogue" aria-labelledby="catalogue-title">
         <header class="panel-header"><div><h2 id="catalogue-title">Catalogue de modèles</h2><p>Choisissez un modèle pour actualiser l’aperçu.</p></div><span class="status-pill">A4</span></header>
@@ -107,7 +108,7 @@
         </div>
         <div class="preview-links">
             <a id="open-link" href="{% url 'specimen_preview' selected_type selected_agent %}{% if wording != 'classique' %}?wording={{ wording }}{% endif %}" target="_blank" rel="noopener">Agrandir l’exemple dans un nouvel onglet</a>
-            <a href="{% url 'request_queue' %}?agent={{ selected_agent|urlencode }}&amp;type={{ selected_type|urlencode }}">Préparer une demande pour ce dossier</a>
+            {% if is_ops or is_supervisor %}<a href="{% url 'request_queue' %}">Ouvrir le registre du Dircab</a>{% endif %}
         </div>
     </section>
 </div>

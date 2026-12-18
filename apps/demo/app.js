@@ -30,8 +30,6 @@ function setFamily(family) {
 function setupCatalogue() {
     for (const [key, label] of Object.entries(wordingStyles)) wordingSelect.add(new Option(label, key));
     const models = Object.entries(documents);
-    document.getElementById("model-count").textContent = models.length;
-    document.getElementById("specimen-count").textContent = models.length * Object.keys(agents).length;
 
     for (const family of ["", ...new Set(models.map(([, model]) => model.category))]) {
         const button = document.createElement("button");
@@ -166,7 +164,7 @@ const breadcrumb = document.getElementById("view-breadcrumb");
 function updateNavigation(focusHeading = false) {
     let route = window.location.hash.slice(1);
     const role = window.SIGDASession?.role;
-    if ((route === "activity" && !['DIRCAB','MAINTENANCE'].includes(role)) || (route==='maintenance'&&role!=='MAINTENANCE') || ((route === "directory" || route === "compose") && role !== "OPS" && !window.SIGDAReviewMode)) route = "overview";
+    if ((route === "activity" && !['DIRCAB','MAINTENANCE'].includes(role)) || (route==='maintenance'&&role!=='MAINTENANCE') || (route === "directory" && role !== "OPS") || (route === "compose" && role !== "OPS" && !window.SIGDAReviewMode)) route = "overview";
     if(role==='MAINTENANCE'&&!['maintenance','activity','assistant'].includes(route))route='maintenance';
     document.body.dataset.printAuthorized = "false";
     const active = views.find((view) => view.dataset.view === route) || views[0];
@@ -200,8 +198,4 @@ window.addEventListener("hashchange", () => updateNavigation(true));
 updateNavigation();
 
 for (const node of document.querySelectorAll('[data-roles]')) node.toggleAttribute('data-role-hidden', !node.dataset.roles.split(' ').includes(window.SIGDASession?.role));
-const responsibilities = {OPS:'Préparez les documents depuis la base agents, puis finalisez-les et imprimez-les directement, sans validation hiérarchique.', SECAD:'Contrôlez les données et les pièces. Transmettez à AP ou retournez à OPS avec un motif.', AP:'Vérifiez le dossier et donnez votre visa avant la validation finale DIRCAB.', DIRCAB:'Validez définitivement les documents, autorisez leur impression et consultez le pilotage global.'};
-const banner = document.querySelector('[data-role-banner]');
-if (banner) { const title=document.createElement('strong'), text=document.createElement('p'),link=document.createElement('a');title.textContent=(window.SIGDASession?.role||'Aucun profil')+' · '+(window.SIGDASession?.username||'');text.textContent=responsibilities[window.SIGDASession?.role]||'Reconnectez-vous avec un profil.';link.href='#requests';link.className='button';link.textContent='Ouvrir mes tâches';banner.replaceChildren(title,text,link); }
-
 for (const link of [downloadLink, requestLink]) link.addEventListener('click', () => window.dispatchEvent(new CustomEvent('sigda-compose', {detail:{kind:modelSelect.value}})));

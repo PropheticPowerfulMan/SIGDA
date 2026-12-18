@@ -6,12 +6,13 @@
     const revision = new URL(document.currentScript.src).searchParams.get("v");
     const form = document.getElementById("demo-login");
     const workspace = document.getElementById("demo-workspace");
-    const usernames = { demo: "OPS", ops: "OPS", secad: "SECAD", ap: "AP", dircab: "DIRCAB", maintenance: "MAINTENANCE" };
+    const usernames = { demo: "OPS", ops: "OPS", coord: "COORD", ap: "AP", dircab: "DIRCAB", maintenance: "MAINTENANCE" };
     try { window.SIGDASession = { role: sessionStorage.getItem("sigda-demo-role"), username: sessionStorage.getItem("sigda-demo-user") }; } catch { window.SIGDASession = {}; }
 
     function signedIn() {
         try {
-            return sessionStorage.getItem(key) === "active";
+            const { role, username } = window.SIGDASession;
+            return sessionStorage.getItem(key) === "active" && Object.hasOwn(usernames, username) && usernames[username] === role;
         } catch {
             return false;
         }
@@ -53,7 +54,8 @@
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
             if (connecting) return;
-            const role = usernames[username.value.trim().toLowerCase()];
+            const name = username.value.trim().toLowerCase();
+            const role = Object.hasOwn(usernames, name) ? usernames[name] : null;
             if (!role || password.value !== "SIGDA-demo-2026!") {
                 showError("Identifiant ou mot de passe de démonstration incorrect.");
                 password.select();

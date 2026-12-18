@@ -4,24 +4,26 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIGDA"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="SIGDA Cabinet">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SIGDA"><meta name="mobile-web-app-capable" content="yes"><meta name="application-name" content="SIGDA · Service du Dircab">
     <title>{% block title %}SIGDA{% endblock %}</title>
     <meta name="theme-color" content="#0a0f1d">
     <link rel="manifest" href="{% url 'manifest' %}">
     <link rel="apple-touch-icon" href="{% static 'sigda/icons/apple-touch-icon-rdc.png' %}">
     <link rel="icon" href="{% static 'sigda/EmblemRDC.jpg' %}">
-    <link rel="stylesheet" href="{% static 'app.css' %}">
-    <link rel="stylesheet" href="{% static 'composer.css' %}"><link rel="stylesheet" href="{% static 'service.css' %}"><link rel="stylesheet" href="{% static 'statistics.css' %}">
-    <script src="{% static 'theme.js' %}" defer></script>
-    <script src="{% static 'menu.js' %}" defer></script>
-    <script src="{% static 'pwa.js' %}" data-worker="{% url 'service_worker' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'app.css' %}?v={{ sigda_version }}">
+    <link rel="stylesheet" href="{% static 'composer.css' %}?v={{ sigda_version }}"><link rel="stylesheet" href="{% static 'service.css' %}?v={{ sigda_version }}"><link rel="stylesheet" href="{% static 'statistics.css' %}?v={{ sigda_version }}">
+    <script src="{% static 'theme.js' %}?v={{ sigda_version }}" defer></script>
+    <script src="{% static 'menu.js' %}?v={{ sigda_version }}" defer></script>
+    <script src="{% static 'pwa.js' %}?v={{ sigda_version }}" data-worker="{% url 'service_worker' %}" defer></script>
     {% block extra_head %}{% endblock %}
-<link rel="stylesheet" href="{% static 'maintenance-dashboard.css' %}"><link rel="stylesheet" href="{% static 'typography.css' %}"><link rel="stylesheet" href="{% static 'responsive.css' %}">
-<link rel="stylesheet" href="{% static 'effects.css' %}"><script src="{% static 'effects.js' %}" defer></script>
-<script src="{% static 'shortcuts.js' %}" defer></script>
-<link rel="stylesheet" href="{% static 'document-viewer.css' %}"><script src="{% static 'document-viewer.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'maintenance-dashboard.css' %}?v={{ sigda_version }}"><link rel="stylesheet" href="{% static 'typography.css' %}?v={{ sigda_version }}"><link rel="stylesheet" href="{% static 'responsive.css' %}?v={{ sigda_version }}">
+<link rel="stylesheet" href="{% static 'effects.css' %}?v={{ sigda_version }}"><script src="{% static 'effects.js' %}?v={{ sigda_version }}" defer></script>
+<script src="{% static 'shortcuts.js' %}?v={{ sigda_version }}" defer></script>
+<link rel="stylesheet" href="{% static 'document-viewer.css' %}?v={{ sigda_version }}"><script src="{% static 'document-viewer.js' %}?v={{ sigda_version }}" defer></script>
+<link rel="stylesheet" href="{% static 'dircab.css' %}?v={{ sigda_version }}">
+    <script src="{% static 'update.js' %}?v={{ sigda_version }}" data-version-url="{% url 'app_version' %}" defer></script>
 </head>
-<body data-profile="{{ workspace_role }}" class="{% block body_class %}{% endblock %}">{% if feedback_message %}<span hidden data-feedback-message>{{ feedback_message }}</span>{% endif %}
+<body data-profile="{{ workspace_role }}" class="sigda-private {% block body_class %}{% endblock %}">{% if feedback_message %}<span hidden data-feedback-message>{{ feedback_message }}</span>{% endif %}
     <a class="skip-link" href="#main">Aller au contenu</a>
     <div class="app-shell" data-menu-collapsed="true">
         <aside class="sidebar">
@@ -29,7 +31,7 @@
                 <span class="brand-mark"><img src="{% static 'sigda/EmblemRDC.jpg' %}" alt="" width="38" height="38"></span>
                 <span class="brand-copy"><strong>SIGDA</strong><span>Gestion documentaire</span></span>
             </a>
-            <div class="institution-caption">Présidence de la République<span>Cabinet du Président</span></div>
+            <div class="institution-caption">Présidence de la République<span>Service du Dircab</span></div>
             <nav id="side-nav" class="side-nav" aria-label="Navigation principale">
                 {% if is_ops %}<a class="nav-link" href="{% url 'compose' %}" title="Créer un document"{% if current_view == 'compose' %} aria-current="page"{% endif %}><span class="assistant-mark" aria-hidden="true">＋</span><span class="nav-label">Créer un document</span></a>{% endif %}
                 <p class="nav-group-label">Espace de travail</p>
@@ -46,10 +48,10 @@
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8m-8 4h8"></path></svg>
                     <span class="nav-label">Atelier documentaire</span>
                 </a>
-                <a class="nav-link" href="{% url 'request_queue' %}" title="Demandes"{% if current_view == "requests" %} aria-current="page"{% endif %}>
+                {% if is_ops or is_supervisor %}<a class="nav-link" href="{% url 'request_queue' %}" title="Registre du Dircab"{% if current_view == "requests" %} aria-current="page"{% endif %}>
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zm3 5h8m-8 4h8m-8 4h5"></path></svg>
-                    <span class="nav-label">Mes tâches</span>
-                </a>
+                    <span class="nav-label">Registre du Dircab</span>
+                </a>{% endif %}
                 {% if workspace_role == 'DIRCAB' or is_maintainer %}<a class="nav-link" href="{% url 'activity' %}" title="Activité"{% if current_view == "activity" %} aria-current="page"{% endif %}>
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15v-3m5 3V7m5 8V9"></path></svg>
                     <span class="nav-label">Activité</span>
@@ -77,7 +79,7 @@
                     <button type="button" class="menu-toggle" id="menu-toggle" aria-controls="side-nav" aria-expanded="true" aria-label="Replier le menu" hidden>
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     </button>
-                    <div class="breadcrumb"><span>Cabinet du Président</span><span aria-hidden="true">/</span><strong>{{ current_label }}</strong></div>
+                    <div class="breadcrumb"><span>Service du Dircab</span><span aria-hidden="true">/</span><strong>{{ current_label }}</strong></div>
                     <a class="mobile-brand" href="{% url 'overview' %}">
                         <img src="{% static 'sigda/EmblemRDC.jpg' %}" alt="" width="30" height="30">
                         <strong>SIGDA</strong>

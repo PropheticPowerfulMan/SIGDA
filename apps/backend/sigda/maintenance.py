@@ -202,14 +202,14 @@ def administration(request):
     counts=dashboard_counts();latest=SupportTicket.objects.order_by('-updated_at').values_list('updated_at',flat=True).first()
     load={row['stage']:row['total'] for row in ValidationTask.objects.filter(state='pending').values('stage').annotate(total=Count('id'))}
     usage_page=Paginator(UsageEvent.objects.select_related('actor').order_by('-created_at','-pk'),20).get_page(request.GET.get('usage_page'))
-    usage_labels={'login':'Connexion','logout':'Déconnexion','preview':'Préparation d’un aperçu','finalize':'Finalisation directe OPS','draft_create':'Création d’un brouillon','draft_update':'Correction d’un brouillon','submit':'Soumission','approve':'Validation / visa','return':'Retour pour correction','reject':'Refus','support_request':'Demande de maintenance','support_update':'Suivi d’une demande','agents_import':'Import des agents','final_pdf_open':'Ouverture du PDF final','verify_integrity':'Vérification de l’ADN'}
+    usage_labels={'route':'Orientation d’un dossier','process':'Traitement et annotation','preview_saved':'Lecture du document enregistré','login':'Connexion','logout':'Déconnexion','preview':'Préparation d’un aperçu','finalize':'Finalisation directe OPS','draft_create':'Création d’un brouillon','draft_update':'Correction d’un brouillon','submit':'Soumission','approve':'Validation / visa','return':'Retour pour correction','reject':'Refus','support_request':'Demande de maintenance','support_update':'Suivi d’une demande','agents_import':'Import des agents','final_pdf_open':'Ouverture du PDF final','verify_integrity':'Vérification de l’ADN'}
     for event in usage_page:event.operation_label=usage_labels.get(event.action,event.action)
     return render(request, 'maintenance.html', {'current_view': 'maintenance', 'current_label': 'Tableau de bord Maintenance',
         'validity_form': validity_form, 'import_form': import_form, 'service_choices': SERVICES, 'problem': problem,
         'counts':counts,'selected_state':selected,'ticket_query':query,'ticket_page':page,'all_tickets':page,
         'latest_update':latest.isoformat() if latest else '',
         'technical_metrics':[('Agents enregistrés',AgentRecord.objects.count()),('Comptes actifs',get_user_model().objects.filter(is_active=True).count()),('PDF archivés',DocumentRequest.objects.exclude(issued_pdf__isnull=True).exclude(issued_pdf=b'').count()),('Tâches en attente',ValidationTask.objects.filter(state='pending').count())],
-        'workflow_load':[{'stage':stage,'total':load.get(stage,0)} for stage in ['OPS','SECAD','AP','DIRCAB']],
+        'workflow_load':[{'stage':stage,'total':load.get(stage,0)} for stage in ['OPS','COORD','AP','DIRCAB']],
         'recent_usage':usage_page,'usage_page':usage_page,'journal_page':journal_page,
         'https_active':request.is_secure(),
         'maintenance_events': journal},status=409 if conflict else 200)

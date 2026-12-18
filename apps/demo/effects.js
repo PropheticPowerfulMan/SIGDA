@@ -34,9 +34,18 @@
     const originalFetch=window.fetch;
     window.fetch=async function(...args){const quiet=args[1]?.sigdaQuiet;if(quiet){const {sigdaQuiet,...options}=args[1];args[1]=options;}const end=quiet?()=>{}:begin(document.activeElement);try{return await originalFetch.apply(this,args);}finally{end();}};
     document.addEventListener('pointerdown',event=>{
-        const button=event.target.closest('button,.button,.nav-link,.catalogue-card');if(!button||button.disabled||reduced.matches)return;
+        const button=event.target.closest('button,.button,.nav-link,.catalogue-card,.quick-card,.register-follow');if(!button||button.disabled||reduced.matches)return;
         const rect=button.getBoundingClientRect(),size=Math.max(rect.width,rect.height)*2,ink=document.createElement('span');ink.className='fx-ink';ink.setAttribute('aria-hidden','true');ink.style.cssText=`width:${size}px;height:${size}px;left:${event.clientX-rect.left-size/2}px;top:${event.clientY-rect.top-size/2}px`;
-        button.classList.add('fx-clickable');button.append(ink);ink.addEventListener('animationend',()=>ink.remove(),{once:true});setTimeout(()=>ink.remove(),700);
+        // Keep positioned controls (including the password eye) in place.
+        if(getComputedStyle(button).position==='static') button.classList.add('fx-static');
+        button.classList.add('fx-clickable');
+        const clear=()=>{
+            ink.remove();
+            if(!button.querySelector('.fx-ink'))button.classList.remove('fx-clickable','fx-static');
+        };
+        button.append(ink);
+        ink.addEventListener('animationend',clear,{once:true});
+        setTimeout(clear,700);
     },{passive:true});
     let nativePending=new WeakSet();
     document.addEventListener('submit',event=>{
@@ -59,6 +68,7 @@
     }
     wrap(window.SIGDAWorkflow,'saveDraft','Brouillon enregistré. OPS peut le finaliser directement pour impression.');
     wrap(window.SIGDAWorkflow,'finalize','Document finalisé par OPS. L’impression est disponible immédiatement.');
+    wrap(window.SIGDAWorkflow,'route','Suivi mis à jour. Votre intervention figure dans l’historique du dossier.');
     wrap(window.SIGDAWorkflow,'act','Étape enregistrée et responsabilités actualisées.');
     wrap(window.SIGDAWorkflow,'printAccess','Document final prêt pour l’impression.');
     window.addEventListener('sigda-view-changed',event=>{

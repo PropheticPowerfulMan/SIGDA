@@ -17,9 +17,9 @@ from .models import LoginAttemptBucket
 
 
 class UserActivitySessionMiddleware(SessionMiddleware):
-    """Background counters must not keep an unattended technical session alive."""
+    """Counters and release polling must not renew an unattended session."""
     def process_response(self,request,response):
-        if getattr(getattr(request,'resolver_match',None),'url_name',None)=='maintenance_status':
+        if getattr(getattr(request,'resolver_match',None),'url_name',None) in {'maintenance_status', 'app_version', 'login_css'}:
             session=getattr(request,'session',None)
             if session is not None and not session.modified and not session.is_empty():
                 if session.accessed:patch_vary_headers(response,('Cookie',))
@@ -77,6 +77,6 @@ class ResponseSecurityMiddleware:
         response['Permissions-Policy']='camera=(), microphone=(), geolocation=()'
         response['Referrer-Policy']='same-origin'
         response['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
-        if not request.path.startswith('/static/') and request.path not in ['/manifest.webmanifest','/sw.js','/offline.html']:
+        if not request.path.startswith('/static/') and request.path not in ['/manifest.webmanifest','/sw.js','/offline.html','/assets/login.css']:
             patch_cache_control(response,private=True,no_store=True,no_cache=True,must_revalidate=True)
         return response

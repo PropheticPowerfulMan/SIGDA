@@ -21,6 +21,7 @@ from .pdf import render_pdf
 from .preview import render_preview
 from . import document_integrity
 from .pwa import manifest, offline, service_worker
+from .release import app_version, login_css
 from . import composition, maintenance
 from .models import AgentRecord
 from .roles import require_ops, is_maintainer
@@ -152,6 +153,8 @@ def exit_session(request):
 
 
 urlpatterns = [
+    path('version.json', app_version, name='app_version'),
+    path('assets/login.css', login_css, name='login_css'),
     path('verification/<uuid:pk>/',document_integrity.verify,name='verify_document'),
     path('maintenance/etat/',maintenance.status,name='maintenance_status'),
     path("assistance/", maintenance.support, name="support"),
