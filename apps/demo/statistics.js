@@ -41,7 +41,7 @@ window.SIGDAStatistics = (() => {
         [...new Set([0,Math.floor((rows.length-1)/2),rows.length-1])].forEach(i=>svg.append(svgEl('text',{x:x(i),y:218,'text-anchor':'middle'},rows[i].date.slice(8)+'/'+rows[i].date.slice(5,7))));
         fragment.append(svg,table(['Jour',labelA,labelB],rows.map(r=>[r.date,r[a],r[b]])));return fragment;
     }
-    const actionLabels={route:'Destination et suivi',process:'Traitement et annotation',preview_saved:'Lecture du document enregistré',login:'Connexion',logout:'Déconnexion',preview:'Aperçu',finalize:'Finalisation directe OPS',draft_create:'Création du brouillon',draft_update:'Modification du brouillon',submit:'Soumission',approve:'Validation',return:'Retour pour correction',reject:'Refus final',agent_create:'Création d’un dossier agent',agent_update:'Modification d’un dossier agent',pdf_open:'Ouverture du PDF final',final_pdf_open:'Ouverture du PDF final',print_dialog:'Dialogue d’impression'};
+    const actionLabels={request_correction:'Demande de correction à OPS',resolve_correction:'Correction apportée par OPS',rectify:'Document rectificatif',view_revision:'Consultation d’une révision',route:'Destination et suivi',process:'Traitement et annotation',preview_saved:'Lecture du document enregistré',login:'Connexion',logout:'Déconnexion',preview:'Aperçu',finalize:'Finalisation directe OPS',draft_create:'Création du brouillon',draft_update:'Modification du brouillon',submit:'Soumission',approve:'Validation',return:'Retour pour correction',reject:'Refus final',agent_create:'Création d’un dossier agent',agent_update:'Modification d’un dossier agent',pdf_open:'Ouverture du PDF final',final_pdf_open:'Ouverture du PDF final',print_dialog:'Dialogue d’impression'};
     function render(){
         const s=SIGDAStatistics.compute({...data,now:source?data.now:Date.now()},Number(root.querySelector('[data-stat-period]').value)),decided=s.approved+s.rejected,n=s.durations.length,q=p=>SIGDAStatistics.quantile(s.durations,p);
         const cards=[['Actions enregistrées',nf.format(s.usage.length),`${s.active} utilisateur(s) distinct(s) · ${s.usage.filter(e=>e.action==='login').length} connexion(s)`],['Documents engagés',nf.format(s.submitted),`${s.returned} retour(s) pour correction · ratio ${s.submitted?nf.format(100*s.returned/s.submitted)+' %':'—'}`],['Part de documents finalisés',decided?nf.format(100*s.approved/decided)+' %':'—',`${s.approved} finalisation(s) / ${decided} décision(s) · IC 95 % ${s.interval?s.interval.map(v=>nf.format(v*100)+' %').join(' à '):'non calculable'}`],['Délai médian',hours(q(.5)),`P90 ${hours(q(.9))} · n = ${n} dossier(s) clos${n<10?' · échantillon réduit':''}`]];
@@ -58,7 +58,11 @@ window.SIGDAStatistics = (() => {
         }else delay.append(el('p','La distribution apparaîtra après la première décision finale.','stats-note'));
         delay.append(table(['Minimum','Q1','Médiane','Q3','P90','Maximum','n'],n?[[0,.25,.5,.75,.9,1].map(p=>hours(q(p))).concat(n)]:[],false));
         root.querySelector('[data-stat-usage]').replaceChildren(chart(s.days.map(d=>({...d,users:d.actors.size})),'actions','users','Actions','Utilisateurs distincts'));
-        root.querySelector('[data-stat-log]').replaceChildren(table(['Horodatage · Kinshasa','Compte','Profil','Action'],[...s.usage].sort((a,b)=>b.at-a.at).slice(0,50).map(e=>[fmt.format(e.at),e.actor,e.role||'—',actionLabels[e.action]||e.action]),false));
+        const count = action => s.usage.filter(e=>e.action===action).length;
+        const summary = el('p', 'Corrections sur la période · ' + count('request_correction') + ' demandes reçues · ' +
+            count('resolve_correction') + ' demandes traitées · ' + count('rectify') + ' rectificatifs créés', 'stats-note');
+        summary.dataset.statCorrections = '';
+        root.querySelector('[data-stat-log]').replaceChildren(summary,table(['Horodatage · Kinshasa','Compte','Profil','Action'],[...s.usage].sort((a,b)=>b.at-a.at).slice(0,50).map(e=>[fmt.format(e.at),e.actor,e.role||'—',actionLabels[e.action]||e.action]),false));
     }
     async function refresh(){if(!source){data={records:await SIGDAWorkflow.all(),usage:await SIGDAUsage.list()};}render();}
     root.querySelector('[data-stat-period]').addEventListener('change',render);

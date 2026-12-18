@@ -1,0 +1,37 @@
+<section class="panel service-tracking" id="revisions">
+    <header class="panel-header">
+        <div><h2>Historique des révisions</h2><p>Consultez les contenus enregistrés par OPS, du plus récent au plus ancien.</p></div>
+        <span class="status-pill">{{ revisions|length }}</span>
+    </header>
+    <div class="workflow-body">
+        {% if missing_revisions %}<p class="workflow-notice">Révisions indisponibles · {{ missing_revisions }}. Seuls les contenus conservés ont pu être repris.</p>{% endif %}
+        {% for item in revisions %}
+        <article id="revision-{{ item.revision }}" class="tracking-summary">
+            <h3>Révision {{ item.revision }}{% if item.revision == record.revision %} · Actuelle{% endif %}</h3>
+            <p>{{ item.author.get_username|default:"Auteur non conservé" }} · {{ item.saved_at|date:"d/m/Y H:i:s"|default:"Date non conservée" }}</p>
+            <p class="tracking-note">{{ item.reason }}</p>
+            {% if item.verified %}
+            {% if item.changes %}
+            <details class="tracking-history">
+                <summary>Comparer les changements ({{ item.changes|length }})</summary>
+                <ul class="workflow-list">{% for diff in item.changes %}
+                    <li><div><strong>{{ diff.label }}</strong>
+                    <p class="tracking-note">Avant · {{ diff.before|default:"Non renseigné" }}</p>
+                    <p class="tracking-note">Après · {{ diff.after|default:"Non renseigné" }}</p></div></li>
+                {% endfor %}</ul>
+            </details>
+            {% endif %}
+            <details>
+                <summary>Lire cette version et vérifier son empreinte</summary>
+                <p class="tracking-note">{{ item.snapshot.text }}</p>
+                <dl class="composition-review">{% for label, value in item.fields %}
+                    <div><dt>{{ label }}</dt><dd>{{ value|default:"Non renseigné" }}</dd></div>
+                {% endfor %}</dl>
+                <p>Empreinte SHA-256 des données enregistrées</p>
+                <code class="file-hash">{{ item.snapshot_hash }}</code>
+            </details>
+            {% else %}<p class="workflow-notice" role="alert">L’empreinte de cette version ne correspond pas. Signalez l’écart à la maintenance.</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>

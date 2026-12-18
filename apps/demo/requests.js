@@ -1,7 +1,6 @@
 "use strict";
 window.SIGDAWorkflow = (() => {
     const stateRole = { draft: 'OPS', submitted: 'COORD', ap: 'AP', dircab: 'DIRCAB' };
-    const next = { draft: ['COORD','submitted'], submitted: ['AP','ap'], ap: ['DIRCAB','dircab'] };
     const session = () => window.SIGDASession || {};
     const supervises = () => ['COORD', 'AP', 'DIRCAB'].includes(session().role);
     const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('sigda-register-v1') : null;
@@ -47,13 +46,14 @@ window.SIGDAWorkflow = (() => {
             r.onerror = () => reject(Error('Impossible de lire le document.'));
         });
         if (!canSee(record)) throw Error('Ce document ne fait pas partie de votre périmètre.');
+        await verifyArchive(record);
         return normalize(record);
     }
     async function mutate(id, change) {
         const db=await SIGDADatabase;
         return new Promise((resolve,reject)=>{
             const tx=db.transaction('requests','readwrite'),store=tx.objectStore('requests');let result,problem;
-            const r=store.get(id);r.onsuccess=()=>{try{result=change(r.result && normalize(r.result));store.put(result);}catch(error){problem=error;tx.abort();}};
+            const r=store.get(id);r.onsuccess=()=>{try{result=change(r.result && normalize(r.result), store);store.put(result);}catch(error){problem=error;tx.abort();}};
             tx.oncomplete=()=>{changed();resolve(result);};
             tx.onabort=()=>reject(problem||new Error('La tâche a changé. Actualisez le suivi.'));tx.onerror=()=>reject(problem||new Error('La base ne peut pas enregistrer cette action.'));
         });
@@ -63,7 +63,7 @@ window.SIGDAWorkflow = (() => {
         version: 0, state: 'unrouted', destination: '', annotation: '', at: null, actor: '', role: ''
     };
     function counts(records) {
-        const totals = {unrouted: 0, in_progress: 0, processed: 0, total: records.length};
+        const totals = {unrouted: 0, in_progress: 0, processed: 0, total: records.length, corrections: records.filter(openCorrection).length};
         for (const record of records) totals[routing(record).state]++;
         return totals;
     }
@@ -77,7 +77,9 @@ window.SIGDAWorkflow = (() => {
         if (typeof annotation !== 'string' || annotation.trim().length > 2000) throw Error('Limitez votre annotation à 2 000 caractères.');
         destination = destination.trim();
         annotation = annotation.trim();
+        const verified = await get(id);
         const result = await mutate(id, record => {
+            checkCurrent(record, verified);
             if (!canSee(record) || record.revision !== revision || record.status !== status || routing(record).version !== version) {
                 throw Error('Le document ou son suivi a changé. Relisez la dernière version avant d’enregistrer.');
             }
@@ -104,52 +106,211 @@ window.SIGDAWorkflow = (() => {
     }
     function task(record,stage,assignee,actor,due='') {return {id:crypto.randomUUID(),stage,assignee,assignedBy:actor,createdAt:Date.now(),dueAt:due?new Date(due).getTime():null,completedAt:null,state:'pending',revision:record.revision,cycle:record.cycle,snapshotHash:record.snapshotHash,note:''};}
     async function digest(value) {const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)));return [...new Uint8Array(hash)].map(n=>n.toString(16).padStart(2,'0')).join('');}
-    async function saveDraft(snapshot,id='',expectedRevision=0) {
-        const who=session();if(who.role!=='OPS')throw new Error('La préparation appartient au profil OPS.');
-        SIGDAService.assertCreation();
-        const snapshotHash=await digest(snapshot);
-        let record;
-        if(id){record=await mutate(id,record=>{if(!record||record.owner!==who.username||record.status!=='draft'||record.revision!==expectedRevision)throw new Error('Ce brouillon a changé ou est déjà en validation.');if(record.snapshotHash===snapshotHash)return record;record.snapshot=snapshot;record.snapshotHash=snapshotHash;record.revision+=1;record.tasks.filter(t=>t.state==='pending').forEach(t=>{t.revision=record.revision;t.snapshotHash=snapshotHash;});record.events.push({type:'updated',status:'draft',actor:who.username,role:who.role,at:Date.now(),note:'Nouvelle révision enregistrée.',revision:record.revision,cycle:record.cycle});return record;});}
-        else {
-            record={id:snapshot.documentId||crypto.randomUUID(),owner:who.username,status:'draft',revision:1,cycle:0,snapshot,snapshotHash,createdAt:Date.now(),tasks:[],events:[]};
-            record.tasks.push(task(record,'OPS',who.username,who.username));record.events.push({type:'created',status:'draft',actor:who.username,role:who.role,at:Date.now(),note:'Document préparé depuis la base agents.',revision:1,cycle:0});
-            const db=await SIGDADatabase;await new Promise((resolve,reject)=>{const tx=db.transaction('requests','readwrite');tx.objectStore('requests').add(record);tx.oncomplete=resolve;tx.onerror=reject;});changed();
-        }
-        await SIGDAUsage.log(id?'draft_update':'draft_create',snapshot.reference);return record;
+    function openCorrection(record) {
+        return record?.corrections?.find(item => !item.resolution) || null;
     }
-    async function act(id,action,assignee,note,due,revision,cycle) {
-        const who=session();
-        if(action==='submit')SIGDAService.assertCreation();
-        const record=await mutate(id,record=>{
-            if(!record||!canSee(record)||record.revision!==revision||record.cycle!==cycle)throw new Error('Le dossier ou sa révision a changé. Actualisez.');
-            const active=record.tasks.find(t=>t.state==='pending');
-            if(!active||active.assignee!==who.username||active.stage!==who.role||stateRole[record.status]!==who.role)throw new Error('Cette tâche ne vous est pas attribuée.');
-            if(who.role!=='OPS'&&record.owner===who.username)throw new Error('Vous ne pouvez pas valider votre propre document.');
-            if(active.revision!==record.revision||active.snapshotHash!==record.snapshotHash)throw new Error('La version ne correspond pas à la tâche.');
-            const allowed=who.role==='OPS'?['submit']:who.role==='DIRCAB'?['approve','return','reject']:['approve','return'];
-            if(!allowed.includes(action))throw new Error('Action non autorisée pour ce profil.');
-            note=(note||'').trim();if(['return','reject'].includes(action)&&!note)throw new Error('Le motif est obligatoire pour un retour ou un refus.');
-            const before=record.status;let after=action==='return'?'draft':action==='reject'?'rejected':next[before]?.[1]||'approved';
-            if(!['return','reject'].includes(action)&&next[before]&&assignee!==next[before][0].toLowerCase())throw new Error('Choisissez le responsable de la prochaine étape.');
-            if(after==='approved'){
-                const stages=record.tasks.filter(t=>t.cycle===record.cycle&&t.revision===record.revision&&t.snapshotHash===record.snapshotHash&&t.state==='approved').map(t=>t.stage);
-                if(!stages.includes('AP')||!stages.some(s=>['SECAD','COORD'].includes(s)))throw new Error('Les contrôles de la coordination et de l’AP sont requis dans cet ancien circuit.');
-                record.issuedAt=Date.now();record.approvedContentHash=record.snapshotHash;
+    function contentChanged(a, b) {
+        // Reference numbers, generated identifiers, presentation order and a reason alone
+        // do not correct a document. Compare the submitted facts and text.
+        const hidden = snapshot => {
+            if (typeof compositionSchema === 'undefined' || compositionSchema.models[snapshot.data.kind]?.subject === 'agent') return [];
+            return ['agent_id', ...compositionSchema.identity.map(field => field.key)];
+        };
+        const facts = snapshot => JSON.stringify([
+            Object.entries(snapshot.data).filter(([key]) => !['revision_reason', 'csrfmiddlewaretoken', ...hidden(snapshot)].includes(key))
+                .map(([key, value]) => [key, String(value ?? '').trim()]).filter(([,value]) => value)
+                .sort(([a], [b]) => a.localeCompare(b)),
+            String(snapshot.text ?? '').trim()
+        ]);
+        return facts(a) !== facts(b);
+    }
+    function versions(record) {
+        if (record.revisions !== undefined) return record.revisions;
+        // Older installations stored only the latest content. Do not invent older texts.
+        const event = [...record.events].reverse().find(e =>
+            e.revision === record.revision && ['created', 'updated'].includes(e.type));
+        return [{
+            revision: record.revision, snapshot: record.snapshot, snapshotHash: record.snapshotHash,
+            actor: event?.actor || record.owner, role: event?.role || 'OPS',
+            at: event?.at || (record.revision === 1 ? record.createdAt : null),
+            reason: 'Version conservée avant la mise en place des archives.', recovered: true
+        }];
+    }
+    async function verifyArchive(record) {
+        const entries = versions(record);
+        const failure = () => { throw Error('Intégrité non confirmée. Interrompez le traitement et contactez la maintenance.'); };
+        if (!Array.isArray(entries) || !entries.length) failure();
+        let previous = null;
+        for (const entry of entries) {
+            const {seal, ...metadata} = entry;
+            if (await digest(entry.snapshot) !== entry.snapshotHash) failure();
+            if (entry.recovered) {
+                if (previous || seal) failure();
+            } else {
+                if (entry.revision !== (previous?.revision || 0) + 1 ||
+                    entry.previousSeal !== (previous?.seal || previous?.snapshotHash || '') ||
+                    entry.documentId !== record.id || await digest(metadata) !== seal) failure();
             }
-            active.state=action==='return'?'returned':action==='reject'?'rejected':action==='submit'?'completed':'approved';active.completedAt=Date.now();active.note=note;
-            if(action==='submit')record.cycle+=1;
-            record.status=after;
-            if(action==='return')record.tasks.push(task(record,'OPS',record.owner,who.username));
-            else if(!['approved','rejected'].includes(after))record.tasks.push(task(record,stateRole[after],assignee,who.username,due));
-            const labels={submit:'Transmission à la coordinatrice',approve:who.role==='DIRCAB'?'Validation finale DIRCAB':`Contrôle / visa ${who.role}`,return:`Retour à OPS par ${who.role}`,reject:'Refus final DIRCAB'};
-            record.events.push({type:action,status:after,actor:who.username,role:who.role,at:Date.now(),note:labels[action]+(note?' · '+note:''),revision:record.revision,cycle:record.cycle});return record;
+            previous = entry;
+        }
+        if (previous.revision !== record.revision || previous.snapshotHash !== record.snapshotHash ||
+            await digest(record.snapshot) !== record.snapshotHash ||
+            (record.status === 'approved' && record.approvedContentHash !== record.snapshotHash)) failure();
+        return entries;
+    }
+    // WebCrypto runs outside the IndexedDB transaction. Before committing, compare the
+    // exact verified bytes and edit state, retaining any independent routing updates.
+    function checkCurrent(current, expected) {
+        const key = r => JSON.stringify([r.owner, r.revision, r.status, r.cycle, r.snapshot,
+            r.snapshotHash, r.approvedContentHash, r.revisions, r.corrections, r.rectifications, r.rectifies]);
+        if (!canSee(current) || key(current) !== key(expected)) {
+            throw Error('Le dossier a changé. Relisez la dernière version avant de poursuivre.');
+        }
+    }
+    async function requestCorrection(id, reason, revision, status) {
+        const who = session();
+        if (!supervises()) throw Error('Cette demande est réservée au Dircab, à l’AP et à la coordinatrice.');
+        if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 2000) {
+            throw Error('Décrivez la correction demandée en 2 000 caractères maximum.');
+        }
+        const verified = await get(id);
+        const result = await mutate(id, current => {
+            checkCurrent(current, verified);
+            if (current.status !== status || current.revision !== revision || !['draft','submitted','ap','dircab','approved'].includes(status)) {
+                throw Error('Le dossier a changé. Relisez le brouillon ou le document final avant de demander une correction.');
+            }
+            if (current.rectifications?.length) throw Error('Ouvrez le rectificatif lié pour demander une nouvelle correction.');
+            if (openCorrection(current)) throw Error('Une demande de correction est déjà ouverte pour cette version.');
+            const request = {
+                id: crypto.randomUUID(), revision, reason: reason.trim(), actor: who.username,
+                role: who.role, at: Date.now(), snapshotHash: current.snapshotHash
+            };
+            current.corrections ||= [];
+            current.corrections.push(request);
+            return current;
         });
-        await SIGDAUsage.log(action,record.snapshot.reference);return record;
+        await SIGDAUsage.log('request_correction', result.snapshot.reference);
+        return result;
+    }
+    function checkRequest(record, expectedId) {
+        const request = openCorrection(record);
+        if ((request?.id || '') !== expectedId || request && request.snapshotHash !== record.snapshotHash) {
+            throw Error('La demande de correction a changé. Rouvrez le dossier depuis le registre.');
+        }
+        return request;
+    }
+    function resolveCorrection(record, target, entry) {
+        const request = openCorrection(record);
+        if (!request) return;
+        request.resolution = {
+            id: target.id, reference: target.snapshot.reference, revision: entry.revision,
+            at: entry.at, actor: entry.actor, reason: entry.reason, snapshotHash: entry.snapshotHash
+        };
+    }
+    async function saveDraft(source, id = '', expectedRevision = 0, options = {}) {
+        const who = session();
+        if (who.role !== 'OPS' || !who.username) throw Error('La préparation appartient au profil OPS.');
+        SIGDAService.assertCreation();
+        const {revisionReason = '', rectifies = '', correctionId = ''} = options;
+        if (typeof revisionReason !== 'string' || revisionReason.trim().length > 500) {
+            throw Error('Limitez le motif de modification à 500 caractères.');
+        }
+        const snapshot = structuredClone(source);
+        const documentId = id || snapshot.documentId || crypto.randomUUID();
+        if (id && rectifies || !snapshot.data || !snapshot.reference || !snapshot.text ||
+            snapshot.documentId && snapshot.documentId !== documentId) throw Error('Le document est incomplet ou sa référence a changé.');
+        const prior = id || rectifies ? await get(id || rectifies) : null;
+        if (prior && prior.owner !== who.username) throw Error('Vous ne pouvez corriger que vos propres documents.');
+        if (id && (!Object.hasOwn(stateRole, prior.status) || prior.revision !== expectedRevision || prior.snapshot.reference !== snapshot.reference)) {
+            throw Error('Ce brouillon a changé ou a déjà été finalisé. Rouvrez le dossier depuis le registre.');
+        }
+        if (rectifies && (prior.status !== 'approved' || prior.id === documentId || prior.snapshot.reference === snapshot.reference)) {
+            throw Error('Un rectificatif exige un original finalisé et une nouvelle référence.');
+        }
+        if ((rectifies && prior.rectifications?.length) || ((rectifies || prior?.rectifies) && snapshot.data.kind !== prior.snapshot.data.kind)) {
+            throw Error('Conservez le modèle d’origine et poursuivez les corrections depuis le dernier dossier lié.');
+        }
+        const request = checkRequest(prior, correctionId);
+        if (prior && !contentChanged(snapshot, prior.snapshot)) {
+            if (rectifies) throw Error('Modifiez le contenu de l’original avant de créer un rectificatif.');
+            return prior;
+        }
+        const at = Date.now(), snapshotHash = await digest(snapshot);
+        const previous = prior && versions(prior).at(-1);
+        const reason = revisionReason.trim() || (request ? 'Correction demandée par ' + request.actor + ' (' + request.role + ').' :
+            rectifies ? 'Rectification du document final ' + prior.snapshot.reference + '.' :
+            id ? 'Mise à jour du brouillon par OPS.' : 'Création du brouillon par OPS.');
+        const entry = {
+            documentId, snapshot: structuredClone(snapshot), snapshotHash, at, reason, actor: who.username, role: who.role,
+            revision: id ? expectedRevision + 1 : 1,
+            previousSeal: id ? previous.seal || previous.snapshotHash : '',
+            correctionId: request?.id || '', correctionReason: request?.reason || ''
+        };
+        if (rectifies) entry.original = {
+            id: prior.id, reference: prior.snapshot.reference, revision: prior.revision, snapshotHash: prior.snapshotHash
+        };
+        entry.seal = await digest(entry);
+        let result;
+        const event = {type: id ? 'updated' : 'created', status: 'draft', actor: who.username, role: who.role,
+            at, note: reason, revision: entry.revision, cycle: id ? prior.cycle : 0};
+        if (id) {
+            result = await mutate(id, current => {
+                checkCurrent(current, prior);
+                current.revisions = [...versions(current), entry];
+                current.snapshot = snapshot;
+                current.snapshotHash = snapshotHash;
+                current.revision = entry.revision;
+                for (const task of current.tasks.filter(t => t.state === 'pending' && t.stage === 'OPS')) {
+                    task.revision = entry.revision;
+                    task.snapshotHash = snapshotHash;
+                }
+                if (current.status !== 'draft') {
+                    for (const task of current.tasks.filter(t => t.state === 'pending')) {
+                        task.state = 'completed';
+                        task.completedAt = at;
+                        task.note = 'Reprise en préparation par OPS.';
+                    }
+                    current.status = 'draft';
+                    current.tasks.push(task(current, 'OPS', who.username, who.username));
+                }
+                current.events.push(event);
+                resolveCorrection(current, current, entry);
+                return current;
+            });
+        } else {
+            result = {id: documentId, owner: who.username, status: 'draft', revision: 1, cycle: 0,
+                snapshot, snapshotHash, createdAt: at, tasks: [], events: [event], revisions: [entry]};
+            result.tasks.push(task(result, 'OPS', who.username, who.username));
+            if (rectifies) {
+                result.rectifies = {...entry.original};
+                await mutate(rectifies, (original, store) => {
+                    checkCurrent(original, prior);
+                    original.rectifications ||= [];
+                    original.rectifications.push({id: documentId, reference: snapshot.reference, at});
+                    resolveCorrection(original, result, entry);
+                    store.add(result);
+                    return original;
+                });
+            } else {
+                const db = await SIGDADatabase;
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('requests', 'readwrite');
+                    tx.objectStore('requests').add(result);
+                    tx.oncomplete = resolve;
+                    tx.onabort = () => reject(Error('Cette référence existe déjà ou le stockage est indisponible.'));
+                });
+                changed();
+            }
+        }
+        await SIGDAUsage.log(rectifies ? 'rectify' : id ? 'draft_update' : 'draft_create', snapshot.reference);
+        if (request) await SIGDAUsage.log('resolve_correction', prior.snapshot.reference);
+        return result;
     }
     async function finalize(id,revision,cycle) {
         const who=session();SIGDAService.assertCreation();
         const current=await get(id),actualHash=await digest(current.snapshot);
         const record=await mutate(id,record=>{
+            checkCurrent(record, current);
             if(!record||who.role!=='OPS'||record.owner!==who.username)throw new Error('Seul OPS peut finaliser ses propres documents.');
             if(record.revision!==revision||record.cycle!==cycle||!['draft','submitted','ap','dircab'].includes(record.status)||record.snapshotHash!==actualHash)throw new Error('Le document a changé ou est déjà finalisé. Actualisez son suivi.');
             record.status='approved';record.issuedAt=Date.now();record.approvedContentHash=record.snapshotHash;
@@ -160,6 +321,7 @@ window.SIGDAWorkflow = (() => {
     async function printAccess(id, revision) {
         const who = session(),current=await get(id),actualHash=await digest(current.snapshot);
         const record = await mutate(id, record => {
+            checkCurrent(record, current);
             if (!record || !canSee(record) || record.status !== 'approved' || record.revision !== revision) throw new Error('Finalisez le document pour imprimer cette version.');
             if(record.approvedContentHash!==record.snapshotHash||record.snapshotHash!==actualHash)throw new Error('Le contenu de cette version finale a changé. Impression bloquée.');
             record.accesses = record.accesses || [];
@@ -168,7 +330,7 @@ window.SIGDAWorkflow = (() => {
         });
         await SIGDAUsage.log('print_dialog', record.snapshot.reference);
     }
-    return {all,get,canSee,saveDraft,act,finalize,printAccess,stateRole,next,supervises,routing,route,counts,openRegister};
+    return {all,get,canSee,saveDraft,contentChanged,requestCorrection,openCorrection,verifyArchive,versions,finalize,printAccess,stateRole,supervises,routing,route,counts,openRegister};
 })();
 
 (() => {
@@ -186,7 +348,8 @@ window.SIGDAWorkflow = (() => {
     const issueDate = new Intl.DateTimeFormat('fr-FR', {dateStyle: 'long', timeZone: 'UTC'});
     const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr').trim();
     const lastEdit = record => record.events.at(-1)?.at || record.createdAt;
-    const latest = record => Math.max(lastEdit(record), flow.routing(record).at || 0);
+    const latest = record => Math.max(lastEdit(record), flow.routing(record).at || 0,
+        record.corrections?.at(-1)?.at || 0, record.corrections?.at(-1)?.resolution?.at || 0);
     const title = record => documents[record.snapshot.data.kind]?.title || 'Document';
     const person = ({snapshot: {data}}) => data.name || data.item || data.subject || data.issuer_service || '';
     const changed = (draft, record) => draft.version !== flow.routing(record).version ||
@@ -244,9 +407,17 @@ window.SIGDAWorkflow = (() => {
     const pageNumber = el('span');
     pager.append(pageNumber);
     const next = button(pager, 'Suivant', () => goToPage(page + 1));
-    list.before(toolbar, suggestions, matches);
+    const corrections = el('input');
+    corrections.type = 'checkbox';
+    corrections.id = 'routing-corrections';
+    const check = el('label', '', 'correction-filter');
+    check.append(corrections, el('span', 'Corrections en attente'));
+    const resultsRow = el('div', '', 'routing-summary');
+    resultsRow.append(matches, check);
+    list.before(toolbar, suggestions, resultsRow);
     list.after(pager);
-    function setFilters({state = '', destination = '', id = ''}) {
+    function setFilters({state = '', destination = '', id = '', corrections: showOpen = false}) {
+        corrections.checked = showOpen;
         selectedId = id;
         stateFilter.value = state;
         destinationFilter.value = destination;
@@ -266,6 +437,7 @@ window.SIGDAWorkflow = (() => {
         status.textContent = '';
         draw();
     }
+    corrections.addEventListener('change', searchChanged);
     search.addEventListener('input', searchChanged);
     stateFilter.addEventListener('change', searchChanged);
     destinationFilter.addEventListener('change', searchChanged);
@@ -423,45 +595,206 @@ window.SIGDAWorkflow = (() => {
         });
     }
 
-    function addLegacyTask(card, record, active) {
-        const form = el('form', '', 'task-form');
-        form.append(el('strong', 'Tâche du circuit antérieur · ' + active.assignee),
-            el('p', 'Attribuée par ' + active.assignedBy + (active.dueAt ? ' · Échéance ' + fmt.format(active.dueAt) : '')));
-        const target = flow.next[record.status]?.[0];
-        const assignee = el('select');
-        const due = el('input');
-        if (target) {
-            assignee.add(new Option(target + ' · ' + target.toLowerCase(), target.toLowerCase()));
-            field(form, 'Confier la prochaine tâche au compte ' + target, assignee);
-            due.type = 'datetime-local';
-            field(form, 'Échéance facultative (heure de votre appareil)', due);
+    // Correction requests are addressed to the owner. Supervisors never edit the document.
+    const pendingReasons = new Map();
+    function addCorrectionSummary(card, record) {
+        const open = flow.openCorrection(record);
+        if (open) {
+            const alert = el('div', '', 'correction-pending');
+            alert.append(el('strong', 'Correction demandée à ' + record.owner.toUpperCase()),
+                el('p', open.reason, 'routing-note'),
+                el('p', open.actor + ' (' + open.role + ') · ' + fmt.format(open.at) +
+                    ' · Révision ' + open.revision, 'routing-meta'));
+            if (who.role === 'OPS') alert.append(el('p', record.status === 'approved' ?
+                'Créez un rectificatif avec une nouvelle référence. L’original restera disponible.' :
+                'Corrigez le contenu et enregistrez la nouvelle version. La demande restera ouverte si le document est inchangé.'));
+            card.append(alert);
         }
+        if (record.rectifies || record.rectifications?.length) {
+            const links = el('div', '', 'rectification-links');
+            function link(label, target) {
+                button(links, label + ' · ' + target.reference, () => {
+                    flow.openRegister({id: target.id});
+                    list.firstElementChild?.focus();
+                });
+            }
+            if (record.rectifies) link('Voir l’original', record.rectifies);
+            for (const target of record.rectifications || []) link('Voir le rectificatif', target);
+            card.append(links);
+        }
+    }
+    function addCorrectionEditor(card, record) {
+        if (flow.openCorrection(record) || record.rectifications?.length || record.status === 'rejected') return;
+        const section = details(card, 'Demander une correction à OPS', 'correction-editor');
+        const form = el('form', '', 'correction-form');
+        const draft = pendingReasons.get(record.id);
         const note = el('textarea');
+        note.name = 'correction_reason';
+        note.required = true;
         note.rows = 3;
-        note.maxLength = 350;
-        field(form, 'Commentaire ou motif du retour', note);
-        const controls = el('div', '', 'view-actions');
-        async function decide(action) {
-            for (const b of controls.children) b.disabled = true;
+        note.maxLength = 2000;
+        note.value = draft?.text || '';
+        note.placeholder = 'Précisez le champ à revoir et la modification attendue.';
+        field(form, 'Motif de la correction (obligatoire)', note);
+        section.open = Boolean(draft);
+        const send = el('button', 'Envoyer à OPS', 'button button-primary');
+        send.type = 'submit';
+        form.append(el('p', 'Seul ' + record.owner + ' peut modifier sa saisie. La demande ne bloque pas l’impression directe par OPS.', 'routing-meta'), send);
+        section.append(form);
+        const remember = () => pendingReasons.set(record.id, {revision: record.revision, status: record.status, text: note.value});
+        if (draft && (draft.revision !== record.revision || draft.status !== record.status)) {
+            const warning = el('div', '', 'routing-conflict');
+            warning.append(el('p', 'Le document a changé. Relisez son contenu avant de confirmer votre demande.'));
+            form.before(warning);
+            send.disabled = note.disabled = true;
+            button(warning, 'J’ai relu cette version', () => {
+                send.disabled = note.disabled = false;
+                remember();
+                warning.remove();
+                note.focus();
+            });
+        }
+        note.addEventListener('input', remember);
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (send.disabled) return;
+            send.disabled = true;
             try {
-                await flow.act(record.id, action, assignee.value, note.value, due.value, record.revision, record.cycle);
-                status.textContent = 'Décision enregistrée.';
+                await flow.requestCorrection(record.id, note.value, record.revision, record.status);
+                pendingReasons.delete(record.id);
+                window.dispatchEvent(new Event('sigda-input-saved'));
+                status.textContent = 'Correction demandée à OPS pour ' + record.snapshot.reference + '.';
+                list.querySelector('[data-request-id="' + CSS.escape(record.id) + '"]')?.focus({preventScroll: true});
             } catch (error) {
                 status.textContent = error.message;
-                for (const b of controls.children) b.disabled = false;
+                send.disabled = false;
+                refresh();
+            }
+        });
+    }
+    function addCorrections(card, record) {
+        if (!record.corrections?.length) return;
+        const section = details(card, 'Demandes de correction (' + record.corrections.length + ')', 'correction-history');
+        for (const item of [...record.corrections].reverse()) {
+            const row = el('div', '', 'routing-event');
+            row.append(el('strong', (item.resolution ? 'Traitée' : 'En attente') + ' · Révision ' + item.revision),
+                el('p', item.actor + ' (' + item.role + ') · ' + fmt.format(item.at), 'routing-meta'),
+                el('p', item.reason, 'routing-note'));
+            const done = item.resolution;
+            if (done) {
+                row.append(el('p', 'Correction enregistrée par ' + done.actor + ' le ' + fmt.format(done.at) +
+                    ' · ' + done.reference + ' · Révision ' + done.revision, 'routing-meta'),
+                    el('p', done.reason, 'routing-note'));
+            }
+            section.append(row);
+        }
+    }
+    function fieldLabels(before, after) {
+        const fields = new Map([['kind', 'Modèle'], ['wording', 'Formulation'], ['agent_id', 'Identifiant du dossier agent']]);
+        if (typeof compositionSchema !== 'undefined') {
+            const specs = [...compositionSchema.common, ...compositionSchema.identity,
+                ...(compositionSchema.models[before?.data.kind]?.fields || []),
+                ...(compositionSchema.models[after.data.kind]?.fields || [])];
+            for (const spec of specs) fields.set(spec.key, spec.label);
+        }
+        return fields;
+    }
+    function readable(key, value) {
+        if (!value) return 'Non renseigné';
+        if (key === 'kind') return documents[value]?.title || value;
+        if (key === 'wording' && typeof wordingStyles !== 'undefined') return wordingStyles[value] || value;
+        if (/^\d{4}-\d\d-\d\d$/.test(value)) return value.split('-').reverse().join('/');
+        return value;
+    }
+    function compareFields(before, after) {
+        const labels = fieldLabels(before, after);
+        const data = after.data;
+        const keys = new Set([...Object.keys(before?.data || {}), ...Object.keys(data)]);
+        const diff = el('div', '', 'revision-diff');
+        const all = el('dl', '', 'revision-fields');
+        for (const key of keys) {
+            if (key === 'csrfmiddlewaretoken' || key === 'revision_reason') continue;
+            const label = labels.get(key) || key.replaceAll('_', ' ');
+            if (data[key]) all.append(el('dt', label), el('dd', readable(key, data[key])));
+            if (!before || (before.data[key] || '') === (data[key] || '')) continue;
+            const row = el('div', '', 'revision-field');
+            row.append(el('strong', label));
+            for (const [caption, value] of [['Avant', before.data[key]], ['Après', data[key]]]) {
+                const side = el('div');
+                side.append(el('span', caption, 'routing-meta'), el('p', readable(key, value)));
+                row.append(side);
+            }
+            diff.append(row);
+        }
+        if (before && before.text !== after.text) {
+            const text = details(diff, 'Comparer les deux textes', 'revision-texts');
+            for (const [caption, body] of [['Avant', before.text], ['Après', after.text]]) {
+                const section = el('div');
+                section.append(el('strong', caption), el('p', body, 'routing-note'));
+                text.append(section);
             }
         }
-        const approve = {
-            COORD: 'Contrôler et transmettre à AP',
-            AP: 'Donner le visa et transmettre à DIRCAB',
-            DIRCAB: 'Valider définitivement et autoriser l’impression'
-        };
-        button(controls, approve[who.role], () => decide('approve'), true);
-        button(controls, 'Retourner à OPS pour correction', () => decide('return'));
-        if (who.role === 'DIRCAB') button(controls, 'Refuser le document', () => decide('reject'));
-        form.append(controls);
-        form.addEventListener('submit', event => event.preventDefault());
-        card.append(form);
+        return {diff, all};
+    }
+    function addArchive(card, record) {
+        const count = flow.versions(record)?.length || 0;
+        const archive = details(card, 'Archives et modifications (' + count + ')', 'revision-archive');
+        const integrity = el('p', 'Vérification des empreintes…', 'revision-integrity');
+        integrity.setAttribute('role', 'status');
+        archive.append(integrity);
+        archive.addEventListener('toggle', async () => {
+            if (!archive.open || archive.dataset.loaded) return;
+            archive.dataset.loaded = 'true';
+            try {
+                const versions = await flow.verifyArchive(record);
+                const original = versions[0].original;
+                let source;
+                if (original) {
+                    const linked = await flow.get(original.id);
+                    if (linked.snapshotHash !== original.snapshotHash || linked.revision !== original.revision) {
+                        throw Error('Le lien avec la version originale ne peut pas être vérifié.');
+                    }
+                    source = linked.snapshot;
+                }
+                integrity.dataset.valid = 'true';
+                integrity.textContent = 'Empreintes SHA-256 vérifiées · ' + count + (count > 1 ? ' versions' : ' version');
+                if (versions[0].recovered) archive.append(el('p',
+                    'La version la plus ancienne disponible est la révision ' + versions[0].revision +
+                    '. Les textes antérieurs à l’archivage ne sont pas conservés.', 'routing-meta'));
+                const select = el('select', '', 'revision-select');
+                for (const item of [...versions].reverse()) select.add(new Option(
+                    'Révision ' + item.revision + ' · ' + (item.at ? fmt.format(item.at) : 'Date inconnue') +
+                    ' · ' + item.actor, String(item.revision)));
+                field(archive, 'Version à consulter', select);
+                const content = el('div', '', 'revision-content');
+                archive.append(content);
+                function show() {
+                    const index = versions.findIndex(item => item.revision === Number(select.value));
+                    const item = versions[index], previous = versions[index - 1];
+                    SIGDAUsage.log('view_revision', item.snapshot.reference + ' · R' + item.revision);
+                    const {diff, all} = compareFields(previous?.snapshot || source, item.snapshot);
+                    content.replaceChildren(el('strong', item.actor + ' (' + item.role + ') · ' +
+                        (item.at ? fmt.format(item.at) + ' (Kinshasa)' : 'Date inconnue')),
+                        el('p', item.reason, 'routing-note'));
+                    if (item.correctionReason) content.append(el('p', 'Demande reçue · ' + item.correctionReason, 'routing-note'));
+                    if (previous || source) {
+                        content.append(el('h3', previous ? 'Changements depuis la révision ' + previous.revision :
+                            'Changements par rapport à ' + original.reference), diff);
+                    }
+                    content.append(el('h3', 'Texte de la révision ' + item.revision), el('p', item.snapshot.text, 'revision-body'));
+                    const fields = details(content, 'Toutes les données de cette version', 'revision-complete');
+                    fields.append(all);
+                    const hash = details(content, 'Empreinte de l’enregistrement', 'revision-hash');
+                    hash.append(el('code', item.snapshotHash));
+                    if (item.seal) hash.append(el('p', 'Empreinte de la chaîne des versions', 'routing-meta'), el('code', item.seal));
+                }
+                select.addEventListener('change', show);
+                show();
+            } catch (error) {
+                integrity.dataset.valid = 'false';
+                integrity.textContent = error.message || 'Impossible de vérifier cette archive.';
+            }
+        });
     }
     function renderRecord(record) {
         const card = el('li', '', 'workflow-card');
@@ -469,13 +802,16 @@ window.SIGDAWorkflow = (() => {
         card.dataset.requestId = record.id;
         card.dataset.processingState = flow.routing(record).state;
         addSummary(card, record);
+        addCorrectionSummary(card, record);
         const actions = el('div', '', 'view-actions');
         const review = document => window.dispatchEvent(new CustomEvent('sigda-review-document', {detail: {record: document}}));
         button(actions, record.status === 'approved' ? 'Ouvrir le document final' : 'Consulter l’aperçu',
             () => review(record), flow.supervises() || record.status === 'approved');
         if (who.role === 'OPS' && record.owner === who.username) {
-            if (record.status === 'draft') button(actions, 'Corriger ou compléter',
+            if (Object.hasOwn(flow.stateRole, record.status)) button(actions, 'Corriger ou compléter',
                 () => window.dispatchEvent(new CustomEvent('sigda-edit-document', {detail: {record}})));
+            if (record.status === 'approved' && !record.rectifications?.length) button(actions, 'Créer un rectificatif',
+                () => window.dispatchEvent(new CustomEvent('sigda-edit-document', {detail: {record, rectify: true}})));
             if (Object.hasOwn(flow.stateRole, record.status)) {
                 const finish = button(actions, 'Finaliser et préparer l’impression', async () => {
                     finish.disabled = true;
@@ -492,10 +828,11 @@ window.SIGDAWorkflow = (() => {
         }
         card.append(actions);
         if (flow.supervises()) {
+            addCorrectionEditor(card, record);
             addEditor(card, record);
-            const active = record.tasks.find(t => t.state === 'pending');
-            if (active?.assignee === who.username && active.stage === who.role) addLegacyTask(card, record, active);
         }
+        addCorrections(card, record);
+        addArchive(card, record);
         addHistory(card, record);
         return card;
     }
@@ -504,11 +841,14 @@ window.SIGDAWorkflow = (() => {
         const filtered = records.filter(record => {
             const route = flow.routing(record);
             if (selectedId) return record.id === selectedId;
+            if (corrections.checked && !flow.openCorrection(record)) return false;
             if (stateFilter.value && route.state !== stateFilter.value) return false;
             if (destinationFilter.value && route.destination !== destinationFilter.value) return false;
             if (!query) return true;
             return normalize([title(record), record.owner, record.snapshot.reference, person(record),
                 record.snapshot.data.registration, record.snapshot.data.subject, labels[record.status],
+                ...(record.corrections || []).flatMap(item => [item.reason, item.actor, item.resolution?.reason]),
+                ...(record.revisions || []).map(entry => entry.reason),
                 ...(record.routingHistory || []).flatMap(r => [r.actor, r.annotation, r.destination])
             ].join(' ')).includes(query);
         });
@@ -542,6 +882,7 @@ window.SIGDAWorkflow = (() => {
         const request = ++sequence;
         try {
             const all = await flow.all();
+            for (const record of all) if (flow.openCorrection(record)) pendingReasons.delete(record.id);
             if (request !== sequence) return;
             records = all.sort((a, b) => latest(b) - latest(a));
             const destination = destinationFilter.value;
@@ -551,12 +892,13 @@ window.SIGDAWorkflow = (() => {
             suggestions.replaceChildren(...[...new Set(['Dircab', 'AP', 'Coordinatrice', 'OPS', 'Secrétariat du Dircab', ...values])].map(d => new Option(d, d)));
             for (const node of document.querySelectorAll('[data-my-task-count]')) node.textContent = records.length;
             const active = document.activeElement;
-            const editing = active?.closest('.routing-form')?.closest('.workflow-card')?.dataset.requestId;
+            const activeForm = active?.closest('.routing-form,.correction-form');
+            const editing = activeForm?.closest('.workflow-card')?.dataset.requestId;
             const start = editing && active.selectionStart;
             const end = editing && active.selectionEnd;
             draw();
             if (editing) {
-                const current = list.querySelector('[data-request-id="' + CSS.escape(editing) + '"] .routing-form');
+                const current = list.querySelector('[data-request-id="' + CSS.escape(editing) + '"] .' + activeForm.classList[0]);
                 const input = current?.elements.namedItem(active.name);
                 if (input && !input.disabled) {
                     input.focus({preventScroll: true});

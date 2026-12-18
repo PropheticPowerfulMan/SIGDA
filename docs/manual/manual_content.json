@@ -6,7 +6,7 @@
     "steps": [
       "Sur GitHub Pages, utiliser des données fictives. Pour suivre un même dossier sous plusieurs profils, se déconnecter puis choisir le profil suivant dans le même navigateur et sur le même appareil.",
       "Dans les captures du serveur privé, les comptes autorisés partagent une base d’essai. Ce serveur permet de travailler depuis plusieurs postes. La démonstration publique enregistre les dossiers dans le navigateur.",
-      "Commencer par OPS pour enregistrer un brouillon. Explorer ensuite le registre avec la coordinatrice, l’AP ou le Dircab. Les chapitres 14 à 21 reprennent le même dossier.",
+      "Commencer avec OPS pour enregistrer un brouillon. Les chapitres 14 à 21 suivent son traitement. Un deuxième exemple, aux chapitres 22 à 25, montre comment corriger une date et retrouver ses anciennes valeurs.",
       "Utiliser le sommaire pour accéder à un profil précis. Sur chaque page, le lien Sommaire ramène à la liste des chapitres."
     ],
     "note": "Les écrans illustrent deux environnements d’essai. Aucun des documents reproduits dans ce guide n’a de valeur administrative. SIGDA et SSDC sont des projets indépendants."
@@ -26,15 +26,15 @@
   },
   {
     "title": "Lire le manuel dans SIGDA",
-    "lead": "Tous les profils de démonstration peuvent consulter le manuel depuis le menu. La page de connexion offre aussi un accès direct avec Lire le manuel.",
+    "lead": "Depuis la connexion ou le menu de chaque profil, le manuel s’ouvre en plein écran dans la fenêtre de SIGDA. Vous pouvez le consulter sans quitter le dossier en cours.",
     "screen": "43-manuel.jpg",
     "steps": [
-      "Dans le menu, choisir Manuel d’utilisation. La fenêtre s’ouvre au-dessus du dossier. Le sommaire se trouve en page 2.",
-      "Saisir un mot ou un profil, par exemple « destination » ou « AP ». Choisir ensuite un chapitre dans la liste des résultats. Effacer la recherche pour retrouver toutes les pages.",
-      "Utiliser les flèches ou saisir le numéro de page. Agrandir avec +, réduire avec le signe moins et toucher le pourcentage pour rétablir la largeur de départ.",
-      "Choisir Texte pour lire sur téléphone ou si l’image charge mal. Image rétablit la page illustrée. Télécharger le PDF permet de conserver les captures en résolution 4K."
+      "Choisir Lire le manuel sur la page de connexion ou Manuel d’utilisation dans le menu. Le sommaire se trouve à la page 2.",
+      "Rechercher un mot comme « rectificatif », puis sélectionner une page dans la liste. Effacer le texte pour retrouver toutes les pages. Les flèches et le numéro de page permettent aussi de se déplacer.",
+      "Choisir Page entière pour ajuster la hauteur ou Largeur pour revenir au format initial. Utiliser + et le signe moins pour le zoom. Sur téléphone, Texte facilite la lecture et Image rétablit les illustrations.",
+      "Choisir Signet pour placer la page en tête de liste dans ce navigateur. Une étoile identifie la page enregistrée. Utiliser Télécharger le PDF pour conserver les captures en résolution 4K."
     ],
-    "note": "Fermer le manuel avec la croix pour retrouver son dossier. Lors de la même session, SIGDA retient la page consultée pour cette édition du guide."
+    "note": "La croix referme le manuel et ramène à l’écran précédent. Si le chargement de l’illustration échoue, la version texte de la page reste accessible."
   },
   {
     "title": "Naviguer sur ordinateur et sur mobile",
@@ -55,9 +55,9 @@
     "kind": "roles",
     "steps": [
       "OPS enregistre un brouillon ou finalise sa propre pièce. La finalisation fixe le contenu et permet une impression immédiate, sans validation hiérarchique.",
-      "La coordinatrice, l’AP et le Dircab peuvent lire les dossiers enregistrés par OPS. Chacun de ces trois profils peut orienter le dossier, modifier sa destination et consigner le résultat.",
+      "La coordinatrice, l’AP et le Dircab lisent les documents du service. Ils peuvent indiquer la destination, annoter le suivi et demander une correction à OPS. Seul l’OPS auteur modifie le contenu.",
       "À orienter indique que la destination reste à préciser. En cours indique où le dossier est suivi. Traité exige une annotation sur la suite donnée.",
-      "OPS peut lire les indications concernant ses propres dossiers. Les annotations restent dans le registre et n’apparaissent pas sur le document imprimé."
+      "OPS lit les indications sur ses propres dossiers et traite les corrections demandées. Les notes de suivi restent dans le registre. Elles ne figurent pas sur le document imprimé."
     ],
     "note": "Les chapitres suivants répartissent les actions entre les profils pour illustrer un cas concret. Cet exemple n’impose aucun ordre de passage entre la coordinatrice, l’AP et le Dircab."
   },
@@ -165,7 +165,7 @@
       "Ouvrir Dossiers agents et vérifier l’identité de la personne concernée. Pour toute correction de sa fiche, contacter la maintenance.",
       "Choisir Créer un document, compléter les quatre étapes et contrôler l’aperçu. Choisir Enregistrer le brouillon pour partager cette version avec les trois profils de supervision.",
       "Dans Mes documents récents, ouvrir la référence de la pièce. Utiliser Tout voir pour retrouver une pièce plus ancienne. Le registre indique la version, la destination et l’état du traitement.",
-      "Lire les annotations de suivi dans le dossier. Une consigne portant sur le fond peut conduire à corriger un brouillon, puis à enregistrer la nouvelle révision."
+      "Cocher Corrections en attente pour retrouver les demandes qui concernent vos documents. Lire le motif et identifier la révision signalée avant toute modification."
     ],
     "note": "La supervision voit ce qui est enregistré. Un champ encore en cours de saisie ne s’affiche pas chez les autres utilisateurs. Sur GitHub Pages, revenir au même navigateur pour retrouver ses dossiers."
   },
@@ -179,7 +179,7 @@
       "Utiliser Imprimer le document final sur la démonstration, ou Ouvrir et imprimer le PDF final sur le serveur privé. Choisir l’imprimante ou Enregistrer en PDF.",
       "Choisir le format A4 et une échelle de 100 %. Désactiver les en-têtes et pieds de page ajoutés par le navigateur et vérifier le QR avant de lancer l’impression."
     ],
-    "note": "Pour rectifier un document déjà finalisé, créer une nouvelle pièce et conserver la référence de l’original. L’historique d’ouverture du PDF ne confirme pas qu’une feuille est sortie de l’imprimante.",
+    "note": "Pour corriger une pièce finalisée, utiliser Créer un rectificatif depuis le dossier d’origine. L’original reste conservé. Le chapitre 25 détaille cette démarche.",
     "profile": "OPS"
   },
   {
@@ -191,9 +191,9 @@
       "Se connecter avec le profil Coordinatrice. Pour rejouer cet exemple, conserver le navigateur dans lequel OPS a enregistré le brouillon.",
       "Dans Dossiers à orienter, cliquer sur la référence ou sur Tout voir. Le compteur À orienter ouvre aussi le registre déjà filtré. Vérifier le compte OPS à l’origine de la saisie.",
       "Choisir Consulter l’aperçu. Examiner les noms, le service, l’objet et les dates. Fermer l’aperçu ou revenir au registre pour poursuivre le suivi.",
-      "Si une précision manque, la formuler dans le suivi en indiquant le destinataire. OPS reste responsable des corrections du brouillon."
+      "Si le contenu contient une erreur, choisir Demander une correction à OPS. Indiquer le champ en cause et le justificatif à vérifier. Le chapitre 22 détaille la procédure."
     ],
-    "note": "La coordinatrice retrouve également les documents finalisés. La lecture du dossier n’ajoute aucune validation et ne change pas le droit d’OPS à imprimer."
+    "note": "La consultation est en lecture seule. La coordinatrice peut demander une modification à l’auteur et suivre sa réponse. Elle ne peut pas réécrire le document à sa place."
   },
   {
     "title": "Coordinatrice • Indiquer la destination",
@@ -205,7 +205,7 @@
       "Cliquer sur Enregistrer le suivi. La fiche doit maintenant afficher AP et En cours. Si un filtre masque le dossier, cliquer sur Réinitialiser.",
       "Si le dossier change de destinataire, actualiser la destination et préciser pourquoi. L’historique conserve les informations précédentes."
     ],
-    "note": "La destination désigne la personne ou le service chargé de la suite du dossier. Cette indication ne modifie pas le destinataire imprimé et ne déclenche aucun envoi de courrier.",
+    "note": "La destination indique à qui confier le suivi administratif. Une demande de correction du contenu va toujours à l’OPS auteur. Elle est indépendante de cette destination.",
     "profile": "COORD"
   },
   {
@@ -243,7 +243,7 @@
       "Se connecter avec le profil DIRCAB. Les compteurs À orienter, En cours et Traités ouvrent le registre filtré. Dernières interventions présente les changements les plus récents.",
       "Repérer la plus ancienne attente. Examiner en priorité les pièces sans destination. Consulter le document enregistré et indiquer le service ou la personne qui doit intervenir.",
       "Pour une pièce déjà traitée, sélectionner Traité et lire les annotations. La recherche accepte la référence, le nom de l’agent, le compte OPS ou un extrait de l’annotation.",
-      "Ouvrir Activité pour étudier les volumes et les délais sur la période choisie. Le chapitre 24 explique les indicateurs."
+      "Choisir Activité pour étudier les volumes et les délais. Le chapitre 28 explique les indicateurs. Pour vérifier l’évolution d’un document, ouvrir ses archives dans le registre."
     ],
     "note": "Un document finalisé peut encore être en cours de traitement. Pour savoir si la demande a reçu une réponse, vérifier l’état du suivi et le résultat inscrit dans l’historique."
   },
@@ -261,12 +261,62 @@
     "profile": "DIRCAB"
   },
   {
+    "title": "Demander une correction à OPS",
+    "lead": "La coordinatrice, l’AP et le Dircab consultent les pièces enregistrées en lecture seule. Dans cet exemple, la coordinatrice relève une erreur de date sur une nouvelle attestation.",
+    "screen": "44-demande-correction.jpg",
+    "steps": [
+      "Dans le Registre du Dircab, retrouver la pièce et ouvrir son aperçu. Vérifier la référence, la révision et le compte OPS qui a enregistré le document.",
+      "Revenir à la fiche et ouvrir Demander une correction à OPS. Saisir le motif obligatoire en 2 000 caractères au plus, en précisant le champ et le justificatif à vérifier.",
+      "Pour l’attestation, demander de comparer la date de prise de service au justificatif du 12 janvier 2024. Cliquer sur Envoyer à OPS.",
+      "Cocher Corrections en attente pour retrouver le dossier. Une seule demande peut rester ouverte pour cette version. Si le contenu a changé, relire la nouvelle version avant de confirmer."
+    ],
+    "note": "SIGDA adresse la demande à l’OPS auteur, quelle que soit la destination du dossier. La supervision peut documenter une anomalie sans modifier le contenu du document."
+  },
+  {
+    "title": "OPS • Corriger un brouillon",
+    "profile": "OPS",
+    "lead": "L’auteur retrouve sur sa fiche le motif signalé par la supervision. Ici, le justificatif indique le 12 janvier 2024 alors que le brouillon porte le 10 janvier.",
+    "screen": "45-ops-correction.jpg",
+    "steps": [
+      "Dans le registre, cocher Corrections en attente. Relire le motif, vérifier le dossier agent et consulter le justificatif.",
+      "Cliquer sur Corriger ou compléter. Conserver le modèle et l’agent, puis avancer jusqu’aux détails de l’attestation.",
+      "Corriger la date puis générer un nouvel aperçu. Après relecture, compléter si utile Motif de la modification en 500 caractères au plus.",
+      "Enregistrer le brouillon corrigé. La modification crée une nouvelle révision et permet de retrouver la réponse dans l’historique des demandes."
+    ],
+    "note": "L’enregistrement d’un changement traite la demande. Une simple consultation ou une sauvegarde à l’identique ne corrige aucune donnée. La finalisation par OPS reste indépendante du suivi."
+  },
+  {
+    "title": "Comparer les versions archivées",
+    "lead": "Le registre permet de vérifier la correction sans recopier deux documents côte à côte. L’OPS auteur et les responsables du service peuvent relire les versions conservées.",
+    "screen": "46-archives.jpg",
+    "steps": [
+      "Ouvrir la fiche puis déplier Archives et modifications. Choisir la première révision pour retrouver la saisie initiale.",
+      "Sélectionner la révision suivante. Comparer les valeurs Avant et Après, ici le 10 et le 12 janvier 2024. Déplier Comparer les deux textes pour relire les phrases modifiées.",
+      "Lire le résultat du contrôle d’intégrité pour la version choisie. En cas d’écart, relever la référence et le numéro de révision, puis signaler le problème à la maintenance.",
+      "Déplier Toutes les données de cette version pour consulter les autres champs. La rubrique Demandes de correction indique le motif signalé et les intervenants."
+    ],
+    "note": "Consulter une archive laisse la version courante intacte. Pour un ancien dossier, SIGDA indique la première révision disponible. Les textes antérieurs au début de l’archivage ne peuvent pas être reconstitués."
+  },
+  {
+    "title": "OPS • Établir un rectificatif lié",
+    "profile": "OPS",
+    "lead": "Après la finalisation, une nouvelle décision fixe la prise de service au 15 janvier. Le Dircab demande une correction à OPS. La pièce initiale doit rester accessible.",
+    "screen": "47-rectificatif.jpg",
+    "steps": [
+      "Relire le document final, son numéro et le motif de correction. Vérifier la nouvelle décision avant de préparer le rectificatif.",
+      "Sur la fiche du document d’origine, choisir Créer un rectificatif. Vérifier les données reprises puis corriger la date au stade des détails.",
+      "Générer et relire le nouvel aperçu. Enregistrer la pièce et contrôler sa nouvelle référence. Utiliser Voir l’original et Voir le rectificatif pour passer d’une pièce à l’autre.",
+      "Après vérification, finaliser et imprimer le rectificatif. Pour consulter les anciennes informations, rouvrir le document d’origine dans le registre."
+    ],
+    "note": "La pièce initiale conserve son contenu, sa référence et son empreinte. Le rectificatif dispose de sa propre identité. Conserver les deux références pour toute recherche ultérieure."
+  },
+  {
     "title": "Comprendre l’ADN numérique",
     "lead": "L’ADN associe l’identité du dossier à une version précise de son contenu. Il rend les révisions comparables et complète l’historique des responsabilités.",
     "kind": "dna",
     "steps": [
       "L’identifiant UUID suit le dossier. Une autre création reçoit un autre identifiant, même si son texte ressemble à celui d’une pièce existante.",
-      "La révision augmente lorsqu’une correction est enregistrée. Le schéma sigda-dna-v1 définit les données prises en compte dans l’empreinte.",
+      "À chaque correction enregistrée, la révision avance et la version antérieure reste consultable. Pour une pièce déjà finalisée, OPS crée un rectificatif lié à l’original avec sa propre identité.",
       "Le SHA-256 de l’ADN couvre l’identifiant, la révision, le modèle, la référence, la date, le texte et les champs du document. La forme courte est imprimée dans le pied de page.",
       "Le SHA-256 du PDF final identifie les octets du fichier archivé. Le QR et la fiche permettent de retrouver les informations de la version."
     ],
@@ -306,7 +356,7 @@
       "Choisir les variantes de rédaction disponibles puis relire le sens, les noms, les dates et les obligations mentionnées.",
       "Le mode GPT requiert un serveur configuré et une politique d’usage autorisée. Aucune clé d’API n’est publiée dans la démonstration et aucun service GPT n’est connecté par défaut."
     ],
-    "note": "Une rédaction fluide ne prouve pas l’exactitude des données. L’IA ne finalise pas le document à la place d’OPS et ne prend pas de décision hiérarchique."
+    "note": "Une rédaction fluide ne garantit pas l’exactitude des données. L’assistant ne corrige ni ne finalise une pièce à la place d’OPS."
   },
   {
     "title": "Demander une intervention de maintenance",

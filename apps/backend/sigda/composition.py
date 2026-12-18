@@ -14,7 +14,8 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from .catalog import DOCUMENT_TYPES, format_date
 from .composition_schema import COMMON_FIELDS, IDENTITY_FIELDS, MODELS, OPENINGS, CLOSINGS, SERVICES, compose_agent, compose_text
-from .models import AgentRecord, DocumentRequest, RequestEvent, ValidationTask, DocumentAccess
+from .models import AgentRecord, DocumentRequest, DocumentAccess
+from .revisions import authentic, can_correct, changes_between, save_snapshot
 from .roles import require_ops
 from .usage import log_usage
 from .pdf import render_pdf
@@ -54,6 +55,9 @@ class CompositionForm(forms.Form):
         super().__init__(data)
         self.user = user
         schema = MODELS.get(data.get("kind"), MODELS["attestation-service"])
+        if schema["subject"] != "agent":
+            # A hidden agent selector must have no influence on service or item documents.
+            self.fields.pop("agent_id")
         for spec in COMMON_FIELDS + schema["fields"]:
             options = {"required": spec["key"] != "signatory", "label": spec["label"]}
             cls = {"date": forms.DateField, "time": forms.TimeField, "number": forms.IntegerField}.get(spec["type"], forms.CharField)
@@ -91,12 +95,16 @@ class CompositionForm(forms.Form):
 @require_ops
 def page(request):
     editing = None
-    if request.GET.get("draft"):
+    rectifying = bool(request.GET.get("rectify"))
+    if rectifying or request.GET.get("draft"):
         try:
-            identifier = UUID(request.GET['draft'])
+            identifier = UUID(request.GET['rectify' if rectifying else 'draft'])
         except (ValueError, TypeError):
             raise Http404
-        editing = get_object_or_404(DocumentRequest, pk=identifier, owner=request.user, status=DocumentRequest.Status.DRAFT)
+        editing = get_object_or_404(DocumentRequest, pk=identifier, owner=request.user,
+            status=DocumentRequest.Status.APPROVED if rectifying else DocumentRequest.Status.DRAFT)
+        if not can_correct(editing) or not authentic(editing):
+            return redirect('request_detail', pk=identifier)
     return render(request, "compose.html", {"current_view": "compose", "current_label": "Créer un document",
         "composition_schema": {"models": MODELS, "identity": IDENTITY_FIELDS, "common": COMMON_FIELDS,
                                "openings": OPENINGS, "closings": CLOSINGS},
@@ -105,6 +113,8 @@ def page(request):
         "composition_agents": [agent_data(record) for record in AgentRecord.objects.filter(owner=request.user)],
         "today": timezone.localdate().isoformat(), "initial_model": request.GET.get("type", "attestation-service"),
         "initial_agent": request.GET.get("agent", ""), "editing_request": editing,
+        "rectifying": rectifying,
+        "pending_correction": editing.corrections.filter(resolved_revision__isnull=True).first() if editing else None,
         "initial_data": editing.payload.get("data", {}) if editing else {}})
 
 
@@ -139,20 +149,35 @@ def preview(request):
     data = {key: value.isoformat() if isinstance(value, (date, time)) else str(value) if value is not None else ""
             for key, value in form.cleaned_data.items()}
     existing = None
-    if request.POST.get("draft_id"):
+    source = None
+    key = request.POST.get("draft_id", "")
+    rectifying = key.startswith("rectify:")
+    if key:
         try:
-            existing = get_object_or_404(DocumentRequest, pk=UUID(request.POST["draft_id"]), owner=request.user)
+            source = get_object_or_404(DocumentRequest, pk=UUID(key.removeprefix("rectify:")), owner=request.user)
         except (ValueError, TypeError):
-            return JsonResponse({"error": "Identifiant de brouillon invalide."}, status=400)
-        if existing.status != DocumentRequest.Status.DRAFT:
-            return JsonResponse({"error": "Le document est déjà dans le circuit de validation. Actualisez son suivi."}, status=409)
+            return JsonResponse({"error": "Identifiant de document invalide."}, status=400)
+        expected = DocumentRequest.Status.APPROVED if rectifying else DocumentRequest.Status.DRAFT
+        if (source.status != expected or not can_correct(source) or not authentic(source) or
+                request.GET.get('revision', str(source.revision)) != str(source.revision) or
+                request.GET.get('correction_version', str(source.correction_version)) != str(source.correction_version)):
+            return JsonResponse({"error": "Le dossier a changé. Rouvrez-le depuis le registre."}, status=409)
+        if (rectifying or source.rectifies_id) and data['kind'] != source.document_key:
+            return JsonResponse({"error": "Le rectificatif doit conserver le modèle du document d’origine."}, status=400)
+        if not rectifying:
+            existing = source
     identifier = existing.pk if existing else uuid4()
     snapshot = {"version": 1, "id": str(identifier), "owner": request.user.pk, "data": data,
                 "reference": f"SPEC-{DOCUMENT_TYPES[data['kind']].prefix}-{identifier.hex[:12].upper()}-{data['issue_date'][:4]}",
-                "text": compose_text(data)}
-    snapshot["base_revision"] = existing.revision if existing else 0
+                "text": compose_text(data), "base_revision": existing.revision if existing else 0}
     if existing:
         snapshot["reference"] = existing.payload["reference"]
+        if not changes_between(existing.payload, snapshot):
+            snapshot = existing.payload
+    if rectifying and not changes_between(source.payload, snapshot):
+        return JsonResponse({"error": "Modifiez les informations du document en conservant son modèle."}, status=400)
+    ticket = {**snapshot, "expected_correction": source.correction_version if source else 0,
+              "rectifies": str(source.pk) if rectifying else None}
     try:
         pdf = render_composed(snapshot, preview_only=True)
     except ValueError as error:
@@ -163,7 +188,7 @@ def preview(request):
         "identity":composed_identity(snapshot),
         "text": snapshot["text"], "reference": snapshot["reference"],
         "data": data,
-        "ticket": signing.dumps(snapshot, salt="sigda-composition", compress=True)})
+        "ticket": signing.dumps(ticket, salt="sigda-composition", compress=True)})
 
 
 @never_cache
@@ -178,33 +203,25 @@ def save(request):
             raise signing.BadSignature
     except (signing.BadSignature, KeyError, TypeError, ValueError):
         return JsonResponse({"error": "L’aperçu a expiré. Générez-le de nouveau avant d’enregistrer."}, status=400)
-    data = snapshot["data"]
-    from .workflow import payload_digest, new_task
-    with transaction.atomic():
-        record, created = DocumentRequest.objects.get_or_create(pk=snapshot["id"], owner=request.user,
-            defaults={"document_key": data["kind"], "agent_key": "saisie", "payload": snapshot, "payload_hash": payload_digest(snapshot)})
-        if created:
-            RequestEvent.objects.create(request=record, actor=request.user, status=DocumentRequest.Status.DRAFT,
-                                        actor_role="OPS", event_type="created", note="Document composé depuis les données du dossier et les champs du modèle.")
-            new_task(record, "OPS", request.user, request.user)
-            log_usage(request.user, "draft_create", record)
-        elif record.payload != snapshot:
-            if record.status != DocumentRequest.Status.DRAFT or record.revision != snapshot.get("base_revision"):
-                return JsonResponse({"error": "Ce brouillon a changé. Actualisez-le avant de l’enregistrer."}, status=409)
-            digest = payload_digest(snapshot)
-            if not DocumentRequest.objects.filter(pk=record.pk, status=DocumentRequest.Status.DRAFT, revision=record.revision).update(
-                payload=snapshot, payload_hash=digest, document_key=data["kind"], revision=record.revision + 1, updated_at=timezone.now()):
-                return JsonResponse({"error": "Une autre modification est intervenue. Actualisez le dossier."}, status=409)
-            ValidationTask.objects.filter(request=record, stage="OPS", state=ValidationTask.State.PENDING).update(snapshot_hash=digest, revision=record.revision + 1)
-            RequestEvent.objects.create(request=record, actor=request.user, actor_role="OPS", event_type="updated", status=DocumentRequest.Status.DRAFT, note="Nouvelle révision enregistrée par OPS.")
-            log_usage(request.user, "draft_update", record)
-    if request.POST.get('finalize') == '1':
-        from .workflow import finalize_record, Conflict
-        record.refresh_from_db()
-        try:finalize_record(request,record)
-        except Conflict:return JsonResponse({'error':'Ce document a changé ou est déjà finalisé. Actualisez son suivi.'},status=409)
-        except ValueError as error:return JsonResponse({'error':str(error)},status=400)
-        request.session['sigda-feedback']='Document finalisé par OPS : le PDF final est disponible pour impression.'
+    from .workflow import Conflict, finalize_record
+    reason = request.POST.get("revision_reason", "").strip()
+    if len(reason) > 500 or "\x00" in reason:
+        return JsonResponse({"error": "Utilisez au maximum 500 caractères pour le motif de modification."}, status=400)
+    issue = request.POST.get('finalize') == '1'
+    try:
+        with transaction.atomic():
+            record, changed = save_snapshot(request.user, snapshot, reason,
+                                            snapshot.pop("expected_correction", 0), snapshot.pop("rectifies", None))
+            if issue:
+                finalize_record(request, record)
+    except (Conflict, IntegrityError):
+        return JsonResponse({"error": "Le dossier a changé. Rouvrez-le depuis le registre avant de poursuivre."}, status=409)
+    except ValueError as error:
+        return JsonResponse({"error": str(error)}, status=400)
+    if issue:
+        request.session['sigda-feedback'] = 'Document finalisé par OPS. Le PDF final est disponible pour impression.'
+    elif not changed:
+        request.session["sigda-feedback"] = "Aucun changement de contenu. La révision et les demandes en cours sont conservées."
     else:
         request.session["sigda-feedback"] = "Le brouillon est enregistré. OPS peut le finaliser et l’imprimer directement."
     return JsonResponse({"url": reverse("request_detail", args=[record.pk])})

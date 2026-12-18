@@ -1,12 +1,12 @@
 {
   "edition": "2026-12-18",
-  "id": "SIGDA-GUIDE-20261218-63BEC7C2",
-  "pages": 44,
-  "chapters": 33,
-  "captures": 43,
+  "id": "SIGDA-GUIDE-20261218-2AF516D8",
+  "pages": 48,
+  "chapters": 37,
+  "captures": 47,
   "minimum_long_edge_px": 3840,
-  "source_sha256": "63bec7c2d05af8b36902019348da31957a4a4c3686377acd8ba4806c1fe978cb",
-  "pdf_sha256": "46b362ac6219130a97fd3eb3c53cfc13795b22362aea20d1454ad520f50ef7b9",
-  "bytes": 25001468,
+  "source_sha256": "2af516d8af63a20b3dd194cef465b857530a6487ba94511801f60d534fb2125e",
+  "pdf_sha256": "4ddc90fe8edfc5016be56734ca57e84e0d862a1f24f3c1a3c6d8e64dd5c57b13",
+  "bytes": 27007218,
   "file": "Guide_utilisateur_SIGDA_demo.pdf"
 }

@@ -81,6 +81,13 @@
             panel.append(node('p', empty, 'register-empty'));
         } else panel.append(list);
         root.replaceChildren(metrics, panel);
+        if (counts.corrections) {
+            const queue = link('', 'register-follow correction-queue', {corrections:true});
+            const plural = counts.corrections > 1;
+            queue.append(node('strong',counts.corrections + (plural ? ' demandes de correction' : ' demande de correction')),
+                node('span',role === 'OPS' ? 'Voir les dossiers à corriger →' : 'Suivre les demandes transmises à OPS →'));
+            root.prepend(queue);
+        }
         const waiting = records.filter(record => record.status !== 'rejected' && SIGDAWorkflow.routing(record).state !== 'processed');
         if (waiting.length) {
             const since = record => SIGDAWorkflow.routing(record).at || record.createdAt;

@@ -6,6 +6,7 @@
             <span>{{ record.owner.get_username }} · {{ record.get_status_display }} · Révision {{ record.revision }} · {{ record.updated_at|date:"d/m/Y H:i" }}</span>
         </div>
         <div>
+            {% if record.correction_pending %}<strong>Correction demandée à OPS</strong>{% endif %}
             <span class="tracking-state" data-state="{{ record.tracking_state }}">{{ record.get_tracking_state_display }}</span>
             <p>Destination · {{ record.destination|default:"À préciser" }}</p>
             {% if record.latest_annotation %}<p class="tracking-note">{{ record.latest_annotation|truncatechars:140 }}</p>{% endif %}
@@ -14,6 +15,6 @@
         <a class="button" href="{% url 'request_detail' record.pk %}">Ouvrir le dossier</a>
     </li>
     {% empty %}
-    <li>{% if query or state %}Aucun dossier ne correspond à votre recherche.{% else %}Les documents apparaissent ici dès leur enregistrement par OPS.{% endif %}</li>
+    <li>{% if query or state or corrections_only %}Aucun dossier ne correspond à votre recherche.{% else %}Les documents apparaissent ici dès leur enregistrement par OPS.{% endif %}</li>
     {% endfor %}
 </ul>

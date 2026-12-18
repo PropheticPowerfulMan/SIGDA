@@ -32,6 +32,9 @@ class DocumentRequest(models.Model):
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.DRAFT)
     tracking_state = models.CharField(max_length=16, choices=TrackingState.choices, default=TrackingState.UNROUTED, db_index=True)
     tracking_version = models.PositiveIntegerField(default=0)
+    correction_version = models.PositiveIntegerField(default=0)
+    rectifies = models.OneToOneField("self", related_name="rectification", on_delete=models.PROTECT,
+                                    null=True, blank=True)
     destination = models.CharField(max_length=200, blank=True)
     tracking_updated_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -40,6 +43,66 @@ class DocumentRequest(models.Model):
     class Meta:
         ordering = ["-updated_at", "id"]
         permissions = [("review_documentrequest", "Peut décider d’une demande documentaire")]
+
+
+class RevisionQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise ValueError("Une révision archivée ne peut pas être modifiée.")
+
+    def delete(self):
+        raise ValueError("Une révision archivée ne peut pas être supprimée.")
+
+    def bulk_create(self, objs, *args, **kwargs):
+        if kwargs.get("update_conflicts"):
+            raise ValueError("Une révision archivée ne peut pas être remplacée.")
+        return super().bulk_create(objs, *args, **kwargs)
+
+
+class DocumentRevision(models.Model):
+    """Append-only snapshots. Only a legacy recovery can lack a reliable timestamp."""
+    request = models.ForeignKey(DocumentRequest, related_name="revisions", on_delete=models.PROTECT)
+    revision = models.PositiveIntegerField()
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
+    saved_at = models.DateTimeField(null=True)
+    reason = models.CharField(max_length=500)
+    snapshot = models.JSONField()
+    snapshot_hash = models.CharField(max_length=64)
+    changes = models.JSONField(default=list)
+    recovered = models.BooleanField(default=False)
+
+    objects = RevisionQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-revision"]
+        constraints = [models.UniqueConstraint(fields=["request", "revision"], name="unique_document_revision")]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise ValueError("Une révision archivée ne peut pas être modifiée.")
+        kwargs["force_insert"] = True
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValueError("Une révision archivée ne peut pas être supprimée.")
+
+
+class CorrectionRequest(models.Model):
+    request = models.ForeignKey(DocumentRequest, related_name="corrections", on_delete=models.PROTECT)
+    version = models.PositiveIntegerField()
+    revision = models.PositiveIntegerField()
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    requester_role = models.CharField(max_length=12)
+    reason = models.CharField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved_revision = models.ForeignKey(DocumentRevision, on_delete=models.PROTECT, null=True, blank=True)
+
+    class Meta:
+        ordering = ["-version"]
+        constraints = [
+            models.UniqueConstraint(fields=["request", "version"], name="unique_document_correction"),
+            models.UniqueConstraint(fields=["request"], condition=models.Q(resolved_revision__isnull=True),
+                                    name="one_pending_document_correction"),
+        ]
 
 
 class RoutingEvent(models.Model):

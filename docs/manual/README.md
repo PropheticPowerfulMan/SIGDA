@@ -2,6 +2,8 @@
 
 Le guide suit une attestation fictive au sein du service du Dircab. OPS enregistre son brouillon, la coordinatrice l’oriente vers l’AP, OPS le finalise et l’imprime sans attendre de validation. L’AP consigne le résultat. Le Dircab ajoute une consigne de classement. OPS relit cet historique sur téléphone. Chaque intervention de suivi laisse le contenu du document final inchangé.
 
+Un second exemple suit la correction d’une date. La coordinatrice demande la modification à OPS, l’AP compare les révisions archivées et le Dircab demande ensuite une rectification de la pièce finale. OPS conserve l’original et établit un document lié. Le lecteur plein écran et les contrôles de navigation sont présentés au chapitre 3.
+
 La couverture donne un accès direct à chaque profil et le sommaire renvoie aux procédures de maintenance. La supervision documentaire par la coordinatrice, l’AP et le Dircab est indépendante de la gestion des demandes techniques. Sur GitHub Pages, le parcours repose sur le stockage du même navigateur. Les captures du serveur privé utilisent une base Django de démonstration.
 
 - Texte : `manual_content.json`.
@@ -20,6 +22,12 @@ node scripts/capture_manual.cjs
 .venv/Scripts/python.exe scripts/build_user_manual.py
 .venv/Scripts/python.exe scripts/build_demo.py
 ```
+
+Pour actualiser uniquement le lecteur et le parcours de correction, utiliser la commande suivante à la place de la capture complète. Elle emploie seulement la simulation publique sur le port 8858 et réutilise les autres illustrations.
+
+~~~powershell
+node scripts/capture_manual.cjs --revisions
+~~~
 
 La première compilation utilise le guide déjà livré et prépare les écrans à capturer. La dernière actualise le PDF distribué et son empreinte de téléchargement. Les captures utilisent un navigateur isolé, sans profil personnel, et ne contactent aucun serveur institutionnel. Les confirmations sont acquittées automatiquement pendant la capture, à l’exception de l’erreur de connexion explicitement illustrée.
 

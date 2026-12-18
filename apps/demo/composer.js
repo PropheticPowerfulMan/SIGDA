@@ -21,6 +21,35 @@
     function enableViewer(enabled) { for (const button of viewerButtons) button.disabled = !enabled; }
     let step = 0, editingId = "", ticket = "", pdfUrl = "", imageUrl = "", epoch = 0, busy = false, agentEditing = false;
     let readySnapshot = null, editingDocument = null, displayedDocument = null;
+    let rectifyingDocument = null;
+    const revisionLabel = root.querySelector('[data-revision-label]');
+    const revisionReason = root.querySelector('[data-revision-reason]');
+    const context = document.createElement("aside");
+    context.className = "composer-correction";
+    context.hidden = true;
+    root.querySelector(".composer-steps").before(context);
+    function setSource(record = null, rectify = false) {
+        editingDocument = rectify ? null : record;
+        rectifyingDocument = rectify ? record : null;
+        if (revisionReason) revisionReason.value = "";
+        context.replaceChildren();
+        context.hidden = !record;
+        if (!record) return;
+        const request = SIGDAWorkflow.openCorrection(record);
+        const heading = document.createElement("strong");
+        heading.textContent = (rectify ? "Rectification de " : "Modification de ") + record.snapshot.reference + " · Rév. " + record.revision;
+        context.append(heading);
+        const detail = document.createElement("p");
+        detail.textContent = rectify
+            ? "Le document final restera intact. La version corrigée portera une nouvelle référence liée à l’original."
+            : "Chaque modification enregistrée conserve la version précédente dans les archives du dossier.";
+        context.append(detail);
+        if (request) {
+            const note = document.createElement("p");
+            note.textContent = "Demande de " + request.actor + " (" + request.role + ") · " + request.reason;
+            context.append(note);
+        }
+    }
     root.querySelector('[data-agent-support]').href = server ? '/assistance/' : '#support';
     root.querySelector('[data-tasks-back]').href = root.dataset.tasksUrl || '#requests';
     if (!server && window.SIGDASession?.role !== 'OPS') root.querySelector('[data-compose-another]').hidden = true;
@@ -92,11 +121,16 @@
         invalidated();
     }
     function showStep(value) {
+        const source = editingDocument || rectifyingDocument;
+        const fixedModel = root.dataset.fixedModel || rectifyingDocument?.snapshot.data.kind ||
+            (editingDocument?.rectifies && editingDocument.snapshot.data.kind);
+        for (const option of kind.options) option.disabled = Boolean(fixedModel && option.value !== fixedModel);
+        if (revisionLabel) revisionLabel.hidden = Boolean(window.SIGDAReviewMode) || !(source || root.dataset.draftId);
         if (!window.SIGDAReviewMode) {
             root.querySelector('[data-compose-step="3"] h2').textContent = "Vérifiez avant de finaliser";
             const page = root.closest('[data-view="compose"]');
-            if (page) {
-                page.querySelector('h1').textContent = 'Créer un document';
+            if (page && !server) {
+                page.querySelector('h1').textContent = rectifyingDocument ? 'Créer un rectificatif' : editingDocument ? 'Modifier le document' : 'Créer un document';
                 page.querySelector('.page-description').textContent = 'Choisissez le modèle et le dossier concerné. Vous pourrez enregistrer un brouillon ou finaliser et imprimer.';
             }
         }
@@ -118,8 +152,16 @@
         }
         return true;
     }
+    function payloadFields() {
+        const fields = new FormData(form);
+        if (schema.models[kind.value].subject !== "agent") {
+            fields.delete("agent_id");
+            for (const {key} of schema.identity) fields.delete(key);
+        }
+        return fields;
+    }
     function collect() {
-        const data = Object.fromEntries(new FormData(form));
+        const data = Object.fromEntries(payloadFields());
         if (schema.models[kind.value].subject === "agent") Object.assign(data, Object.fromEntries(schema.identity.map(spec => [spec.key, chosen()[spec.key]])));
         return data;
     }
@@ -138,8 +180,9 @@
     }
     selection.addEventListener("change", profileDisplay);
     kind.addEventListener("change", modelChanged);
-    form.addEventListener("input", invalidated);
-    form.addEventListener("change", invalidated);
+    for (const type of ["input", "change"]) {
+        form.addEventListener(type, event => { if (event.target !== revisionReason) invalidated(); });
+    }
     back.addEventListener("click", () => showStep(step - 1));
     function formatDate(value) {
         const [year, month, day] = value.split("-").map(Number);
@@ -189,7 +232,7 @@
                 Object.assign(data, Object.fromEntries(schema.identity.map(spec => [spec.key, current[spec.key]])));
             }
             if (server) {
-                const payload = new FormData(form);
+                const payload = payloadFields();
                 if (root.dataset.draftId) payload.set("draft_id", root.dataset.draftId);
                 const result = await post(root.dataset.endpoint, payload);
                 if (version !== epoch) return;
@@ -207,7 +250,7 @@
                 const documentId = editingDocument?.id || crypto.randomUUID();
                 reference = editingDocument?.snapshot.reference || `SPEC-${data.kind.split("-").map(word => word[0]).join("").toUpperCase()}-${documentId.replaceAll("-", "").slice(0, 12).toUpperCase()}-${data.issue_date.slice(0, 4)}`;
                 localSnapshot = {data,text,reference,documentId};
-                const revision = editingDocument ? editingDocument.revision + Number(JSON.stringify(localSnapshot)!==JSON.stringify(editingDocument.snapshot)) : 1;
+                const revision = editingDocument ? editingDocument.revision + Number(SIGDAWorkflow.contentChanged(localSnapshot, editingDocument.snapshot)) : 1;
                 dna = await SIGDADNA.make(localSnapshot,documentId,revision,formatDate(data.issue_date));
                 const paper = await buildPaper(data, text, reference, false, dna);
                 if (version !== epoch) return;
@@ -232,9 +275,23 @@
         save.disabled=true;finalize.disabled=true;
         const finishSave=window.SIGDAEffects?.begin(issue?finalize:save,issue?'Finalisation du document…':'Enregistrement du brouillon…');
         try {
-            if(server){const payload=new FormData();payload.set('ticket',ticket);if(issue)payload.set('finalize','1');location.assign((await post(root.dataset.saveEndpoint,payload)).url);}
-            else {
-                editingDocument=await SIGDAWorkflow.saveDraft(readySnapshot,editingDocument?.id||'',editingDocument?.revision||0,{quiet:issue});
+            const reason = revisionReason?.value.trim() || "";
+            if (server) {
+                const payload = new FormData();
+                payload.set("ticket", ticket);
+                if (root.dataset.draftId) payload.set("revision_reason", reason);
+                if (issue) payload.set("finalize","1");
+                location.assign((await post(root.dataset.saveEndpoint,payload)).url);
+            } else {
+                const source = editingDocument || rectifyingDocument;
+                const correction = source && SIGDAWorkflow.openCorrection(source);
+                if (editingDocument && correction && !SIGDAWorkflow.contentChanged(readySnapshot, source.snapshot) && !issue) {
+                    throw new Error("Le contenu est inchangé. La demande reste en attente. Revenez aux détails pour effectuer la correction.");
+                }
+                editingDocument = await SIGDAWorkflow.saveDraft(readySnapshot, editingDocument?.id || "", editingDocument?.revision || 0, {
+                    quiet: issue, revisionReason: reason, correctionId: correction?.id || "", rectifies: rectifyingDocument?.id || ""
+                });
+                setSource(editingDocument);
                 window.dispatchEvent(new Event('sigda-input-saved'));
                 if(issue){const issued=await SIGDAWorkflow.finalize(editingDocument.id,editingDocument.revision,editingDocument.cycle);window.dispatchEvent(new CustomEvent('sigda-review-document',{detail:{record:issued}}));}
                 else SIGDAWorkflow.openRegister({id:editingDocument.id});
@@ -254,7 +311,15 @@
             window.print();
         } catch (error) { message(error.message); }
     });
-    root.querySelector("[data-compose-another]").addEventListener("click", () => { editingDocument = null; root.classList.remove("review-mode"); window.SIGDAReviewMode = false; modelChanged(); root.querySelector('[data-compose-step="3"] h2').textContent = "Vérifiez avant de finaliser"; showStep(0); root.scrollIntoView({ block: "start" }); });
+    root.querySelector("[data-compose-another]").addEventListener("click", () => {
+        if (server) { location.assign(location.pathname); return; }
+        setSource();
+        root.classList.remove("review-mode");
+        window.SIGDAReviewMode = false;
+        modelChanged();
+        showStep(0);
+        root.scrollIntoView({ block: "start" });
+    });
     root.querySelector("[data-storage-help]").textContent = "Relisez l’aperçu puis cliquez sur Finaliser et préparer l’impression. OPS peut imprimer directement. Un brouillon enregistré est visible par la coordinatrice, l’AP et le Dircab.";
     root.querySelector("[data-database-help]").textContent = server ? "Base agents privée de votre compte · documents et brouillons conservés sur le serveur." : "Base de démonstration locale à cet appareil · utilisez des données fictives. Aucun dossier saisi n’est envoyé à un serveur.";
     async function initialize() {
@@ -265,7 +330,7 @@
         }
         catch (error) { message(error.message); }
     }
-    document.addEventListener('click',event=>{if(event.target.closest('a[data-roles="OPS"][href="#compose"],a[data-compose-start]')){editingDocument=null;root.classList.remove('review-mode');window.SIGDAReviewMode=false;modelChanged();showStep(0);}});
+    document.addEventListener('click',event=>{if(event.target.closest('a[data-roles="OPS"][href="#compose"],a[data-compose-start]')){setSource();root.classList.remove('review-mode');window.SIGDAReviewMode=false;modelChanged();showStep(0);}});
     modelChanged(); showStep(0); initialize();
     window.addEventListener("sigda-view-changed", event => {
         document.body.dataset.printAuthorized = event.detail.view === "compose" && displayedDocument?.status === "approved" ? "true" : "false";
@@ -273,6 +338,7 @@
     window.addEventListener("sigda-review-document", async event => {
         try {
             const record = await SIGDAWorkflow.get(event.detail.record.id);
+            setSource();
             invalidated();
             const reviewVersion = epoch;
             window.SIGDAReviewMode = true; root.classList.add("review-mode"); location.hash = "compose";
@@ -302,8 +368,13 @@
     window.addEventListener("sigda-edit-document", async event => {
         try {
             const record = await SIGDAWorkflow.get(event.detail.record.id);
-            if (window.SIGDASession.role !== "OPS" || record.owner !== window.SIGDASession.username || record.status !== "draft") throw new Error("Seul OPS peut corriger ce brouillon.");
-            records = await SIGDAAgents.list(); editingDocument = record;
+            const rectify = event.detail.rectify === true;
+            const allowed = rectify ? record.status === "approved" : ["draft", "submitted", "ap", "dircab"].includes(record.status);
+            if (window.SIGDASession.role !== "OPS" || record.owner !== window.SIGDASession.username || !allowed) {
+                throw new Error("Seul l’OPS du dossier peut apporter cette correction.");
+            }
+            records = await SIGDAAgents.list();
+            setSource(record, rectify);
             root.classList.remove("review-mode"); window.SIGDAReviewMode = false;
             kind.value = record.snapshot.data.kind; wording.value = record.snapshot.data.wording;
             modelChanged(); profileChoices(record.snapshot.data.agent_id); profileDisplay();
@@ -313,7 +384,7 @@
     });
     window.addEventListener("sigda-compose", async event => {
         if (!server && window.SIGDASession?.role !== 'OPS') return;
-        editingDocument = null;
+        setSource();
         root.classList.remove('review-mode');
         window.SIGDAReviewMode = false;
         invalidated();

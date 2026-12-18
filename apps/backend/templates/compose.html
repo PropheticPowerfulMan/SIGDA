@@ -4,8 +4,18 @@
 {% block body_class %}specimen-page composition-page{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'print.css' %}?v={{ sigda_version }}"><link rel="stylesheet" href="{% static 'composer.css' %}?v={{ sigda_version }}"><script src="{% static 'qrcode.js' %}?v={{ sigda_version }}" defer></script><script src="{% static 'document-branding.js' %}?v={{ sigda_version }}" defer></script><script src="{% static 'composer.js' %}?v={{ sigda_version }}" defer></script>{% endblock %}
 {% block content %}
-<section class="page-heading"><div><p class="eyebrow">Création guidée</p><h1>Créer un document</h1><p class="page-description">Les données de la base agents deviennent le contenu de votre document.</p></div></section>
+<section class="page-heading"><div><p class="eyebrow">Création guidée</p><h1>{% if rectifying %}Préparer un rectificatif{% elif editing_request %}Modifier le brouillon{% else %}Créer un document{% endif %}</h1><p class="page-description">Les données de la base agents deviennent le contenu de votre document.</p></div></section>
+{% if editing_request %}
+<section class="panel service-tracking">
+    <header class="panel-header">
+        <div><h2>{{ editing_request.payload.reference }} · Révision {{ editing_request.revision }}</h2>
+        {% if rectifying %}<p>Le document d’origine et son PDF restent intacts. Modifiez les données avant d’enregistrer le rectificatif sous une nouvelle référence.</p>{% endif %}</div>
+        <a class="button" href="{% url 'request_detail' editing_request.pk %}">Consulter le dossier</a>
+    </header>
+    {% if pending_correction %}<div class="tracking-summary"><strong>Correction demandée par {{ pending_correction.requested_by.get_username }} ({{ pending_correction.requester_role }})</strong><p class="tracking-note">{{ pending_correction.reason }}</p></div>{% endif %}
+</section>
+{% endif %}
 {{ composition_schema|json_script:"composition-schema" }}{{ composition_models|json_script:"composition-models" }}{{ composition_styles|json_script:"composition-styles" }}{{ composition_agents|json_script:"composition-agents" }}
 {{ initial_data|json_script:"composition-initial" }}
-<div data-composer data-tasks-url="{% url 'request_queue' %}" data-endpoint="{% url 'compose_preview' %}" data-agent-endpoint="{% url 'agent_save' %}" data-save-endpoint="{% url 'compose_save' %}" data-emblem="{% static 'sigda/EmblemRDC.jpg' %}" data-initial-model="{{ initial_model }}" data-initial-agent="{{ initial_agent }}" data-draft-id="{{ editing_request.pk|default:'' }}" data-today="{{ today }}">{% csrf_token %}{% include "composer_form.html" %}</div>
+<div data-composer{% if rectifying or editing_request.rectifies_id %} data-fixed-model="{{ editing_request.document_key }}"{% endif %} data-tasks-url="{% url 'request_queue' %}" data-endpoint="{% url 'compose_preview' %}{% if editing_request %}?revision={{ editing_request.revision }}&amp;correction_version={{ editing_request.correction_version }}{% endif %}" data-agent-endpoint="{% url 'agent_save' %}" data-save-endpoint="{% url 'compose_save' %}" data-emblem="{% static 'sigda/EmblemRDC.jpg' %}" data-initial-model="{{ initial_model }}" data-initial-agent="{{ initial_agent }}" data-draft-id="{% if rectifying %}rectify:{% endif %}{{ editing_request.pk|default:'' }}" data-today="{{ today }}">{% csrf_token %}{% include "composer_form.html" %}</div>
 {% endblock %}

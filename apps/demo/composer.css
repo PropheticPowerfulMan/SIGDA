@@ -1,5 +1,10 @@
 .composer-intro, .composer-callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--accent-border); border-radius: 12px; background: var(--accent-soft); }
 .composer-intro { display: block; }
+.composer-intro:has(+ .composer-correction:not([hidden])) { display: none; }
+.composer-correction { background: var(--accent-soft); border-inline-start: 4px solid var(--accent); padding: 16px 20px; margin-bottom: 18px; border-radius: 10px; overflow-wrap: anywhere; }
+.composer-correction p { margin: .35rem 0 0; white-space: pre-wrap; }
+[data-revision-label]:not([hidden]) { display: block; margin-block: 14px; }
+[data-revision-reason] { margin-top: 6px; min-height: 6em; width: 100%; resize: vertical; }
 .workbench > .composer-callout { grid-column: 1 / -1; }
 .database-panel > .field-help { padding-inline: 18px; }
 .database-panel input[type="search"] { width: 100%; margin-top: 8px; padding: 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--inset); color: var(--text); font: inherit; }

@@ -1,0 +1,53 @@
+<section class="panel service-tracking" id="corrections">
+    <header class="panel-header"><h2>Corrections du document</h2></header>
+    <div class="workflow-body">
+        {% if correction_error %}<p class="workflow-notice" role="alert">{{ correction_error }}</p>{% endif %}
+        {% if record.rectifies_id %}
+            <a href="{% url 'request_detail' record.rectifies_id %}">Voir le document d’origine · {{ record.rectifies.payload.reference }}</a>
+        {% endif %}
+        {% if record.rectification %}
+            <a class="button" href="{% url 'request_detail' record.rectification.pk %}">Ouvrir le rectificatif · {{ record.rectification.payload.reference }}</a>
+        {% endif %}
+        {% if pending_correction %}
+        <div class="tracking-summary">
+            <strong>Correction demandée à OPS · Révision {{ pending_correction.revision }}</strong>
+            <p>{{ pending_correction.requested_by.get_username }} · {{ pending_correction.requester_role }} · {{ pending_correction.created_at|date:"d/m/Y H:i" }}</p>
+            <p class="tracking-note">{{ pending_correction.reason }}</p>
+            {% if is_ops %}<p>La demande reste ouverte jusqu’à l’enregistrement d’un changement de contenu. Elle ne bloque pas l’impression.</p>{% endif %}
+        </div>
+        {% elif not record.rectification %}<p>Aucune demande de correction en attente.</p>{% endif %}
+        {% if may_request_correction %}
+        <form class="workflow-form tracking-form" method="post" action="{% url 'request_correction' record.pk %}#corrections">
+            {% csrf_token %}
+            <input type="hidden" name="revision" value="{{ record.revision }}">
+            <input type="hidden" name="correction_version" value="{{ record.correction_version }}">
+            <input type="hidden" name="document_status" value="{{ record.status }}">
+            <label>Motif de la correction<textarea name="reason" required maxlength="2000" rows="3" placeholder="Précisez le champ et le changement attendu."></textarea></label>
+            <p>Seul {{ record.owner.get_username }} peut apporter les modifications. Votre demande reste distincte des annotations de suivi.</p>
+            <button type="submit" class="button">Demander une correction à OPS</button>
+        </form>
+        {% endif %}
+        {% if may_rectify %}
+        <a class="button" href="{% url 'compose' %}?rectify={{ record.pk }}">Préparer un rectificatif</a>
+        <p>Le PDF original reste disponible sous sa référence. Le rectificatif aura sa propre référence et son propre historique.</p>
+        {% endif %}
+        {% if corrections %}
+        <details class="tracking-history">
+            <summary>Historique des demandes ({{ corrections|length }})</summary>
+            <ol class="workflow-list">
+                {% for item in corrections %}
+                <li><div>
+                    <strong>Révision {{ item.revision }} · {{ item.requester_role }} · {{ item.requested_by.get_username }}</strong>
+                    <span>{{ item.created_at|date:"d/m/Y H:i" }}</span>
+                    <p class="tracking-note">{{ item.reason }}</p>
+                    {% if item.resolved_revision_id %}
+                    <p>Modification enregistrée par {{ item.resolved_revision.author.get_username }} le {{ item.resolved_revision.saved_at|date:"d/m/Y H:i" }}</p>
+                    <a href="{% url 'request_detail' item.resolved_revision.request_id %}#revision-{{ item.resolved_revision.revision }}">Voir les changements · {{ item.resolved_revision.request.payload.reference }} · Révision {{ item.resolved_revision.revision }}</a>
+                    {% else %}<p>En attente d’une modification par OPS.</p>{% endif %}
+                </div></li>
+                {% endfor %}
+            </ol>
+        </details>
+        {% endif %}
+    </div>
+</section>

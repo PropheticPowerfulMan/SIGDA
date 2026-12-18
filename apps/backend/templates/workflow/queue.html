@@ -23,8 +23,14 @@
                 {% for code, label in states %}<option value="{{ code }}"{% if state == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
         </label>
+        <label>Corrections
+            <select name="corrections">
+                <option value="">Tous les dossiers</option>
+                <option value="1"{% if corrections_only %} selected{% endif %}>Corrections en attente</option>
+            </select>
+        </label>
         <button class="button" type="submit">Filtrer</button>
-        {% if query or state %}<a class="button" href="{% url 'request_queue' %}">Tout afficher</a>{% endif %}
+        {% if query or state or corrections_only %}<a class="button" href="{% url 'request_queue' %}">Tout afficher</a>{% endif %}
     </form>
     {% include 'workflow/entries.html' %}
     {% if page.has_previous or page.has_next %}
@@ -35,18 +41,4 @@
     </nav>
     {% endif %}
 </section>
-{% if assigned_tasks %}
-<section class="panel">
-    <header class="panel-header"><h2>Vos tâches du circuit précédent</h2></header>
-    <ul class="workflow-list">
-        {% for task in assigned_tasks %}
-        <li>
-            <strong>{{ task.stage }} · {{ task.request.payload.reference }}</strong>
-            <p>Attribuée par {{ task.assigned_by.get_username }} · Révision {{ task.revision }}{% if task.due_at %} · Échéance {{ task.due_at|date:"d/m/Y H:i" }}{% endif %}</p>
-            <a class="button" href="{% url 'request_detail' task.request_id %}">Traiter cette tâche</a>
-        </li>
-        {% endfor %}
-    </ul>
-</section>
-{% endif %}
 {% endblock %}

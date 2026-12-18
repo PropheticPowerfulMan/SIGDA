@@ -51,10 +51,10 @@ class IntegrityRegisterTests(TestCase):
         self.assertEqual(self.client.get(self.url,self.query).status_code,409)
 
     def test_approved_pdf_contains_social_uri_links_and_a_private_dna_qr(self):
-        for role,target in [('OPS','COORD'),('COORD','AP'),('AP','DIRCAB'),('DIRCAB',None)]:
-            self.record.refresh_from_db();self.client.force_login(self.users[role]);data={'action':'submit' if role=='OPS' else 'approve','revision':self.record.revision,'cycle':self.record.cycle}
-            if target:data['assignee']=self.users[target].pk
-            self.assertEqual(self.client.post(reverse('request_transition',args=[self.record.pk]),data).status_code,302)
+        self.client.force_login(self.users['OPS'])
+        self.assertEqual(self.client.post(reverse('request_transition', args=[self.record.pk]), {
+            'action': 'finalize', 'revision': 1, 'cycle': 0,
+        }).status_code, 302)
         self.record.refresh_from_db();pdf=bytes(self.record.issued_pdf)
         self.assertEqual(sha256(pdf).hexdigest(),self.record.issued_hash)
         self.assertIn(self.dna['hash'].encode(),pdf)

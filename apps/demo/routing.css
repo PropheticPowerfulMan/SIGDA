@@ -151,3 +151,113 @@
 @media (prefers-reduced-motion: reduce) {
     #demo-request-list summary { transition: none; }
 }
+
+.routing-summary, .correction-filter, .rectification-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.routing-summary {
+    margin-block: .4rem;
+    justify-content: space-between;
+}
+.correction-filter {
+    cursor: pointer;
+    padding: .4rem 0;
+    min-height: 44px;
+    color: var(--secondary);
+    font-size: .93rem;
+    font-weight: 600;
+}
+.correction-filter input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--primary);
+}
+.correction-pending {
+    border: 1px solid var(--accent-border);
+    border-radius: 10px;
+    padding: .7rem .85rem;
+    margin-top: .7rem;
+    background: var(--accent-soft);
+}
+.correction-pending > strong { color: var(--accent); }
+.correction-pending > :not(:first-child) { margin-top: .3rem; }
+.rectification-links { margin-top: .7rem; }
+#demo-request-list .rectification-links .button {
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.correction-form {
+    display: grid;
+    gap: .6rem;
+    grid-template-columns: minmax(0,1fr);
+    justify-items: start;
+}
+.correction-form > label { width: 100%; }
+#demo-request-list .correction-editor > summary,
+#demo-request-list .revision-archive > summary { color: var(--accent); }
+.revision-integrity {
+    font-size: .92rem;
+    color: var(--muted);
+    margin-block-end: .5rem;
+}
+.revision-integrity[data-valid="true"] { color: var(--teal); }
+.revision-integrity[data-valid="false"] { color: var(--accent); font-weight: 650; }
+#demo-request-list .revision-archive label { margin-block: .65rem; }
+.revision-content {
+    padding: clamp(.6rem, 2vw, 1rem);
+    background: var(--inset);
+    border-radius: 10px;
+}
+.revision-content h3 {
+    font-size: 1rem;
+    line-height: 1.25;
+    margin-block: .9rem .5rem;
+}
+.revision-diff { display: grid; gap: .55rem; grid-template-columns: minmax(0, 1fr); }
+.revision-field, #demo-request-list .revision-texts[open] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+}
+.revision-field > strong, .revision-texts > summary { grid-column: 1/-1; }
+.revision-field > div, .revision-texts > div {
+    background: var(--surface);
+    border-inline-start: 3px solid var(--border);
+    border-radius: 7px;
+    padding: .55rem .75rem;
+    white-space: pre-wrap;
+}
+.revision-field > div:last-child, .revision-texts > div:last-child {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+}
+.revision-body {
+    margin-block-end: .8rem;
+    padding: clamp(.65rem, 2vw, 1.2rem);
+    white-space: pre-wrap;
+    background: var(--panel);
+    color: var(--text);
+    font-family: "Times New Roman", Times, serif;
+    line-height: 1.5;
+    border-radius: 8px;
+}
+.revision-fields {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,2fr);
+    gap: .45rem;
+    white-space: pre-wrap;
+}
+.revision-fields > dt { color: var(--muted); }
+.revision-hash code { font-size: .85rem; white-space: normal; overflow-wrap: anywhere; }
+@media screen and (max-width: 700px) {
+    .revision-field, #demo-request-list .revision-texts[open], .revision-fields { grid-template-columns: minmax(0,1fr); }
+    .revision-fields { gap: .1rem; }
+    .revision-fields dd { margin-block-end: .55rem; }
+    .routing-summary { gap: 0 .5rem; }
+}

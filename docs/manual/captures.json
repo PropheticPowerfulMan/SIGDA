@@ -718,9 +718,9 @@
     },
     {
       "file": "43-manuel.jpg",
-      "label": "Lecteur intégré ouvert sur le sommaire d’une édition précédente",
+      "label": "Lecteur plein écran et signet sur le sommaire de l’édition précédente",
       "surface": "Démonstration publique",
-      "url": "http://127.0.0.1:8877/login.html",
+      "url": "http://127.0.0.1:8858/login.html",
       "viewport": {
         "width": 1180,
         "height": 850
@@ -731,7 +731,75 @@
       },
       "deviceScaleFactor": 3.2542372881355934,
       "clipScale": 1,
-      "sha256": "e7a9dfaafcf69a4e29b86b14c66f4282fc5200f8295b8f2f16f5b07a7d3bc5df"
+      "sha256": "d3915ee40b7602015e2acefe6933441dfe687aad6e71ecd72fe66550ac486084"
+    },
+    {
+      "file": "44-demande-correction.jpg",
+      "label": "La coordinatrice explique la correction à OPS",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=7a21df114198#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 1297
+      },
+      "deviceScaleFactor": 4.80424270784589,
+      "clipScale": 1,
+      "sha256": "62b40cf0ed56f1bc3e290ac256e3a38ff2bd37981a02b0ef6528874fcf932263"
+    },
+    {
+      "file": "45-ops-correction.jpg",
+      "label": "OPS retrouve la demande de correction sur le brouillon",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=7a21df114198#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 2886
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "ca5ae962b55359b3acce18cc3c7859db74d8b470e6b8b5bd50e513cc5abbad44"
+    },
+    {
+      "file": "46-archives.jpg",
+      "label": "L’AP compare les révisions enregistrées par OPS",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=7a21df114198#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3479,
+        "height": 3850
+      },
+      "deviceScaleFactor": 4.341773713238533,
+      "clipScale": 1,
+      "sha256": "05b2e6d76e467ced285472df344aed553256da7b99d0aac5e97a123ddd3ceccd"
+    },
+    {
+      "file": "47-rectificatif.jpg",
+      "label": "Le rectificatif renvoie à la référence d’origine",
+      "surface": "Démonstration publique",
+      "url": "http://127.0.0.1:8858/?v=7a21df114198#requests",
+      "viewport": {
+        "width": 1180,
+        "height": 850
+      },
+      "pixels": {
+        "width": 3850,
+        "height": 2232
+      },
+      "deviceScaleFactor": 4.474792968182479,
+      "clipScale": 1,
+      "sha256": "64690f1f5ccb355f836357f2bac83024ff2b9c51839b324305dca34482932fa4"
     }
   ]
 }

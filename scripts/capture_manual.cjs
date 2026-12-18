@@ -2,16 +2,29 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
 const {chromium}=require(process.env.SIGDA_PLAYWRIGHT_PATH||'C:/Users/user/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const ROOT=path.resolve(__dirname,'..'),OUT=path.join(ROOT,'docs/manual/screenshots'),entries=[];
+const updatesOnly=process.argv.includes('--revisions');
+const pending=new Map();
 const interpreter=process.env.SIGDA_PYTHON||path.join(ROOT,'.venv/Scripts/python.exe');
 fs.mkdirSync(path.join(ROOT,'tmp/pdfs'),{recursive:true});
 const password=crypto.randomBytes(24).toString('base64url'),env={...process.env,SIGDA_CAPTURE_ID:crypto.randomUUID(),SIGDA_MAINTENANCE_PASSWORD:password};
-const servers=['public','private'].map(mode=>{const child=spawn(interpreter,[path.join(ROOT,'scripts/manual_fixture.py'),mode],{cwd:ROOT,env,windowsHide:true,stdio:['pipe','ignore','pipe']});let log='';child.stderr.on('data',data=>log=(log+data).slice(-3000));child.on('exit',code=>{if(code)console.error(mode+' fixture: '+log);});return child;});
+// Serve the public preview in-process. A separate interpreter is only needed by Django.
+const dist=path.join(ROOT,process.env.SIGDA_CAPTURE_DIST||'dist/demo');
+const types={'.js':'application/javascript','.css':'text/css','.html':'text/html; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.jpeg':'image/jpeg','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.ttf':'font/ttf','.svg':'image/svg+xml','.pdf':'application/pdf'};
+const preview=require('node:http').createServer((req,res)=>{
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ const file=path.resolve(dist,'.'+(pathname==='/'?'/index.html':pathname));
+ if(!file.startsWith(dist+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
+ res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});
+ fs.createReadStream(file).pipe(res);
+}).listen(8858,'127.0.0.1');
+const servers=(updatesOnly?[]:['private']).map(mode=>{const child=spawn(interpreter,[path.join(ROOT,'scripts/manual_fixture.py'),mode],{cwd:ROOT,env,windowsHide:true,stdio:['pipe','ignore','pipe']});let log='';child.stderr.on('data',data=>log=(log+data).slice(-3000));child.on('exit',code=>{if(code)console.error(mode+' fixture: '+log);});return child;});
 fs.mkdirSync(OUT,{recursive:true});
 async function ready(url){for(let i=0;i<700;i++){try{if((await fetch(url)).ok)return;}catch{}await new Promise(r=>setTimeout(r,300));}throw Error('Service fictif indisponible: '+url);}
 (async()=>{let browser;try{
- await Promise.all([ready('http://127.0.0.1:8858/login.html'),ready('http://127.0.0.1:8859/connexion/')]);
+ await ready('http://127.0.0.1:8858/login.html');
+ if(!updatesOnly)await ready('http://127.0.0.1:8859/connexion/');
  browser=await chromium.launch({args:['--disable-background-networking','--renderer-process-limit=2'],timeout:150000,executablePath:process.env.SIGDA_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
- const p=await browser.newPage({viewport:{width:1180,height:850},deviceScaleFactor:3840/1180,locale:'fr-FR',timezoneId:'Africa/Kinshasa',serviceWorkers:'block'});p.setDefaultTimeout(90000);
+ const p=await browser.newPage({viewport:{width:1180,height:850},deviceScaleFactor:1,reducedMotion:'reduce',locale:'fr-FR',timezoneId:'Africa/Kinshasa',serviceWorkers:'block'});p.setDefaultTimeout(90000);
  await p.addInitScript(()=>{window.__sigdaHoldResult=false;setInterval(()=>{const d=document.querySelector('.fx-result');if(d?.open&&!window.__sigdaHoldResult)d.close();},120);});
  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
  const settle=async()=>p.evaluate(async()=>{
@@ -69,22 +82,39 @@ async function ready(url){for(let i=0;i<700;i++){try{if((await fetch(url)).ok)re
      clip.scale*=3850/Math.max(dimensions.width,dimensions.height);
    }
    assert.ok(Math.max(dimensions.width,dimensions.height)>=3840,name+' capture below 4K '+JSON.stringify(dimensions));
-   fs.writeFileSync(path.join(OUT,filename),bytes);
+   pending.set(filename,bytes);
    entries.push({file:filename,label,surface,url:p.url(),viewport,pixels:dimensions,deviceScaleFactor,clipScale:clip.scale,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});
    if(locator)await p.evaluate(()=>{for(const item of document.querySelectorAll('[data-capture-visibility]')){item.style.visibility=item.dataset.captureVisibility;delete item.dataset.captureVisibility;}});
-   await cdp.send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:3840/1180,mobile:false});
+   await cdp.send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:false});
+   if(updatesOnly){
+     const temp=path.join(ROOT,'tmp/pdfs/revisions-shots');
+     fs.mkdirSync(temp,{recursive:true});
+     fs.writeFileSync(path.join(temp,filename),bytes);
+     fs.writeFileSync(path.join(temp,name+'.json'),JSON.stringify(entries.at(-1),null,2));
+   }
    console.log('capture '+name+' '+dimensions.width+'x'+dimensions.height);
  }
  async function login(role,privateMode=false){await p.goto(privateMode?'http://127.0.0.1:8859/connexion/':'http://127.0.0.1:8858/login.html');await closeResult();await p.getByLabel('Identifiant',{exact:true}).fill(role);await p.getByLabel('Mot de passe',{exact:true}).fill(role==='guide-maintenance'?password:'SIGDA-demo-2026!');await p.getByRole('button',{name:'Se connecter',exact:true}).click();await p.getByRole('heading',{name:/Tableau de bord|Administration technique/}).waitFor();await closeResult();await settle();}
  async function go(view){await p.evaluate(view=>location.hash=view,view);await settle();}
- await p.goto('http://127.0.0.1:8858/login.html');await p.setViewportSize({width:1180,height:1140});await shot('01-connexion','Connexion et téléchargement du guide');
+ await p.goto('http://127.0.0.1:8858/login.html');await p.setViewportSize({width:1180,height:1140});if(!updatesOnly)await shot('01-connexion','Connexion et téléchargement du guide');
  await p.setViewportSize({width:1180,height:850});
+ // A capture preview may use the checked-in reader styles before the next static build.
+ if(process.env.SIGDA_CAPTURE_READER_CSS==='source'){
+   await p.addStyleTag({path:path.join(ROOT,'apps/demo/guide-reader.css')});
+ }
  await p.locator('[data-guide-open]').first().click();
  await p.locator('[data-reader-sections]').selectOption('2');
  const contents=p.locator('[data-reader-image][src*="guide-002.jpg"]');
  await contents.waitFor();await contents.evaluate(img=>img.decode());
- await shot('43-manuel','Manuel intégré, recherche et téléchargement');
+ const reader=p.locator('[data-reader]');
+ const bounds=await reader.boundingBox();
+ assert.ok(bounds.width>=1178 && bounds.height>=848,'Le lecteur doit couvrir la fenêtre.');
+ const fit=p.locator('[data-reader-fit]'),bookmark=p.locator('[data-reader-star]');
+ await fit.click();assert.equal(await fit.getAttribute('aria-pressed'),'true');await fit.click();
+ await bookmark.click();assert.equal(await bookmark.getAttribute('aria-pressed'),'true');
+ await shot('43-manuel','Lecteur plein écran et signet sur le sommaire de l’édition précédente');
  await p.locator('[data-reader-close]').click();
+ if(!updatesOnly){
  await p.setViewportSize({width:390,height:844});await shot('02-connexion-mobile','Connexion sur téléphone');await p.setViewportSize({width:1180,height:850});
  await p.evaluate(()=>window.__sigdaHoldResult=true);await p.getByLabel('Identifiant',{exact:true}).fill('ops');await p.getByLabel('Mot de passe',{exact:true}).fill('erreur-de-test');await p.getByRole('button',{name:'Se connecter',exact:true}).click();await p.locator('.fx-result[open]').waitFor();await shot('03-erreur-connexion','Erreur de connexion simulée',undefined,null,true);await closeResult();await p.evaluate(()=>window.__sigdaHoldResult=false);
  await login('ops');await shot('04-tableau-ops','Tableau de bord OPS',undefined,p.locator('[data-view=overview]'));
@@ -176,5 +206,97 @@ async function ready(url){for(let i=0;i<700;i++){try{if((await fetch(url)).ok)re
  await login('guide-maintenance',true);await p.goto('http://127.0.0.1:8859/maintenance/');await shot('31-maintenance','Tableau de bord de supervision Maintenance','Serveur Django isolé - données fictives');await shot('35-file-serveur','Prise en charge d’une demande reçue dans la file du Cabinet','Serveur Django isolé - données fictives',p.locator('#tickets .support-ticket').first());await shot('37-outils-techniques','Import des agents et période annuelle','Serveur Django isolé - données fictives',p.locator('#technical-tools'));
  const nativeTicket=p.locator('#tickets .support-ticket').first();await nativeTicket.locator('select[name=state]').selectOption('processing');await nativeTicket.locator('textarea[name=response]').fill('Prise en charge fictive par la maintenance. Vérification du dossier en cours.');const updated=p.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/maintenance/');await nativeTicket.getByRole('button',{name:'Enregistrer le suivi',exact:true}).click();assert.equal((await updated).status(),302);await closeResult();await shot('38-journal-maintenance','Historique des interventions techniques','Serveur Django isolé - données fictives',p.locator('#maintenance-journal'));
  await login('ops',true);await p.goto('http://127.0.0.1:8859/assistance/');await p.getByText('Prise en charge fictive par la maintenance. Vérification du dossier en cours.',{exact:false}).waitFor();await shot('36-reponse-serveur','Réponse de maintenance reçue dans l’espace du demandeur','Serveur Django isolé - données fictives');
- assert.deepEqual(errors,[]);for(const entry of entries)entry.sha256=crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT,entry.file))).digest('hex');fs.writeFileSync(path.join(ROOT,'docs/manual/captures.json'),JSON.stringify({edition:'2026-12-18',environment:'Services locaux isolés, données fictives, Chrome sans profil personnel',captures:entries},null,2)+'\n');console.log('Captures prêtes : '+entries.length);
- }finally{await browser?.close();for(const server of servers){server.stdin.end();server.kill();}}})().catch(e=>{console.error(e);process.exitCode=1;});
+ }
+ // Exercise the correction flow on another specimen, preserving the first case.
+ await login('ops');await go('compose');
+ const nextStep=p.locator('[data-compose-next]');
+ const agent=p.locator('#compose-agent');
+ const saveDraft=p.locator('[data-compose-save]');
+ const cards=p.locator('.workflow-card[data-request-id]');
+ const at=id=>p.locator('.workflow-card[data-request-id="'+id+'"]');
+ await nextStep.click();
+ await agent.locator('option:not([value=""])').first().waitFor({state:'attached'});
+ await agent.selectOption(await agent.locator('option').evaluateAll(items=>items.find(o=>o.value).value));
+ await nextStep.click();
+ async function saveSince(date){
+   await p.locator('#compose-since').fill(date);
+   await p.locator('#compose-purpose').fill('actualiser le dossier de carrière');
+   await nextStep.click();await saveDraft.waitFor();await closeResult();
+   const reason=p.locator('[data-revision-reason]');
+   if(await reason.isVisible())await reason.fill(date.endsWith('12')?'Date corrigée sur présentation du justificatif.':'Date actualisée conformément à la nouvelle décision.');
+   await saveDraft.click();await cards.first().waitFor();await closeResult();await settle();
+ }
+ async function requestChange(role,reason,takePicture=false){
+   await login(role);await go('requests');await original.waitFor();
+   assert.equal(await original.getByRole('button',{name:'Corriger ou compléter',exact:true}).count(),0);
+   const editor=original.locator('.correction-editor');
+   await editor.locator('summary').click();
+   await editor.locator('textarea[name=correction_reason]').fill(reason);
+   if(takePicture)await shot('44-demande-correction','La coordinatrice explique la correction à OPS',undefined,editor);
+   await editor.locator('button[type=submit]').click();
+   await original.locator('.correction-pending').first().waitFor();await closeResult();
+ }
+ await saveSince('2024-01-10');
+ const sourceId=await cards.first().getAttribute('data-request-id');
+ const original=at(sourceId);
+ await requestChange('coord','La prise de service remonte au 12 janvier 2024. Vérifier le justificatif et corriger la date.',true);
+ await login('ops');await go('requests');
+ await p.locator('#routing-corrections').check();
+ await original.locator('.correction-pending').first().waitFor();
+ await shot('45-ops-correction','OPS retrouve la demande de correction sur le brouillon',undefined,original);
+ await p.locator('#routing-corrections').waitFor();
+ async function editDocument(label){
+   await original.getByRole('button',{name:label,exact:true}).click();
+   await p.waitForFunction(()=>location.hash==='#compose'||!!document.querySelector('[data-compose-errors]:not([hidden])')?.textContent,null,{timeout:30000}).catch(()=>{});
+   const state=await p.evaluate(()=>{
+     const next=document.querySelector('[data-compose-next]');
+     return {route:location.hash,hidden:next.closest('[hidden]')?.className,visibility:getComputedStyle(next).visibility,
+       err:document.querySelector('.composer-errors')?.textContent||document.querySelector('.fx-result')?.textContent};
+   });
+   console.log('Éditeur',label,state);
+   assert.equal(state.route,'#compose');
+   await p.locator('.composer-correction:visible').waitFor({timeout:35000});
+   await nextStep.click();await nextStep.click();
+ }
+ await editDocument('Corriger ou compléter');await saveSince('2024-01-12');
+ await p.waitForFunction(async id=>(await SIGDAWorkflow.get(id)).revision===2,sourceId);
+ assert.equal(await original.locator('.correction-pending:visible').count(),0);
+ await original.getByRole('button',{name:'Finaliser et préparer l’impression',exact:true}).click();
+ await p.waitForFunction(()=>document.body.dataset.printAuthorized==='true');await closeResult();
+ const issuedHash=await p.evaluate(async id=>(await SIGDAWorkflow.get(id)).approvedContentHash,sourceId);
+ assert.ok(issuedHash);
+ await login('ap');await go('requests');
+ const archive=original.locator('.revision-archive');
+ await archive.locator('summary').first().click();
+ await archive.locator('.revision-integrity[data-valid=true]').first().waitFor();
+ await archive.locator('select').selectOption('1');
+ await archive.locator('.revision-integrity[data-valid=true]').first().waitFor();
+ await archive.locator('select').selectOption('2');
+ await archive.locator('.revision-diff').first().waitFor();
+ await archive.locator('.revision-field').filter({hasText:'10/01/2024'}).filter({hasText:'12/01/2024'}).first().waitFor();
+ await archive.locator('.revision-integrity[data-valid=true]').first().waitFor();
+ await shot('46-archives','L’AP compare les révisions enregistrées par OPS',undefined,archive);
+ await requestChange('dircab','La décision jointe fixe finalement la prise de service au 15 janvier 2024. Préparer un rectificatif.');
+ await login('ops');await go('requests');
+ await editDocument('Créer un rectificatif');await saveSince('2024-01-15');
+ const linked=cards.filter({has:p.locator('.rectification-links button')}).first();
+ await linked.waitFor();
+ await shot('47-rectificatif','Le rectificatif renvoie à la référence d’origine',undefined,linked);
+ const rectificationId=await linked.getAttribute('data-request-id');
+ assert.notEqual(rectificationId,sourceId);
+ await linked.locator('.rectification-links button').first().click();
+ await original.locator('.rectification-links button').first().click();
+ await at(rectificationId).waitFor();
+ assert.equal(await p.evaluate(async id=>(await SIGDAWorkflow.get(id)).approvedContentHash,sourceId),issuedHash);
+ assert.deepEqual(errors,[]);
+ const metaFile=path.join(ROOT,'docs/manual/captures.json');
+ const old=updatesOnly?JSON.parse(fs.readFileSync(metaFile,'utf-8')).captures:[];
+ const registry=new Map(old.map(item=>[item.file,item]));
+ for(const item of entries){
+   fs.writeFileSync(path.join(OUT,item.file),pending.get(item.file));
+   registry.set(item.file,item);
+ }
+ const captures=Array.from(registry.values()).sort((a,b)=>a.file.localeCompare(b.file));
+ fs.writeFileSync(metaFile,JSON.stringify({edition:'2026-12-18',environment:'Services locaux isolés, données fictives, Chrome sans profil personnel',captures},null,2)+'\n');
+ console.log('Captures prêtes : '+captures.length);
+ }finally{preview.close();await browser?.close();for(const server of servers){server.stdin.end();server.kill();}}})().catch(e=>{console.error(e);process.exitCode=1;});

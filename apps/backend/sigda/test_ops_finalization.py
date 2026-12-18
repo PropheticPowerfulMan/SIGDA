@@ -36,7 +36,9 @@ class OpsFinalizationTests(TestCase):
         self.assertEqual(self.record.events.filter(event_type='finalize').count(),1)
 
     def test_only_the_owner_ops_may_finalize_and_other_roles_keep_existing_tasks(self):
-        self.assertEqual(self.act('OPS','submit','COORD').status_code,302)
+        self.record.status='submitted'
+        self.record.save(update_fields=['status'])
+        self.record.tasks.update(stage='COORD',assignee=self.accounts['COORD'])
         self.assertEqual(self.act('COORD','finalize').status_code,403)
         self.assertEqual(self.act('DIRCAB','finalize').status_code,403)
         outsider=get_user_model().objects.create_user('other-ops')

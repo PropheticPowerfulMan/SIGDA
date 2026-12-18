@@ -15,7 +15,7 @@
     notice.hidden = true;
     document.body.append(notice);
     document.addEventListener('input', event => {
-        const form = event.target.closest('[data-composer] form,.routing-form,.tracking-form,.support-form,.maintenance-ticket form');
+        const form = event.target.closest('[data-composer] form,.routing-form,.correction-form,.tracking-form,.support-form,.maintenance-ticket form');
         if (form) dirty = form;
     },true);
 

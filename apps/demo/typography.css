@@ -1,17 +1,50 @@
-@font-face{font-family:"EB Garamond";src:url("./eb-garamond-latin.woff2") format("woff2"),url("./eb-garamond.ttf") format("truetype");font-style:normal;font-weight:400 800;font-display:swap}
-:root{--font-ui:"EB Garamond","Times New Roman",serif;font-family:var(--font-ui);font-size:18px}
-body{font-size:1rem;line-height:1.5;font-weight:500}
-.page-heading h1{font-size:clamp(1.65rem,2.5vw,2rem);line-height:1.2;font-weight:600;letter-spacing:-.02em}
-.login-intro-title{font-family:var(--font-ui);font-weight:600;line-height:1.12}
-.login-card h1{font-family:var(--font-ui);font-size:1.65rem;font-weight:600}
-.brand,.panel-header h2,.composer-fields h2,.stats-panel svg text{font-family:var(--font-ui)}
-.button,.document-form button,.nav-link{font-size:.9rem;font-weight:600}
-.page-description,.panel-header p,.field-help,.stats-note{font-size:.9rem;line-height:1.5}
-.composer-fields :is(input,select,textarea),.document-form :is(input,select,textarea),.support-form :is(input,select,textarea),.login-field input{font-family:var(--font-ui);font-size:1rem;font-weight:500;line-height:1.4}
-.metric-label,.metric-meta,.preview-topline,.login-institution,.eyebrow,.stats-table,.stats-metric p{font-size:.78rem}
-.metric-value,.stats-metric strong,.agent-table,.stats-table{font-variant-numeric:lining-nums tabular-nums}
-.stats-panel svg text{font-size:13px}.agent-table{font-size:.9rem}.stats-panel .panel-header h2{font-size:1.2rem}
-.login-credentials code{font-size:.78rem;overflow-wrap:anywhere;white-space:normal}
-@media(max-width:900px){:root,html{font-size:17px}.page-heading h1{font-size:1.65rem}.page-description{font-size:.95rem}.login-card-heading>p{font-size:.95rem}.login-field label,.composer-fields label{font-size:.95rem}.stats-note,.field-help{font-size:.9rem}}
-
-.role-dashboard{margin-bottom:1.5rem}.role-dashboard>.stats-metrics{margin-top:1rem}.role-dashboard h3{font-size:.9rem;color:var(--muted);font-weight:600}
+:root {
+    --font-ui: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+    --font-title: "Source Serif 4", Georgia, "Times New Roman", serif;
+    font-family: var(--font-ui);
+    font-size: 18px;
+}
+body { font-size: 1rem; line-height: 1.5; font-weight: 450; }
+button, input, textarea, select, dialog, .stats-panel svg text { font-family: var(--font-ui); }
+h1, h2, .login-intro-title, .brand strong, .mobile-brand strong, .panel-header h2, .composer-fields h2,
+.login-card h1, .manual-head h2, .fx-result h2, .release-dialog h2 {
+    font-family: var(--font-title);
+    font-weight: 620;
+    line-height: 1.23;
+    letter-spacing: -.018em;
+    text-wrap: balance;
+}
+.page-heading h1 { font-size: clamp(1.58rem,2.4vw,2rem); }
+.login-intro-title { line-height: 1.14; }
+.login-card h1 { font-size: 1.57rem; }
+.button, .document-form button, .nav-link { font-size: .9rem; font-weight: 620; }
+.page-description, .panel-header p, .field-help, .stats-note { font-size: .9rem; line-height: 1.5; }
+.composer-fields :is(input,select,textarea), .document-form :is(input,select,textarea), .support-form :is(input,select,textarea), .login-field input {
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 450;
+    line-height: 1.4;
+}
+.metric-label,.metric-meta,.preview-topline,.login-institution,.eyebrow,.stats-table,.stats-metric p { font-size: .8rem; }
+.metric-value, .stats-metric strong, .agent-table, .stats-table, .register-count strong,
+.register-stamp, .revision-fields, .routing-meta, .manual-tools, input[type="date"] {
+    font-variant-numeric: lining-nums tabular-nums;
+}
+.stats-panel svg text { font-size: 13px; }
+.agent-table { font-size: .9rem; }
+.stats-panel .panel-header h2 { font-size: 1.2rem; }
+.login-credentials code { font-size: .78rem; overflow-wrap: anywhere; white-space: normal; }
+@media (max-width:900px) {
+    :root,html { font-size: 17px; }
+    .page-heading h1 { font-size: 1.55rem; }
+    .page-description, .login-card-heading>p, .login-field label, .composer-fields label { font-size: .95rem; }
+    .stats-note, .field-help { font-size: .9rem; }
+}
+@media (max-width:480px) {
+    .page-heading h1 { font-size: 1.4rem; }
+    .login-card h1 { font-size: 1.38rem; }
+    input, textarea, select { font-size: max(16px,1rem); }
+}
+.role-dashboard { margin-bottom: 1.5rem; }
+.role-dashboard>.stats-metrics { margin-top: 1rem; }
+.role-dashboard h3 { font-size: .9rem; color: var(--muted); font-weight: 600; }

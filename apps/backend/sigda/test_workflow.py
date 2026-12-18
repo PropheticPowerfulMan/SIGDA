@@ -38,65 +38,43 @@ class WorkflowTests(TestCase):
             **({'assignee': self.accounts[target].pk} if target else {}), **extra})
 
     def complete(self):
-        for role, action, target in [('OPS', 'submit', 'COORD'), ('COORD', 'approve', 'AP'), ('AP', 'approve', 'DIRCAB'), ('DIRCAB', 'approve', None)]:
-            self.assertEqual(self.act(role, action, target).status_code, 302)
+        self.assertEqual(self.act('OPS', 'finalize').status_code, 302)
         self.record.refresh_from_db()
 
-    def test_named_four_stage_circuit_archives_one_immutable_printable_version(self):
-        self.client.force_login(self.accounts['OPS'])
-        url = reverse('saved_document', args=[self.record.pk, 'pdf'])
-        self.assertEqual(self.client.get(url).status_code, 403)
-        self.assertEqual(self.act('OPS', 'submit', 'COORD').status_code, 302)
-        self.assertEqual(self.act('AP', 'approve', 'DIRCAB').status_code, 403)
-        self.client.force_login(self.other)
-        self.assertEqual(self.client.get(reverse('request_detail', args=[self.record.pk])).status_code, 200)
-        self.assertEqual(self.act('COORD', 'approve', 'AP').status_code, 302)
-        self.assertEqual(self.act('AP', 'approve', 'DIRCAB').status_code, 302)
-        self.assertEqual(self.client.get(url).status_code, 403)
-        self.assertEqual(self.act('DIRCAB', 'approve').status_code, 302)
-        self.record.refresh_from_db()
-        self.assertEqual(self.record.status, 'approved')
-        self.assertEqual(self.record.issued_hash, sha256(bytes(self.record.issued_pdf)).hexdigest())
-        archived = bytes(self.record.issued_pdf)
-        self.assertTrue(archived.startswith(b'%PDF-'))
-        self.assertIn(b'TimesNewRomanPSMT', archived)
-        self.assertEqual(self.client.get(url).content, archived)
-        self.assertEqual(self.record.accesses.count(), 1)
-        self.assertEqual(self.record.tasks.filter(state='pending').count(), 0)
-        self.assertEqual(self.act('DIRCAB', 'approve').status_code, 403)
-        self.assertEqual(self.client.get(url).content, archived)
-
-    def test_return_requires_reason_and_revalidation_of_new_revision(self):
-        self.assertEqual(self.act('OPS', 'submit', 'COORD').status_code, 302)
-        self.assertEqual(self.act('COORD', 'return').status_code, 400)
-        self.assertEqual(self.act('COORD', 'return', note='Corriger la date').status_code, 302)
+    def test_old_hierarchy_actions_cannot_issue_or_change_a_document(self):
+        self.assertEqual(self.act('OPS', 'submit', 'COORD').status_code, 403)
+        for role in ('COORD', 'AP', 'DIRCAB'):
+            for action in ('approve', 'return', 'reject'):
+                self.assertEqual(self.act(role, action, note='Essai').status_code, 403)
+            self.assertEqual(self.client.get(reverse('request_detail', args=[self.record.pk])).status_code, 200)
         self.record.refresh_from_db()
         self.assertEqual(self.record.status, 'draft')
-        task = self.record.tasks.get(state='pending')
-        self.assertEqual(task.assignee, self.accounts['OPS'])
-        self.assertEqual(self.act('OPS', 'submit', 'COORD', revision=99).status_code, 409)
-        self.assertEqual(self.act('OPS', 'submit', 'COORD').status_code, 302)
-        self.record.refresh_from_db()
-        self.assertEqual(self.record.cycle, 2)
-        self.assertEqual(self.act('COORD', 'approve', 'AP').status_code, 302)
-        self.assertEqual(self.act('AP', 'approve', 'DIRCAB').status_code, 302)
-        # A substituted snapshot cannot inherit the approvals.
-        self.record.refresh_from_db()
-        self.record.payload['text'] += ' Altération.'
-        self.record.save(update_fields=['payload'])
-        self.assertEqual(self.act('DIRCAB', 'approve').status_code, 409)
-        self.record.refresh_from_db()
         self.assertFalse(self.record.issued_pdf)
+        self.assertFalse(self.record.tasks.exclude(stage='OPS').exists())
+        self.complete()
+        self.assertEqual(self.record.issued_hash, sha256(bytes(self.record.issued_pdf)).hexdigest())
+        self.assertIn(b'TimesNewRomanPSMT', bytes(self.record.issued_pdf))
 
-    def test_reject_is_final_and_only_dircab_may_use_it(self):
-        self.assertEqual(self.act('OPS', 'submit', 'COORD').status_code, 302)
-        self.assertEqual(self.act('COORD', 'reject', note='Refus').status_code, 404)
-        self.assertEqual(self.act('COORD', 'approve', 'AP').status_code, 302)
-        self.assertEqual(self.act('AP', 'approve', 'DIRCAB').status_code, 302)
-        self.assertEqual(self.act('DIRCAB', 'reject', note='Motif de refus final').status_code, 302)
-        self.record.refresh_from_db()
-        self.assertEqual(self.record.status, 'rejected')
+    def test_only_saving_changed_content_can_resolve_a_correction(self):
+        self.client.force_login(self.accounts['AP'])
+        self.assertEqual(self.client.post(reverse('request_correction', args=[self.record.pk]), {
+            'revision': 1, 'correction_version': 0, 'document_status': 'draft', 'reason': 'Rectifier le lieu'
+        }).status_code, 302)
+        self.complete()
+        self.assertEqual(self.record.status, 'approved')
+        self.assertIsNone(self.record.corrections.get().resolved_revision_id)
+        self.assertEqual(self.client.get(reverse('saved_document', args=[self.record.pk, 'pdf'])).content,
+                         bytes(self.record.issued_pdf))
+
+    def test_return_and_rejection_are_disabled_even_on_old_assigned_tasks(self):
+        self.record.tasks.update(stage='DIRCAB', assignee=self.accounts['DIRCAB'])
+        self.record.status = 'dircab'
+        self.record.save(update_fields=['status'])
+        for action in ('approve', 'return', 'reject'):
+            self.assertEqual(self.act('DIRCAB', action, note='Motif').status_code, 403)
         self.assertFalse(self.record.issued_pdf)
+        self.complete()
+        self.assertTrue(self.record.issued_pdf)
 
     def test_statistics_are_reserved_to_dircab_and_exclude_document_bodies(self):
         self.complete()
@@ -109,9 +87,9 @@ class WorkflowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.context['statistics_data']
         self.assertEqual(len(data['records']), 1)
-        self.assertEqual(len(data['records'][0]['tasks']), 4)
+        self.assertEqual(len(data['records'][0]['tasks']), 1)
         self.assertNotIn('Agent Fictif', str(data))
-        self.assertTrue(any(e['action'] == 'approve' for e in data['usage']))
+        self.assertTrue(any(e['action'] == 'finalize' for e in data['usage']))
         self.assertIn('no-store', response['Cache-Control'])
 
     def test_roles_cannot_prepare_or_modify_agent_data_and_ambiguous_roles_fail_closed(self):
@@ -131,7 +109,7 @@ class WorkflowTests(TestCase):
 
     def test_expiration_preserves_final_pdf_and_blocks_new_submissions(self):
         with patch('sigda.service_policy.timezone.localdate', return_value=date(2028, 1, 1)):
-            self.assertEqual(self.act('OPS', 'submit', 'COORD').status_code, 403)
+            self.assertEqual(self.act('OPS', 'finalize').status_code, 403)
         self.complete()
         with patch('sigda.service_policy.timezone.localdate', return_value=date(2028, 1, 1)):
             response = self.client.get(reverse('saved_document', args=[self.record.pk, 'pdf']))

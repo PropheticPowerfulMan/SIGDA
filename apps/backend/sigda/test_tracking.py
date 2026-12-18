@@ -152,13 +152,21 @@ class TrackingTests(TestCase):
         self.assertEqual(self.record.tracking_version, 0)
         self.assertFalse(RoutingEvent.objects.exists())
 
-    def test_historic_approvals_survive_transition_to_coord(self):
-        self.assertEqual(self.act('OPS', 'submit', 'COORD').status_code, 302)
-        self.assertEqual(self.act('COORD', 'approve', 'AP').status_code, 302)
-        self.record.tasks.filter(stage='COORD').update(stage='SECAD')
-        self.assertEqual(self.act('AP', 'approve', 'DIRCAB').status_code, 302)
-        self.assertEqual(self.act('DIRCAB', 'approve').status_code, 302)
+    def test_restoring_unfinished_dossiers_retains_historical_tasks(self):
+        self.record.status = 'ap'
+        self.record.save(update_fields=['status'])
+        self.record.tasks.update(stage='AP', assignee=self.accounts['AP'])
+        self.record.tasks.create(stage='SECAD', state='approved', assignee=self.accounts['COORD'],
+                                 assigned_by=self.accounts['OPS'], snapshot_hash=self.record.payload_hash)
+        apps = MigrationExecutor(connection).loader.project_state([('sigda', '0008_document_revisions')]).apps
+        migration = import_module('sigda.migrations.0008_document_revisions')
+        migration.restore_unfinished_drafts(apps, SimpleNamespace(connection=connection))
+        self.record.refresh_from_db()
+        self.assertEqual(self.record.status, 'draft')
         self.assertEqual(self.record.tasks.get(stage='SECAD').state, 'approved')
+        self.assertEqual(self.record.tasks.get(stage='AP').state, 'completed')
+        self.assertEqual(self.record.tasks.get(state='pending').assignee, self.accounts['OPS'])
+        self.assertEqual(self.act('OPS', 'finalize').status_code, 302)
 
     def test_data_migration_moves_pending_tasks_but_requires_explicit_designation(self):
         legacy = Group.objects.create(name='SIGDA_SECAD')

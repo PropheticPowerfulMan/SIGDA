@@ -195,9 +195,9 @@ def contents():
     spacing=min(18.7,610/(len(CHAPTERS)+bool(ATLAS)))
     for i,chapter in enumerate(CHAPTERS,1):
         canvas.setFont('GuideStrong',9);canvas.setFillColor(GOLD);canvas.drawString(LEFT,y,f'{i:02d}')
-        canvas.setFont('GuideUI',9.4);canvas.setFillColor(INK);canvas.drawString(LEFT+28,y,chapter['title']);canvas.setFont('GuideStrong',9.4);canvas.drawRightString(RIGHT,y,str(i+2));canvas.linkRect('',f'chapter-{i}',(LEFT,y-5,RIGHT,y+13),relative=0,thickness=0);y-=spacing
+        canvas.setFont('GuideUI',9.4);canvas.setFillColor(INK);canvas.drawString(LEFT+28,y,chapter['title']);canvas.setFont('GuideStrong',9.4);canvas.drawRightString(RIGHT,y,str(i+2));canvas.linkRect('',f'chapter-{i}',(LEFT,y-4,RIGHT,y+min(12,spacing-5)),relative=0,thickness=0);y-=spacing
     if ATLAS:
-        canvas.setFillColor(GOLD);canvas.setFont('GuideStrong',9);canvas.drawString(LEFT,y,'A');canvas.setFillColor(INK);canvas.setFont('GuideUI',9.4);canvas.drawString(LEFT+28,y,'Atlas des écrans complémentaires');canvas.drawRightString(RIGHT,y,str(len(CHAPTERS)+3));canvas.linkRect('','atlas',(LEFT,y-5,RIGHT,y+13),relative=0,thickness=0);y-=spacing
+        canvas.setFillColor(GOLD);canvas.setFont('GuideStrong',9);canvas.drawString(LEFT,y,'A');canvas.setFillColor(INK);canvas.setFont('GuideUI',9.4);canvas.drawString(LEFT+28,y,'Atlas des écrans complémentaires');canvas.drawRightString(RIGHT,y,str(len(CHAPTERS)+3));canvas.linkRect('','atlas',(LEFT,y-4,RIGHT,y+min(12,spacing-5)),relative=0,thickness=0);y-=spacing
     para('Le sommaire et le lien Sommaire en haut des pages sont cliquables. Les captures de serveur privé sont signalées et utilisent uniquement des dossiers fictifs.',LEFT,y-5,USABLE,SMALL)
     canvas.showPage()
 
@@ -216,7 +216,7 @@ def chapter(index,content):
         y=cards([('GitHub Pages','Simulation locale. Conservez le même navigateur sur le même appareil.'),('Serveur d’essai','Partage des dossiers, registre et archivage sur une base isolée.'),('Production réelle','Déploiement institutionnel à préparer et à autoriser.')],y,112);y=steps(items,LEFT,y,USABLE)
     elif kind=='roles':
         y=cards([('OPS','Préparer et imprimer'),('COORD','Orienter'),('AP','Suivre et annoter'),('DIRCAB','Superviser')],y,80);y=steps(items,LEFT,y,USABLE)
-        y=table([['Profil','Accès dans le service du Dircab'],['OPS','Ses brouillons et documents finaux. Lecture des consignes.'],['Coordinatrice et AP','Lecture des pièces du service. Destination, traitement et annotations.'],['Dircab','Mêmes droits de suivi et accès aux statistiques du service.'],['Maintenance','Base agents, demandes, périodes et statistiques techniques.']],[130,USABLE-130],y-4)
+        y=table([['Profil','Accès dans le service du Dircab'],['OPS','Rédaction, corrections, rectificatifs et impression de ses pièces.'],['Coordinatrice et AP','Lecture des pièces et archives, demandes à OPS et suivi des dossiers.'],['Dircab','Mêmes droits de suivi et accès aux statistiques du service.'],['Maintenance','Base agents, demandes, périodes et statistiques techniques.']],[130,USABLE-130],y-4)
     elif kind=='catalogue':
         rows=[['Modèle','Finalité']]+[[model.title,model.description] for model in DOCUMENT_TYPES.values()]
         y=table(rows,[210,USABLE-210],y);y=steps(items,LEFT,y,USABLE)

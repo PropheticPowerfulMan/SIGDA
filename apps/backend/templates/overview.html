@@ -25,6 +25,15 @@
 
 {% if dashboard %}
 <section class="role-dashboard">
+    {% if dashboard.open_corrections %}
+    <section class="panel service-tracking" aria-label="Corrections en attente">
+        <header class="panel-header">
+            <div><h2>Corrections en attente · {{ dashboard.open_corrections }}</h2>
+            <p>{% if is_ops %}Consultez le motif et enregistrez les changements dans le dossier concerné.{% else %}Suivez les demandes adressées à OPS et leurs suites.{% endif %}</p></div>
+            <a class="button button-primary" href="{% url 'request_queue' %}?corrections=1">Voir les demandes</a>
+        </header>
+    </section>
+    {% endif %}
     <h2>{{ dashboard.subtitle }}</h2>
     <div class="stats-metrics">
         {% for label, value, state in dashboard.cards %}

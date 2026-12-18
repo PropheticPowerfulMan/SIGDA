@@ -24,12 +24,12 @@ STATIC_FILES = (
     "app.js", "theme.js", "demo-auth.js", "menu.js",
     "manifest.webmanifest", "sw.js", "pwa.js", "offline.html",
     "print.css", "print.js", "preview.js", "document-viewer.js", "document-viewer.css", "document-branding.js",
-    "update.js", "eb-garamond-latin.woff2", "requests.js", "routing.css", "dircab.css", "dashboards.js", "shortcuts.js", "usage.js", "statistics.js", "statistics.css",
+    "update.js", "requests.js", "routing.css", "dircab.css", "dashboards.js", "shortcuts.js", "usage.js", "statistics.js", "statistics.css",
     "service.js", "service.css", "support.js", "password.js", "effects.js", "effects.css",
-    "typography.css", "responsive.css", "eb-garamond.ttf", "eb-garamond-license.txt",
-    "assistant.js", "drafting.js", "dm-sans.ttf", "font-license.txt",
+    "typography.css", "responsive.css", "source-serif-4.woff2", "source-serif-4-OFL.txt",
+    "assistant.js", "drafting.js",
     "fiche.html", "fiche.js", "fiche.css",
-    "manrope.ttf", "manrope-license.txt",
+    "source-sans-3.woff2", "source-sans-3-OFL.txt",
     "composer.js", "composer.css", "agent-store.js", "qrcode.js", "qrcode-license.txt",
 )
 ICONS = ("icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "icon-192-rdc.png", "icon-512-rdc.png", "maskable-rdc-512.png", "apple-touch-icon-rdc.png")
@@ -182,7 +182,11 @@ def build_demo() -> None:
         reader_files = {Path(f"assets/guide-{n + 1:03}.jpg") for n in range(len(manual))}
     files.update(reader_files | {Path("assets/guide.json")})
     previous_pages = {p.relative_to(OUTPUT) for p in (OUTPUT / "assets").glob("guide-[0-9][0-9][0-9].jpg")}
-    obsolete = set(specimens) | (previous_pages - reader_files)
+    retired_fonts = {Path(name) for name in (
+        "eb-garamond.ttf", "eb-garamond-latin.woff2", "eb-garamond-license.txt",
+        "manrope.ttf", "manrope-license.txt", "dm-sans.ttf", "font-license.txt",
+    )}
+    obsolete = set(specimens) | (previous_pages - reader_files) | retired_fonts
     validate_output(files | obsolete)
     DIST.mkdir(exist_ok=True)
 

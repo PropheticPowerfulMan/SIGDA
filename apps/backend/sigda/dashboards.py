@@ -12,6 +12,7 @@ def dashboard_data(user):
     records = register_entries(user)
     counts = records.aggregate(
         total=Count('pk'),
+        corrections=Count('pk', filter=Q(correction_pending=True)),
         drafts=Count('pk', filter=Q(status=Status.DRAFT)),
         issued=Count('pk', filter=Q(status=Status.APPROVED)),
         unrouted=Count('pk', filter=Q(tracking_state=Tracking.UNROUTED)),
@@ -38,5 +39,6 @@ def dashboard_data(user):
         'oldest': oldest,
         'title': f'Tableau de bord {role}', 'subtitle': ROLES[role]['title'],
         'description': ROLES[role]['description'], 'cards': cards,
+        'open_corrections': counts['corrections'],
         'rows': [(record, *catalog_labels(record)) for record in records[:5]],
     }

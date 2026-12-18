@@ -1,5 +1,13 @@
 # Historique des versions
 
+## 2026-12-18 · Corrections et archives
+
+- Saisie réservée au propriétaire OPS. Demandes motivées depuis le registre de la coordinatrice, de l’AP et du Dircab.
+- Accès aux corrections en attente, comparaison des révisions et rectificatifs liés sans écrasement du document émis.
+- Migration privée 0008 pour les archives disponibles et le retour des dossiers encore en attente à OPS.
+- Titres en Source Serif 4 et interface en Source Sans 3 avec chiffres tabulaires pour les tableaux. Polices intégrées localement.
+- Liseuse sur toute la fenêtre avec signets, ajustement à la page et manuel illustré à jour.
+
 ## 2026-12-18 · Service du Dircab
 
 - Registre des dossiers et tableaux de bord OPS, coordinatrice, AP et Dircab.

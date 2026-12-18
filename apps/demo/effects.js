@@ -69,7 +69,7 @@
     wrap(window.SIGDAWorkflow,'saveDraft','Brouillon enregistré. OPS peut le finaliser directement pour impression.');
     wrap(window.SIGDAWorkflow,'finalize','Document finalisé par OPS. L’impression est disponible immédiatement.');
     wrap(window.SIGDAWorkflow,'route','Suivi mis à jour. Votre intervention figure dans l’historique du dossier.');
-    wrap(window.SIGDAWorkflow,'act','Étape enregistrée et responsabilités actualisées.');
+    wrap(window.SIGDAWorkflow,'requestCorrection','Demande de correction transmise à OPS.');
     wrap(window.SIGDAWorkflow,'printAccess','Document final prêt pour l’impression.');
     window.addEventListener('sigda-view-changed',event=>{
         const node=document.querySelector(`[data-view="${event.detail.view}"]`);if(!node||reduced.matches)return;

@@ -216,7 +216,7 @@
     .login-card .login-form { gap: 12px; }
     .login-card .login-submit { min-height: 48px; }
     .login-card .login-guide-download { padding: 10px 13px; }
-    .login-card-heading .login-institution { font: 700 .65rem/1.4 system-ui,sans-serif; letter-spacing: .15em; }
+    .login-card-heading .login-institution { font: 700 .69rem/1.4 var(--font-ui); letter-spacing: .15em; }
     .main-content > .service-banner:is([data-state=active],[data-state=preparation]) { padding: 9px 16px; background: transparent; margin-bottom: 16px; }
     .main-content > .service-banner:is([data-state=active],[data-state=preparation]) div { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
     .panel:not(.composer-preview), .service-tracking, .routing-filters, #demo-request-list .workflow-card {
@@ -280,6 +280,7 @@
         text-align: left; overflow-wrap: anywhere; text-decoration: none;
     }
     .register-follow span { color: var(--accent); font-size: .9rem; }
+    .register-follow.correction-queue { background: var(--accent-soft); border-color: var(--accent-border); border-inline-start: 4px solid var(--accent); }
     .register-follow:hover span { text-decoration: underline; }
     .register-updates .register-excerpt:is(strong) { color: var(--accent); }
     .login-intro-copy { margin-top: 0; }

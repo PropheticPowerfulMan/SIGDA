@@ -5,6 +5,15 @@ from .catalog import DOCUMENT_TYPES
 
 GUIDES = [
     {
+        "title": "Demander et consulter une correction",
+        "terms": ["corriger", "rectifier", "correction", "rectificatif", "historique", "revisions", "revision"],
+        "text": "Ouvrez le dossier dans le registre. Le Dircab, l’AP et la coordinatrice peuvent demander une "
+                "correction motivée à OPS, qui reste seul à modifier ses documents. OPS ouvre le brouillon ou "
+                "prépare un rectificatif pour un document déjà émis. Une modification enregistrée rejoint "
+                "l’historique des révisions et clôture la demande. Le PDF original reste disponible.",
+        "target": "requests",
+    },
+    {
         "title": "Orienter et annoter un dossier du Dircab",
         "terms": ["registre", "orientation", "destination", "annotation", "annotations", "annoter", "suivi",
                   "traitement", "traite", "orienter", "dircab", "coordinatrice", "coord", "ap", "reouvrir"],
@@ -31,8 +40,7 @@ GUIDES = [
     {
         "title": "Finaliser et suivre un document",
         "terms": ["demande", "soumettre", "brouillon", "validation", "approbation", "refus"],
-        "text": "Depuis OPS, préparez un document ou reprenez un brouillon, puis finalisez-le directement pour impression. Pour les anciens dossiers déjà soumis, "
-                "un compte distinct habilité peut approuver ou refuser. Un refus exige un motif. "
+        "text": "Depuis OPS, préparez un document ou reprenez un brouillon, puis finalisez-le directement pour impression. Les anciens dossiers à traiter sont repris dans les brouillons OPS. "
                 "L’historique conserve les étapes et leurs auteurs.",
         "target": "requests",
     },

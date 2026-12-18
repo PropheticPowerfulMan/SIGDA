@@ -11,17 +11,29 @@
     const status = find('[data-reader-status]');
     const number = find('[data-reader-number]');
     const toggle = find('[data-reader-mode]');
+    const fit = find('[data-reader-fit]');
+    const star = find('[data-reader-star]');
+    const feedback = find('[data-reader-feedback]');
     const sha = find('[data-reader-download]').dataset.guideSha256;
     const key = 'sigda-manual-page-' + sha.slice(0,12);
+    const bookmarks = new Set();
+    try {
+        for (const n of JSON.parse(localStorage.getItem(key + '-stars') || '[]')) {
+            if (Number.isSafeInteger(n)) bookmarks.add(n);
+        }
+    } catch {}
+    let fitPage = false;
     const asset = file => './assets/' + file + '?v=' + sha.slice(0,12);
     const normal = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr').replace(/\s+/g,' ').trim();
     let pages = [], current = 1, zoom = 1, textMode = false, loading = false;
     function selectPages() {
         const term = normal(search.value);
         chapters.replaceChildren();
-        for (const [index, page] of pages.entries()) {
+        const entries = [...pages.entries()];
+        entries.sort(([a],[b]) => Number(bookmarks.has(b+1))-Number(bookmarks.has(a+1)));
+        for (const [index, page] of entries) {
             if (!term || normal(page.title + ' ' + page.text).includes(term)) {
-                chapters.add(new Option((index+1) + ' · ' + page.title,index+1));
+                chapters.add(new Option((bookmarks.has(index+1) ? '★ ' : '') + (index+1) + ' · ' + page.title,index+1));
             }
         }
         chapters.disabled = !chapters.options.length;
@@ -30,16 +42,43 @@
         else render(Number(chapters.options[0].value));
     }
     function resize() {
-        picture.style.width = Math.round(zoom*100) + '%';
+        stage.classList.toggle('fit-page',fitPage);
+        fit.hidden = textMode;
+        fit.setAttribute('aria-pressed', String(fitPage));
+        fit.textContent = fitPage ? 'Largeur' : 'Page entière';
+        fit.title = fitPage ? 'Ajuster à la largeur' : 'Afficher la page entière';
+        picture.style.width = fitPage ? '' : Math.round(zoom*100) + '%';
         transcript.style.fontSize = Math.max(1,zoom) + 'rem';
-        find('[data-reader-zoom="0"]').textContent = Math.round(zoom*100) + ' %';
-        find('[data-reader-zoom="-1"]').disabled = zoom <= (textMode ? 1 : .75);
+        find('[data-reader-zoom="0"]').textContent = fitPage ? 'Auto' : Math.round(zoom*100) + ' %';
+        find('[data-reader-zoom="-1"]').disabled = fitPage || zoom <= (textMode ? 1 : .75);
         find('[data-reader-zoom="1"]').disabled = zoom >= 3;
     }
+    function updateStar() {
+        star.disabled = !pages.length;
+        star.setAttribute('aria-pressed',String(bookmarks.has(current)));
+        star.title = bookmarks.has(current) ? 'Retirer le signet' : 'Ajouter aux signets';
+        star.setAttribute('aria-label',star.title);
+    }
+    star.addEventListener('click', () => {
+        if (bookmarks.has(current)) bookmarks.delete(current);
+        else bookmarks.add(current);
+        updateStar();
+        selectPages();
+        feedback.textContent = bookmarks.has(current) ? 'Signet ajouté en tête de liste.' : 'Signet retiré.';
+        try { localStorage.setItem(key + '-stars',JSON.stringify([...bookmarks])); }
+        catch { feedback.textContent += ' Signets temporaires pour cette session.'; }
+    });
+    fit.addEventListener('click', () => {
+        fitPage = !fitPage;
+        zoom = 1;
+        resize();
+        stage.scrollTo(0,0);
+    });
     function render(value) {
         if (!pages.length) return;
         current = Math.max(1,Math.min(pages.length,Math.round(value)||current));
         const page = pages[current-1];
+        updateStar();
         number.value = String(current);
         chapters.value = String(current);
         find('[data-reader-step="-1"]').disabled = current<=1;
@@ -63,9 +102,10 @@
         try { sessionStorage.setItem(key, String(current)); } catch {}
     }
     async function open(event) {
-        if (loading || dialog.open) return;
+        if (dialog.open) return;
         if (document.body.classList.contains('menu-open')) document.querySelector('.menu-close')?.click();
         dialog.showModal();
+        if (loading) return;
         if (pages.length) {render(current);return;}
         loading = true;
         status.textContent = 'Ouverture du manuel…';
@@ -101,11 +141,13 @@
     for(const button of dialog.querySelectorAll('[data-reader-zoom]')) {
         button.addEventListener('click',()=>{
             const step = Number(button.dataset.readerZoom);
+            fitPage = false;
             zoom = step ? Math.max(textMode?1:.75,Math.min(3,zoom+step*.25)) : 1;
             resize();
         });
     }
     toggle.addEventListener('click',()=>{
+        fitPage=false;
         textMode=!textMode;
         toggle.setAttribute('aria-pressed',String(textMode));
         toggle.textContent=textMode?'Image':'Texte';
